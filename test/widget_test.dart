@@ -1,30 +1,87 @@
-// This is a basic Flutter widget test.
-//
-// To perform an interaction with a widget in your test, use the WidgetTester
-// utility in the flutter_test package. For example, you can send tap and scroll
-// gestures. You can also use WidgetTester to find child widgets in the widget
-// tree, read text, and verify that the values of widget properties are correct.
+import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-
+import 'package:hive/hive.dart';
 import 'package:to_do_app/main.dart';
 
 void main() {
-  testWidgets('Counter increments smoke test', (WidgetTester tester) async {
-    // Build our app and trigger a frame.
+  late Directory dir;
+
+  setUp(() async {
+    dir = await Directory.systemTemp.createTemp('rodtodo_test');
+    Hive.init(dir.path);
+    await Hive.openBox('toDoBox');
+  });
+
+  tearDown(() async {
+    await Hive.close();
+    await dir.delete(recursive: true);
+  });
+
+  // Hive writes real files, so saving must run outside the fake test clock.
+  Future<void> save(WidgetTester tester) async {
+    await tester.runAsync(() async {
+      await tester.tap(find.text('Save'));
+      await Future<void>.delayed(const Duration(milliseconds: 50));
+    });
+    await tester.pumpAndSettle();
+  }
+
+  Future<void> openAddDialog(WidgetTester tester) async {
+    await tester.tap(find.byType(FloatingActionButton));
+    await tester.pumpAndSettle();
+  }
+
+  testWidgets('shows the app name, not the template title', (tester) async {
     await tester.pumpWidget(const MyApp());
+    expect(find.text('RodToDo'), findsOneWidget);
+    expect(find.text('Counter App'), findsNothing);
+  });
 
-    // Verify that our counter starts at 0.
-    expect(find.text('0'), findsOneWidget);
-    expect(find.text('1'), findsNothing);
+  testWidgets('adds a task and keeps it in storage', (tester) async {
+    await tester.pumpWidget(const MyApp());
+    await openAddDialog(tester);
+    await tester.enterText(find.byType(TextField), 'Buy milk');
+    await save(tester);
 
-    // Tap the '+' icon and trigger a frame.
-    await tester.tap(find.byIcon(Icons.add));
-    await tester.pump();
+    expect(find.text('Buy milk'), findsOneWidget);
+    final stored = Hive.box('toDoBox').get('TODOLIST') as List;
+    expect(stored.any((t) => t[0] == 'Buy milk'), isTrue);
+  });
 
-    // Verify that our counter has incremented.
-    expect(find.text('0'), findsNothing);
-    expect(find.text('1'), findsOneWidget);
+  testWidgets('rejects an empty task', (tester) async {
+    await tester.pumpWidget(const MyApp());
+    final before = tester.widgetList(find.byType(Checkbox)).length;
+    await openAddDialog(tester);
+    await tester.enterText(find.byType(TextField), '   ');
+    await tester.tap(find.text('Save'));
+    await tester.pumpAndSettle();
+
+    expect(tester.widgetList(find.byType(Checkbox)).length, before);
+  });
+
+  testWidgets('cancel clears the typed text', (tester) async {
+    await tester.pumpWidget(const MyApp());
+    await openAddDialog(tester);
+    await tester.enterText(find.byType(TextField), 'draft');
+    await tester.tap(find.text('Cancel'));
+    await tester.pumpAndSettle();
+    await openAddDialog(tester);
+
+    final field = tester.widget<TextField>(find.byType(TextField));
+    expect(field.controller!.text, isEmpty);
+  });
+
+  testWidgets('long titles wrap instead of overflowing', (tester) async {
+    await tester.pumpWidget(const MyApp());
+    await openAddDialog(tester);
+    await tester.enterText(
+      find.byType(TextField),
+      'A very long task title that will certainly not fit on one line of a phone',
+    );
+    await save(tester);
+
+    expect(tester.takeException(), isNull);
   });
 }

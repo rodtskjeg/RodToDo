@@ -28,11 +28,14 @@ class _HomePageState extends State<HomePage> {
     }
   }
 
-  // Reference to the Hive box for persistent storage
-  final TextEditingController controller =
-      TextEditingController(); // Controller for the text input
+  // Controller for the text input in the add-task dialog
+  final TextEditingController controller = TextEditingController();
 
-  List toDoList = []; // Initial to-do list with one task
+  @override
+  void dispose() {
+    controller.dispose();
+    super.dispose();
+  }
 
   // Function to toggle the checkbox state
   void checkBoxChanged(bool? value, int index) {
@@ -43,12 +46,14 @@ class _HomePageState extends State<HomePage> {
   }
 
   void saveNewTask() {
+    final title = controller.text.trim();
+    if (title.isEmpty) return; // Reject empty or whitespace-only tasks
     setState(() {
-      db.toDoList.add([controller.text, false]);
-      controller.clear();
-      Navigator.of(context).pop(); // Close the dialog
+      db.toDoList.add([title, false]);
     });
     db.updateDataBase(); // Update the database with the new task
+    controller.clear();
+    Navigator.of(context).pop(); // Close the dialog
   }
 
   // Function to create a new task
@@ -62,6 +67,7 @@ class _HomePageState extends State<HomePage> {
           controller: controller,
           onSave: saveNewTask,
           onCancel: () {
+            controller.clear(); // Drop the draft text
             Navigator.of(context).pop(); // Close the dialog on cancel
           },
         );
@@ -80,7 +86,7 @@ class _HomePageState extends State<HomePage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Counter App')),
+      appBar: AppBar(title: const Text('RodToDo')),
       backgroundColor: Colors.yellow[100],
       body:
           db.toDoList.isEmpty
@@ -90,19 +96,26 @@ class _HomePageState extends State<HomePage> {
                   const Center(
                     child: Text(
                       "No Tasks Yet!",
-                      style: TextStyle(fontSize: 20, color: Colors.black, fontWeight: FontWeight.normal),
+                      style: TextStyle(
+                        fontSize: 20,
+                        color: Colors.black,
+                        fontWeight: FontWeight.normal,
+                      ),
                     ),
                   ),
                   const SizedBox(height: 20),
                   ElevatedButton(
                     onPressed: createNewTask,
-                    child: const Text("Add Task", style: TextStyle(fontSize: 15, color: Colors.black)),
                     style: ElevatedButton.styleFrom(
                       backgroundColor: Colors.yellow,
                       padding: const EdgeInsets.symmetric(
                         horizontal: 20,
                         vertical: 10,
                       ),
+                    ),
+                    child: const Text(
+                      "Add Task",
+                      style: TextStyle(fontSize: 15, color: Colors.black),
                     ),
                   ),
                 ],
@@ -114,7 +127,9 @@ class _HomePageState extends State<HomePage> {
                 ),
                 child: ListView.builder(
                   itemCount: db.toDoList.length,
-                  itemBuilder: (context, index) {                    return ToDoTile(
+                  itemBuilder: (context, index) {
+                    return ToDoTile(
+                      key: ValueKey('${db.toDoList[index][0]}#$index'),
                       taskCompleted: db.toDoList[index][1],
                       taskTitle: db.toDoList[index][0],
                       onChanged: (value) => checkBoxChanged(value, index),
@@ -128,8 +143,8 @@ class _HomePageState extends State<HomePage> {
               ? null
               : FloatingActionButton(
                 onPressed: createNewTask,
-                child: const Icon(Icons.add),
                 backgroundColor: Colors.orange,
+                child: const Icon(Icons.add),
               ),
     );
   }

@@ -1,0 +1,40 @@
+import 'package:material_ui/material_ui.dart';
+
+import '../../data/settings_store.dart';
+
+class SettingsController extends ChangeNotifier {
+  SettingsController(this._store);
+
+  final SettingsStore _store;
+  AppSettings _settings = const AppSettings();
+
+  ThemeMode get themeMode => _settings.themeMode;
+  Locale? get locale =>
+      _settings.languageCode == null ? null : Locale(_settings.languageCode!);
+  String? get languageCode => _settings.languageCode;
+
+  Future<void> load() async {
+    try {
+      _settings = await _store.load();
+    } catch (_) {
+      _settings = const AppSettings(); // Defaults are fine if prefs fail.
+    }
+    notifyListeners();
+  }
+
+  Future<void> setThemeMode(ThemeMode mode) =>
+      _update(_settings.copyWith(themeMode: mode));
+
+  Future<void> setLanguage(String? code) =>
+      _update(_settings.copyWith(languageCode: () => code));
+
+  Future<void> _update(AppSettings s) async {
+    _settings = s;
+    notifyListeners();
+    try {
+      await _store.save(s);
+    } catch (_) {
+      // The choice still applies for this session.
+    }
+  }
+}

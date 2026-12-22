@@ -1,90 +1,218 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:to_do_app/app.dart';
 import 'package:to_do_app/domain/task.dart';
-import 'package:to_do_app/main.dart';
+import 'package:to_do_app/ui/widgets/rod_checkbox.dart';
 
 import 'fakes/fake_task_repository.dart';
+
+final now = DateTime(2026, 12, 22, 9);
+
+Task task(
+  int id,
+  String title, {
+  bool done = false,
+  DateTime? due,
+  bool high = false,
+}) => Task(
+  id: id,
+  title: title,
+  done: done,
+  dueDate: due,
+  highPriority: high,
+  createdAt: DateTime(2026, 12, 1),
+  sortOrder: id,
+);
+
+final sample = [
+  task(1, 'Call the dentist', due: DateTime(2026, 12, 21), high: true),
+  task(2, 'Pay the electricity bill', due: DateTime(2026, 12, 22)),
+  task(3, 'Water the plants', done: true),
+];
+
+Finder checkboxFor(String label) =>
+    find.byWidgetPredicate((w) => w is RodCheckbox && w.semanticLabel == label);
 
 void main() {
   late FakeTaskRepository repo;
 
-  Future<void> start(WidgetTester tester, [List<Task> tasks = const []]) async {
+  Future<void> start(
+    WidgetTester tester, {
+    List<Task> tasks = const [],
+    Locale? locale,
+  }) async {
     repo = FakeTaskRepository(tasks);
-    await tester.pumpWidget(RodToDoApp(repository: repo));
+    await tester.pumpWidget(
+      RodToDoApp(repository: repo, clock: () => now, locale: locale),
+    );
     await tester.pumpAndSettle();
   }
 
-  Future<void> openAddDialog(WidgetTester tester) async {
-    final fab = find.byType(FloatingActionButton);
-    await tester.tap(fab.evaluate().isEmpty ? find.text('Add Task') : fab);
+  Future<void> addViaSheet(WidgetTester tester, String text) async {
+    await tester.tap(find.bySemanticsLabel('Add task'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField), text);
+    await tester.tap(find.widgetWithText(FilledButton, 'Add task'));
     await tester.pumpAndSettle();
   }
 
-  final sample = [
-    Task(
-      id: 1,
-      title: 'Call the dentist',
-      createdAt: DateTime(2026),
-      sortOrder: 0,
-    ),
-  ];
+  group('list', () {
+    testWidgets('shows the app name and an empty state', (tester) async {
+      await start(tester);
+      expect(find.text('RodToDo'), findsOneWidget);
+      expect(find.text('Nothing here yet'), findsOneWidget);
+    });
 
-  testWidgets('shows the app name', (tester) async {
-    await start(tester);
-    expect(find.text('RodToDo'), findsOneWidget);
+    testWidgets('splits open and completed tasks', (tester) async {
+      await start(tester, tasks: sample);
+      expect(find.text('COMPLETED · 1'), findsOneWidget);
+      expect(find.text('1 of 3 done'), findsOneWidget);
+    });
+
+    testWidgets('shows overdue and priority with words, not colour only', (
+      tester,
+    ) async {
+      await start(tester, tasks: sample);
+      expect(find.text('Overdue · Yesterday'), findsOneWidget);
+      expect(find.text('High'), findsOneWidget);
+      expect(find.text('Today'), findsOneWidget);
+    });
   });
 
-  testWidgets('adds a task and stores it', (tester) async {
-    await start(tester);
-    await openAddDialog(tester);
-    await tester.enterText(find.byType(TextField), 'Buy milk');
-    await tester.tap(find.text('Save'));
-    await tester.pumpAndSettle();
+  group('add', () {
+    testWidgets('adds a task from the quick-add sheet', (tester) async {
+      await start(tester);
+      await addViaSheet(tester, 'Buy milk');
+      expect(repo.tasks.single.title, 'Buy milk');
+      expect(find.text('Buy milk'), findsOneWidget);
+      expect(find.byType(BottomSheet), findsNothing);
+    });
 
-    expect(find.text('Buy milk'), findsOneWidget);
-    expect(repo.tasks.single.title, 'Buy milk');
+    testWidgets('keeps the sheet open for an empty title', (tester) async {
+      await start(tester);
+      await addViaSheet(tester, '   ');
+      expect(repo.tasks, isEmpty);
+      expect(find.byType(BottomSheet), findsOneWidget);
+    });
   });
 
-  testWidgets('rejects an empty task', (tester) async {
-    await start(tester);
-    await openAddDialog(tester);
-    await tester.enterText(find.byType(TextField), '   ');
-    await tester.tap(find.text('Save'));
-    await tester.pumpAndSettle();
-    expect(repo.tasks, isEmpty);
+  group('complete and delete', () {
+    testWidgets('checkbox completes a task and Undo reopens it', (
+      tester,
+    ) async {
+      await start(tester, tasks: sample);
+      await tester.tap(checkboxFor('Mark “Call the dentist” as done'));
+      await tester.pumpAndSettle();
+      expect(repo.tasks.first.done, isTrue);
+
+      await tester.tap(find.text('Undo'));
+      await tester.pumpAndSettle();
+      expect(repo.tasks.first.done, isFalse);
+    });
+
+    testWidgets('swipe left deletes and Undo restores', (tester) async {
+      await start(tester, tasks: sample);
+      await tester.drag(
+        find.text('Pay the electricity bill'),
+        const Offset(-500, 0),
+      );
+      await tester.pumpAndSettle();
+      expect(repo.tasks.any((t) => t.id == 2), isFalse);
+      expect(find.text('“Pay the electricity bill” deleted'), findsOneWidget);
+
+      await tester.tap(find.text('Undo'));
+      await tester.pumpAndSettle();
+      expect(repo.tasks.any((t) => t.id == 2), isTrue);
+    });
+
+    testWidgets('swipe right completes', (tester) async {
+      await start(tester, tasks: sample);
+      await tester.drag(
+        find.text('Pay the electricity bill'),
+        const Offset(500, 0),
+      );
+      await tester.pumpAndSettle();
+      expect(repo.tasks.firstWhere((t) => t.id == 2).done, isTrue);
+    });
   });
 
-  testWidgets('toggling a task saves it', (tester) async {
-    await start(tester, sample);
-    await tester.tap(find.byType(Checkbox));
-    await tester.pumpAndSettle();
-    expect(repo.tasks.single.done, isTrue);
+  group('errors', () {
+    testWidgets('a failed save shows a snackbar and reverts', (tester) async {
+      await start(tester, tasks: sample);
+      repo.failNext = true;
+      await tester.tap(checkboxFor('Mark “Call the dentist” as done'));
+      await tester.pumpAndSettle();
+      expect(find.text('Couldn’t save. Please try again.'), findsOneWidget);
+      expect(repo.tasks.first.done, isFalse);
+    });
+
+    testWidgets('a broken storage shows the error screen', (tester) async {
+      repo = FakeTaskRepository()..failNext = true;
+      await tester.pumpWidget(RodToDoApp(repository: repo, clock: () => now));
+      await tester.pumpAndSettle();
+      expect(find.text('Couldn’t open your tasks'), findsOneWidget);
+
+      await tester.tap(find.text('Try again'));
+      await tester.pumpAndSettle();
+      expect(find.text('Nothing here yet'), findsOneWidget);
+    });
   });
 
-  testWidgets('a failed save shows a snackbar', (tester) async {
-    await start(tester, sample);
-    repo.failNext = true;
-    await tester.tap(find.byType(Checkbox));
-    await tester.pumpAndSettle();
-    expect(find.text('Could not save. Please try again.'), findsOneWidget);
+  group('accessibility', () {
+    for (final dark in [false, true]) {
+      testWidgets('meets tap target, label and contrast guidelines '
+          '(${dark ? 'dark' : 'light'})', (tester) async {
+        tester.platformDispatcher.platformBrightnessTestValue =
+            dark ? Brightness.dark : Brightness.light;
+        addTearDown(tester.platformDispatcher.clearPlatformBrightnessTestValue);
+        final handle = tester.ensureSemantics();
+        await start(tester, tasks: sample);
+
+        await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+        await expectLater(tester, meetsGuideline(iOSTapTargetGuideline));
+        await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+        await expectLater(tester, meetsGuideline(textContrastGuideline));
+        handle.dispose();
+      });
+    }
+
+    testWidgets('200% text: long titles wrap, nothing overflows', (
+      tester,
+    ) async {
+      tester.platformDispatcher.textScaleFactorTestValue = 2.0;
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      await start(
+        tester,
+        tasks: [
+          ...sample,
+          task(
+            4,
+            'Write the migration test for the old storage before switching',
+            due: DateTime(2026, 12, 23),
+            high: true,
+          ),
+        ],
+      );
+      expect(tester.takeException(), isNull);
+      await tester.tap(find.bySemanticsLabel('Add task'));
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+    });
   });
 
-  testWidgets('a broken storage shows the error screen', (tester) async {
-    repo = FakeTaskRepository()..failNext = true;
-    await tester.pumpWidget(RodToDoApp(repository: repo));
-    await tester.pumpAndSettle();
-    expect(find.text('Try again'), findsOneWidget);
-  });
+  group('languages', () {
+    testWidgets('German strings fit', (tester) async {
+      await start(tester, tasks: sample, locale: const Locale('de'));
+      expect(find.text('Alle Aufgaben'), findsOneWidget);
+      expect(find.text('Überfällig · Gestern'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
 
-  testWidgets('long titles wrap instead of overflowing', (tester) async {
-    await start(tester, [
-      Task(
-        id: 1,
-        title: 'A very long task title that will certainly not fit on one line',
-        createdAt: DateTime(2026),
-        sortOrder: 0,
-      ),
-    ]);
-    expect(tester.takeException(), isNull);
+    testWidgets('Russian strings render with plural forms', (tester) async {
+      await start(tester, tasks: sample, locale: const Locale('ru'));
+      expect(find.text('Все задачи'), findsOneWidget);
+      expect(find.textContaining('2 открыты'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
   });
 }

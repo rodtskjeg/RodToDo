@@ -1,0 +1,13 @@
+# Icons exported from the Figma file "RodToDo v1", page "App icon".
+flutter_launcher_icons:
+  android: true
+  ios: true
+  image_path: "assets/icon/ios-light.png"
+  remove_alpha_ios: true
+  image_path_ios_dark_transparent: "assets/icon/ios-dark.png"
+  image_path_ios_tinted_grayscale: "assets/icon/ios-tinted.png"
+  adaptive_icon_background: "assets/icon/android-background.png"
+  adaptive_icon_foreground: "assets/icon/android-foreground.png"
+  adaptive_icon_monochrome: "assets/icon/android-monochrome.png"
+  min_sdk_android: 24
+  adaptive_icon_foreground_inset: 0

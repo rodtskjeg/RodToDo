@@ -1,0 +1,154 @@
+import 'package:material_ui/material_ui.dart';
+
+import '../../domain/task.dart';
+import '../../l10n/app_localizations.dart';
+import '../core/dates.dart';
+import '../theme/rod_colors.dart';
+import 'glass.dart';
+import 'rod_checkbox.dart';
+
+/// One task in a list. Open: checkbox, title, meta line. Done: filled
+/// check and struck-through title.
+class TaskRow extends StatelessWidget {
+  const TaskRow({
+    super.key,
+    required this.task,
+    required this.today,
+    required this.onToggle,
+    this.onTap,
+    this.onLongPress,
+  });
+
+  final Task task;
+  final DateTime today;
+  final VoidCallback onToggle;
+  final VoidCallback? onTap;
+  final VoidCallback? onLongPress;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.rod;
+    final l = AppLocalizations.of(context);
+    final checkbox = RodCheckbox(
+      value: task.done,
+      onChanged: onToggle,
+      semanticLabel:
+          task.done ? l.markOpen(task.title) : l.markDone(task.title),
+    );
+
+    final Widget content;
+    if (task.done) {
+      content = Text(
+        task.title,
+        style: context.text.bodyMedium!.copyWith(
+          color: c.textMuted,
+          decoration: TextDecoration.lineThrough,
+          decorationColor: c.textMuted,
+        ),
+      );
+    } else {
+      final meta = _meta(context, c, l);
+      content = Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(task.title, style: context.text.titleSmall),
+          if (meta.isNotEmpty) ...[
+            const SizedBox(height: 3),
+            Wrap(spacing: 10, runSpacing: 2, children: meta),
+          ],
+        ],
+      );
+    }
+
+    return Glass(
+      level: task.done ? GlassLevel.muted : GlassLevel.surface,
+      child: Material(
+        type: MaterialType.transparency,
+        child: InkWell(
+          borderRadius: BorderRadius.circular(RodRadius.xl),
+          onTap: onTap,
+          onLongPress: onLongPress,
+          child: Padding(
+            padding: EdgeInsets.fromLTRB(
+              RodSpace.xs,
+              task.done ? RodSpace.xs : RodSpace.sm,
+              14,
+              task.done ? RodSpace.xs : RodSpace.sm,
+            ),
+            child: Row(
+              children: [
+                checkbox,
+                const SizedBox(width: RodSpace.xs),
+                Expanded(child: content),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  List<Widget> _meta(BuildContext context, RodColors c, AppLocalizations l) {
+    final due = task.dueDate;
+    final out = <Widget>[];
+    if (due != null) {
+      final label = dayLabel(context, due, today);
+      if (daysBetween(today, due) < 0) {
+        out.add(
+          _MetaItem(
+            icon: Icons.schedule_rounded,
+            color: c.danger,
+            text: l.overdueLabel(label),
+            style: context.text.labelMedium!.copyWith(color: c.danger),
+          ),
+        );
+      } else {
+        out.add(
+          _MetaItem(
+            icon: Icons.event_outlined,
+            color: c.icon,
+            text: label,
+            style: context.text.bodySmall!.copyWith(color: c.textSecondary),
+          ),
+        );
+      }
+    }
+    if (task.highPriority) {
+      out.add(
+        _MetaItem(
+          icon: Icons.flag_outlined,
+          color: c.icon,
+          text: l.highPriority,
+          style: context.text.labelMedium,
+        ),
+      );
+    }
+    return out;
+  }
+}
+
+class _MetaItem extends StatelessWidget {
+  const _MetaItem({
+    required this.icon,
+    required this.color,
+    required this.text,
+    required this.style,
+  });
+
+  final IconData icon;
+  final Color color;
+  final String text;
+  final TextStyle? style;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Icon(icon, size: 14, color: color),
+        const SizedBox(width: 4),
+        Flexible(child: Text(text, style: style)),
+      ],
+    );
+  }
+}

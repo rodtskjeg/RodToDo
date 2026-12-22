@@ -51,8 +51,9 @@ class DriftTaskRepository implements TaskRepository {
   @override
   Future<Task> add(TaskDraft draft) => _guard(() async {
     final maxOrder = _db.tasks.sortOrder.max();
-    final row =
-        await (_db.selectOnly(_db.tasks)..addColumns([maxOrder])).getSingle();
+    final row = await (_db.selectOnly(
+      _db.tasks,
+    )..addColumns([maxOrder])).getSingle();
     final next = (row.read(maxOrder) ?? -1) + 1;
     final id = await _db
         .into(_db.tasks)
@@ -66,9 +67,9 @@ class DriftTaskRepository implements TaskRepository {
             highPriority: Value(draft.highPriority),
           ),
         );
-    final inserted =
-        await (_db.select(_db.tasks)
-          ..where((t) => t.id.equals(id))).getSingle();
+    final inserted = await (_db.select(
+      _db.tasks,
+    )..where((t) => t.id.equals(id))).getSingle();
     return _toTask(inserted);
   });
 
@@ -91,9 +92,9 @@ class DriftTaskRepository implements TaskRepository {
   Future<void> reorder(List<int> ids) => _guard(() async {
     await _db.transaction(() async {
       for (var i = 0; i < ids.length; i++) {
-        await (_db.update(_db.tasks)..where(
-          (t) => t.id.equals(ids[i]),
-        )).write(TasksCompanion(sortOrder: Value(i)));
+        await (_db.update(_db.tasks)..where((t) => t.id.equals(ids[i]))).write(
+          TasksCompanion(sortOrder: Value(i)),
+        );
       }
     });
   });
@@ -101,9 +102,9 @@ class DriftTaskRepository implements TaskRepository {
   @override
   Future<List<Task>> deleteCompleted() => _guard(() async {
     return _db.transaction(() async {
-      final done =
-          await (_db.select(_db.tasks)
-            ..where((t) => t.done.equals(true))).get();
+      final done = await (_db.select(
+        _db.tasks,
+      )..where((t) => t.done.equals(true))).get();
       await (_db.delete(_db.tasks)..where((t) => t.done.equals(true))).go();
       return done.map(_toTask).toList();
     });

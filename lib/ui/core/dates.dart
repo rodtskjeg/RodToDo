@@ -6,12 +6,11 @@ import '../../l10n/app_localizations.dart';
 DateTime dateOnly(DateTime d) => DateTime(d.year, d.month, d.day);
 
 /// Whole days from [today] to [day]; safe across daylight-saving changes.
-int daysBetween(DateTime today, DateTime day) =>
-    DateTime.utc(
-      day.year,
-      day.month,
-      day.day,
-    ).difference(DateTime.utc(today.year, today.month, today.day)).inDays;
+int daysBetween(DateTime today, DateTime day) => DateTime.utc(
+  day.year,
+  day.month,
+  day.day,
+).difference(DateTime.utc(today.year, today.month, today.day)).inDays;
 
 /// "Today", "Tomorrow", "Yesterday", a weekday within the next week, or a
 /// short date.

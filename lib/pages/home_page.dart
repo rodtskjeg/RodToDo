@@ -1,8 +1,10 @@
-import 'package:flutter/material.dart';
-import 'package:to_do_app/data/database.dart';
-import 'package:to_do_app/utils/to_do_tile.dart';
-import 'package:to_do_app/utils/dialo_box.dart';
-import 'package:hive_flutter/hive_flutter.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:provider/provider.dart';
+
+import '../domain/task.dart';
+import '../ui/tasks/task_list_view_model.dart';
+import '../utils/dialo_box.dart';
+import '../utils/to_do_tile.dart';
 
 class HomePage extends StatefulWidget {
   const HomePage({super.key});
@@ -11,135 +13,131 @@ class HomePage extends StatefulWidget {
   State<HomePage> createState() => _HomePageState();
 }
 
-// This is the state class for HomePage, which manages the state of the to-do list
 class _HomePageState extends State<HomePage> {
-  // Initialize Hive and open the box for persistent storage
-  final myBox = Hive.box('toDoBox');
-  // Instance of the ToDoDatabase class
-  ToDoDatabase db = ToDoDatabase();
+  final TextEditingController controller = TextEditingController();
+  late final TaskListViewModel vm = context.read<TaskListViewModel>();
 
   @override
   void initState() {
     super.initState();
-    if (myBox.get("TODOLIST") == null) {
-      db.createInitialData(); // Create initial data for the to-do list
-    } else {
-      db.loadData(); // Load existing data from the Hive box
-    }
+    vm.addListener(_showErrors);
   }
-
-  // Controller for the text input in the add-task dialog
-  final TextEditingController controller = TextEditingController();
 
   @override
   void dispose() {
+    vm.removeListener(_showErrors);
     controller.dispose();
     super.dispose();
   }
 
-  // Function to toggle the checkbox state
-  void checkBoxChanged(bool? value, int index) {
-    setState(() {
-      db.toDoList[index][1] = !db.toDoList[index][1];
-      db.updateDataBase(); // Update the database after changing the state
-    });
+  void _showErrors() {
+    if (vm.takeError() == TaskError.saveFailed && mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Could not save. Please try again.')),
+      );
+    }
   }
 
-  void saveNewTask() {
-    final title = controller.text.trim();
-    if (title.isEmpty) return; // Reject empty or whitespace-only tasks
-    setState(() {
-      db.toDoList.add([title, false]);
-    });
-    db.updateDataBase(); // Update the database with the new task
+  Future<void> saveNewTask() async {
+    final added = await vm.add(TaskDraft(title: controller.text));
+    if (!added || !mounted) return;
     controller.clear();
-    Navigator.of(context).pop(); // Close the dialog
+    Navigator.of(context).pop();
   }
 
-  // Function to create a new task
   void createNewTask() {
-    showDialog(
+    showDialog<void>(
       context: context,
-      builder: (context) {
-        return DialogBox(
-          title: "What is your task?",
-          hintText: "Give me Text!",
-          controller: controller,
-          onSave: saveNewTask,
-          onCancel: () {
-            controller.clear(); // Drop the draft text
-            Navigator.of(context).pop(); // Close the dialog on cancel
-          },
-        );
-      },
+      builder:
+          (context) => DialogBox(
+            title: 'What is your task?',
+            hintText: 'Give me Text!',
+            controller: controller,
+            onSave: saveNewTask,
+            onCancel: () {
+              controller.clear();
+              Navigator.of(context).pop();
+            },
+          ),
     );
   }
 
-  // Function to delete a task
-  void deleteTask(int index) {
-    setState(() {
-      db.toDoList.removeAt(index);
-      db.updateDataBase(); // Update the database after deletion
-    });
+  Future<void> deleteTask(Task task) async {
+    await vm.delete(task);
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text('"${task.title}" deleted'),
+        action: SnackBarAction(
+          label: 'Undo',
+          onPressed: () => vm.undoDelete(task),
+        ),
+      ),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
+    final vm = context.watch<TaskListViewModel>();
+    final Widget body;
+    if (vm.isLoading) {
+      body = const Center(child: CircularProgressIndicator());
+    } else if (vm.loadError != null) {
+      body = Center(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Text(
+              'Couldn’t open your tasks',
+              style: TextStyle(fontSize: 20),
+            ),
+            const SizedBox(height: 16),
+            ElevatedButton(onPressed: vm.load, child: const Text('Try again')),
+          ],
+        ),
+      );
+    } else if (vm.tasks.isEmpty) {
+      body = Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          const Center(
+            child: Text('No Tasks Yet!', style: TextStyle(fontSize: 20)),
+          ),
+          const SizedBox(height: 20),
+          ElevatedButton(
+            onPressed: createNewTask,
+            style: ElevatedButton.styleFrom(backgroundColor: Colors.yellow),
+            child: const Text(
+              'Add Task',
+              style: TextStyle(color: Colors.black),
+            ),
+          ),
+        ],
+      );
+    } else {
+      body = Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 15),
+        child: ListView.builder(
+          itemCount: vm.tasks.length,
+          itemBuilder: (context, index) {
+            final task = vm.tasks[index];
+            return ToDoTile(
+              key: ValueKey(task.id),
+              taskCompleted: task.done,
+              taskTitle: task.title,
+              onChanged: (_) => vm.toggle(task),
+              onDelete: (_) => deleteTask(task),
+            );
+          },
+        ),
+      );
+    }
     return Scaffold(
       appBar: AppBar(title: const Text('RodToDo')),
       backgroundColor: Colors.yellow[100],
-      body:
-          db.toDoList.isEmpty
-              ? Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  const Center(
-                    child: Text(
-                      "No Tasks Yet!",
-                      style: TextStyle(
-                        fontSize: 20,
-                        color: Colors.black,
-                        fontWeight: FontWeight.normal,
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: 20),
-                  ElevatedButton(
-                    onPressed: createNewTask,
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: Colors.yellow,
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 20,
-                        vertical: 10,
-                      ),
-                    ),
-                    child: const Text(
-                      "Add Task",
-                      style: TextStyle(fontSize: 15, color: Colors.black),
-                    ),
-                  ),
-                ],
-              )
-              : Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 10,
-                  vertical: 15,
-                ),
-                child: ListView.builder(
-                  itemCount: db.toDoList.length,
-                  itemBuilder: (context, index) {
-                    return ToDoTile(
-                      key: ValueKey('${db.toDoList[index][0]}#$index'),
-                      taskCompleted: db.toDoList[index][1],
-                      taskTitle: db.toDoList[index][0],
-                      onChanged: (value) => checkBoxChanged(value, index),
-                      onDelete: (context) => deleteTask(index),
-                    );
-                  },
-                ),
-              ),
+      body: body,
       floatingActionButton:
-          db.toDoList.isEmpty
+          vm.tasks.isEmpty
               ? null
               : FloatingActionButton(
                 onPressed: createNewTask,

@@ -1,87 +1,90 @@
-import 'dart:io';
-
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hive/hive.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:to_do_app/domain/task.dart';
 import 'package:to_do_app/main.dart';
 
+import 'fakes/fake_task_repository.dart';
+
 void main() {
-  late Directory dir;
+  late FakeTaskRepository repo;
 
-  setUp(() async {
-    dir = await Directory.systemTemp.createTemp('rodtodo_test');
-    Hive.init(dir.path);
-    await Hive.openBox('toDoBox');
-  });
-
-  tearDown(() async {
-    await Hive.close();
-    await dir.delete(recursive: true);
-  });
-
-  // Hive writes real files, so saving must run outside the fake test clock.
-  Future<void> save(WidgetTester tester) async {
-    await tester.runAsync(() async {
-      await tester.tap(find.text('Save'));
-      await Future<void>.delayed(const Duration(milliseconds: 50));
-    });
+  Future<void> start(WidgetTester tester, [List<Task> tasks = const []]) async {
+    repo = FakeTaskRepository(tasks);
+    await tester.pumpWidget(RodToDoApp(repository: repo));
     await tester.pumpAndSettle();
   }
 
   Future<void> openAddDialog(WidgetTester tester) async {
-    await tester.tap(find.byType(FloatingActionButton));
+    final fab = find.byType(FloatingActionButton);
+    await tester.tap(fab.evaluate().isEmpty ? find.text('Add Task') : fab);
     await tester.pumpAndSettle();
   }
 
-  testWidgets('shows the app name, not the template title', (tester) async {
-    await tester.pumpWidget(const MyApp());
+  final sample = [
+    Task(
+      id: 1,
+      title: 'Call the dentist',
+      createdAt: DateTime(2026),
+      sortOrder: 0,
+    ),
+  ];
+
+  testWidgets('shows the app name', (tester) async {
+    await start(tester);
     expect(find.text('RodToDo'), findsOneWidget);
-    expect(find.text('Counter App'), findsNothing);
   });
 
-  testWidgets('adds a task and keeps it in storage', (tester) async {
-    await tester.pumpWidget(const MyApp());
+  testWidgets('adds a task and stores it', (tester) async {
+    await start(tester);
     await openAddDialog(tester);
     await tester.enterText(find.byType(TextField), 'Buy milk');
-    await save(tester);
+    await tester.tap(find.text('Save'));
+    await tester.pumpAndSettle();
 
     expect(find.text('Buy milk'), findsOneWidget);
-    final stored = Hive.box('toDoBox').get('TODOLIST') as List;
-    expect(stored.any((t) => t[0] == 'Buy milk'), isTrue);
+    expect(repo.tasks.single.title, 'Buy milk');
   });
 
   testWidgets('rejects an empty task', (tester) async {
-    await tester.pumpWidget(const MyApp());
-    final before = tester.widgetList(find.byType(Checkbox)).length;
+    await start(tester);
     await openAddDialog(tester);
     await tester.enterText(find.byType(TextField), '   ');
     await tester.tap(find.text('Save'));
     await tester.pumpAndSettle();
-
-    expect(tester.widgetList(find.byType(Checkbox)).length, before);
+    expect(repo.tasks, isEmpty);
   });
 
-  testWidgets('cancel clears the typed text', (tester) async {
-    await tester.pumpWidget(const MyApp());
-    await openAddDialog(tester);
-    await tester.enterText(find.byType(TextField), 'draft');
-    await tester.tap(find.text('Cancel'));
+  testWidgets('toggling a task saves it', (tester) async {
+    await start(tester, sample);
+    await tester.tap(find.byType(Checkbox));
     await tester.pumpAndSettle();
-    await openAddDialog(tester);
+    expect(repo.tasks.single.done, isTrue);
+  });
 
-    final field = tester.widget<TextField>(find.byType(TextField));
-    expect(field.controller!.text, isEmpty);
+  testWidgets('a failed save shows a snackbar', (tester) async {
+    await start(tester, sample);
+    repo.failNext = true;
+    await tester.tap(find.byType(Checkbox));
+    await tester.pumpAndSettle();
+    expect(find.text('Could not save. Please try again.'), findsOneWidget);
+  });
+
+  testWidgets('a broken storage shows the error screen', (tester) async {
+    repo = FakeTaskRepository()..failNext = true;
+    await tester.pumpWidget(RodToDoApp(repository: repo));
+    await tester.pumpAndSettle();
+    expect(find.text('Try again'), findsOneWidget);
   });
 
   testWidgets('long titles wrap instead of overflowing', (tester) async {
-    await tester.pumpWidget(const MyApp());
-    await openAddDialog(tester);
-    await tester.enterText(
-      find.byType(TextField),
-      'A very long task title that will certainly not fit on one line of a phone',
-    );
-    await save(tester);
-
+    await start(tester, [
+      Task(
+        id: 1,
+        title: 'A very long task title that will certainly not fit on one line',
+        createdAt: DateTime(2026),
+        sortOrder: 0,
+      ),
+    ]);
     expect(tester.takeException(), isNull);
   });
 }

@@ -2,7 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../theme/rod_colors.dart';
 
-/// Round complete toggle: 22 px visual, 44 px tap target. Done adds a
+/// Round complete toggle: 22 px visual, 48 px tap target. Done adds a
 /// check mark, so state never depends on colour alone.
 class RodCheckbox extends StatelessWidget {
   const RodCheckbox({
@@ -29,7 +29,7 @@ class RodCheckbox extends StatelessWidget {
         onTap: onChanged,
         radius: 22,
         child: SizedBox.square(
-          dimension: 44,
+          dimension: 48,
           child: Center(
             child: AnimatedContainer(
               duration: const Duration(milliseconds: 180),
@@ -41,10 +41,9 @@ class RodCheckbox extends StatelessWidget {
                 color: value ? c.accent : Colors.transparent,
                 border: value ? null : Border.all(color: c.ring, width: 2),
               ),
-              child:
-                  value
-                      ? Icon(Icons.check_rounded, size: 15, color: c.onAccent)
-                      : null,
+              child: value
+                  ? Icon(Icons.check_rounded, size: 15, color: c.onAccent)
+                  : null,
             ),
           ),
         ),

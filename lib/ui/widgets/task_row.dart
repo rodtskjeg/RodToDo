@@ -23,7 +23,9 @@ class TaskRow extends StatelessWidget {
   final DateTime today;
   final VoidCallback onToggle;
   final VoidCallback? onTap;
-  final VoidCallback? onLongPress;
+
+  /// Receives the row's position on screen, to place the menu.
+  final ValueChanged<Rect>? onLongPress;
 
   @override
   Widget build(BuildContext context) {
@@ -32,8 +34,9 @@ class TaskRow extends StatelessWidget {
     final checkbox = RodCheckbox(
       value: task.done,
       onChanged: onToggle,
-      semanticLabel:
-          task.done ? l.markOpen(task.title) : l.markDone(task.title),
+      semanticLabel: task.done
+          ? l.markOpen(task.title)
+          : l.markDone(task.title),
     );
 
     final Widget content;
@@ -67,7 +70,13 @@ class TaskRow extends StatelessWidget {
         child: InkWell(
           borderRadius: BorderRadius.circular(RodRadius.xl),
           onTap: onTap,
-          onLongPress: onLongPress,
+          onLongPress: onLongPress == null
+              ? null
+              : () {
+                  final box = context.findRenderObject() as RenderBox?;
+                  if (box == null) return;
+                  onLongPress!(box.localToGlobal(Offset.zero) & box.size);
+                },
           child: Padding(
             padding: EdgeInsets.fromLTRB(
               RodSpace.xs,

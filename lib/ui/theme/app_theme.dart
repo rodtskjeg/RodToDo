@@ -40,19 +40,17 @@ abstract final class AppTheme {
 
   static ThemeData _build(RodColors c, Brightness b) {
     final text = _textTheme(c.textPrimary);
-    final scheme = ColorScheme.fromSeed(
-      seedColor: c.accent,
-      brightness: b,
-    ).copyWith(
-      primary: c.accent,
-      onPrimary: c.onAccent,
-      error: c.danger,
-      onError: c.onAccent,
-      surface: c.bgBase,
-      onSurface: c.textPrimary,
-      onSurfaceVariant: c.textSecondary,
-      outline: c.borderField,
-    );
+    final scheme = ColorScheme.fromSeed(seedColor: c.accent, brightness: b)
+        .copyWith(
+          primary: c.accent,
+          onPrimary: c.onAccent,
+          error: c.danger,
+          onError: c.onAccent,
+          surface: c.bgBase,
+          onSurface: c.textPrimary,
+          onSurfaceVariant: c.textSecondary,
+          outline: c.borderField,
+        );
     final fieldBorder = OutlineInputBorder(
       borderRadius: BorderRadius.circular(RodRadius.lg),
       borderSide: BorderSide(color: c.borderField),
@@ -127,6 +125,37 @@ abstract final class AppTheme {
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(RodRadius.xl),
           side: BorderSide(color: c.borderGlass),
+        ),
+      ),
+      popupMenuTheme: PopupMenuThemeData(
+        color: Color.alphaBlend(c.glassStrong, c.bgBase),
+        elevation: 6,
+        shadowColor: c.shadow,
+        surfaceTintColor: Colors.transparent,
+        textStyle: text.bodyLarge,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(RodRadius.xl),
+          side: BorderSide(color: c.borderGlass),
+        ),
+      ),
+      dialogTheme: DialogThemeData(
+        backgroundColor: Color.alphaBlend(c.glassStrong, c.bgBase),
+        surfaceTintColor: Colors.transparent,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(RodRadius.xxl),
+        ),
+        titleTextStyle: text.titleLarge,
+        contentTextStyle: text.bodyMedium!.copyWith(color: c.textSecondary),
+      ),
+      switchTheme: SwitchThemeData(
+        trackColor: WidgetStateProperty.resolveWith(
+          (s) => s.contains(WidgetState.selected) ? c.accent : c.track,
+        ),
+        thumbColor: WidgetStateProperty.resolveWith(
+          (s) => s.contains(WidgetState.selected) ? c.onAccent : c.ring,
+        ),
+        trackOutlineColor: WidgetStateProperty.resolveWith(
+          (s) => s.contains(WidgetState.selected) ? c.accent : c.ring,
         ),
       ),
       bottomSheetTheme: const BottomSheetThemeData(

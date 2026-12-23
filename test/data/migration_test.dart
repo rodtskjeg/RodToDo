@@ -103,5 +103,8 @@ void main() {
     expect(t.reminders, isEmpty);
     expect(data.lists.single.name, 'Party');
     expect(data.filters, isEmpty);
+    expect(data.completions, isEmpty);
+    expect(data.comments, isEmpty);
+    expect(data.templates, isEmpty);
   });
 }

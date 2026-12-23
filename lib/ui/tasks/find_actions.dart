@@ -78,7 +78,16 @@ extension FindActions on TaskListViewModel {
         for (final x in [t, ..._descendantsOf(t.id)]) x.copyWith(done: true),
       ]);
     }
-    return _commit(Changes(saveTasks: changed.values.toList()));
+    return _commit(
+      Changes(
+        saveTasks: changed.values.toList(),
+        saveCompletions: _completed([
+          ...open.where(repeats),
+          for (final t in changed.values)
+            if (t.done && !(taskById(t.id)?.done ?? true)) t,
+        ]),
+      ),
+    );
   }
 
   /// Moves tasks to a list. Sub-tasks stay with a parent that also moves.

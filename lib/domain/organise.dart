@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 
+import 'extras.dart';
 import 'task.dart';
 import 'task_query.dart';
 
@@ -142,6 +143,9 @@ class Snapshot {
     this.labels = const [],
     this.tasks = const [],
     this.filters = const [],
+    this.completions = const [],
+    this.comments = const [],
+    this.templates = const [],
   });
 
   final List<TaskList> lists;
@@ -149,4 +153,7 @@ class Snapshot {
   final List<Label> labels;
   final List<Task> tasks;
   final List<SavedFilter> filters;
+  final List<Completion> completions;
+  final List<Comment> comments;
+  final List<ListTemplate> templates;
 }

@@ -1,15 +1,17 @@
-import 'dart:math' show max;
+import 'dart:math' show max, min;
 
 import 'package:flutter/foundation.dart';
 
 import '../../data/repositories/task_repository.dart';
 import '../../data/task_json.dart';
+import '../../domain/extras.dart';
 import '../../domain/organise.dart';
 import '../../domain/reminder.dart';
 import '../../domain/task.dart';
 import '../../domain/task_query.dart';
 import '../../domain/view_options.dart';
 
+part 'extra_actions.dart';
 part 'find_actions.dart';
 part 'organise_actions.dart';
 
@@ -46,6 +48,9 @@ class TaskListViewModel extends ChangeNotifier {
   List<Section> _sections = const [];
   List<Label> _labels = const [];
   List<SavedFilter> _filters = const [];
+  List<Completion> _completions = const [];
+  List<Comment> _comments = const [];
+  List<ListTemplate> _templates = const [];
   bool _isLoading = true;
   Object? _loadError;
   TaskError? _pendingError;
@@ -142,6 +147,9 @@ class TaskListViewModel extends ChangeNotifier {
     labels: _labels,
     tasks: _tasks,
     filters: _filters,
+    completions: _completions,
+    comments: _comments,
+    templates: _templates,
   );
 
   void _use(Snapshot data) {
@@ -151,6 +159,12 @@ class TaskListViewModel extends ChangeNotifier {
     _tasks = data.tasks;
     _filters = data.filters;
     _seen(_filters.map((x) => x.id));
+    _completions = data.completions;
+    _seen(_completions.map((x) => x.id));
+    _comments = data.comments;
+    _seen(_comments.map((x) => x.id));
+    _templates = data.templates;
+    _seen(_templates.map((x) => x.id));
     _seen(_lists.map((x) => x.id));
     _seen(_sections.map((x) => x.id));
     _seen(_labels.map((x) => x.id));
@@ -196,8 +210,15 @@ class TaskListViewModel extends ChangeNotifier {
 
   /// Runs [changes] and shows them at once. Returns the changes that undo
   /// them, or null when saving failed and everything was put back.
-  Future<Changes?> _commit(Changes changes) async {
+  Future<Changes?> _commit(Changes wanted) async {
     final before = _snapshot;
+    // Comments go with their task.
+    final changes = wanted.deleteTasks.isEmpty
+        ? wanted
+        : wanted.withoutComments({
+            for (final c in _comments)
+              if (wanted.deleteTasks.contains(c.taskId)) c.id,
+          });
     final undo = Changes(
       saveLists: _old(_lists, changes.saveLists, changes.deleteLists, _listId),
       saveSections: _old(
@@ -224,6 +245,31 @@ class TaskListViewModel extends ChangeNotifier {
         _filterId,
       ),
       deleteFilters: _new(_filters, changes.saveFilters, _filterId),
+      saveCompletions: _old(
+        _completions,
+        changes.saveCompletions,
+        changes.deleteCompletions,
+        (x) => x.id,
+      ),
+      deleteCompletions: _new(
+        _completions,
+        changes.saveCompletions,
+        (x) => x.id,
+      ),
+      saveComments: _old(
+        _comments,
+        changes.saveComments,
+        changes.deleteComments,
+        (x) => x.id,
+      ),
+      deleteComments: _new(_comments, changes.saveComments, (x) => x.id),
+      saveTemplates: _old(
+        _templates,
+        changes.saveTemplates,
+        changes.deleteTemplates,
+        (x) => x.id,
+      ),
+      deleteTemplates: _new(_templates, changes.saveTemplates, (x) => x.id),
     );
     _lists = _merge(_lists, changes.saveLists, changes.deleteLists, _listId)
       ..sort((a, b) => _byOrder(a.sortOrder, b.sortOrder, a.id, b.id));
@@ -233,6 +279,24 @@ class TaskListViewModel extends ChangeNotifier {
       changes.deleteSections,
       _sectionId,
     )..sort((a, b) => _byOrder(a.sortOrder, b.sortOrder, a.id, b.id));
+    _completions = _merge(
+      _completions,
+      changes.saveCompletions,
+      changes.deleteCompletions,
+      (x) => x.id,
+    );
+    _comments = _merge(
+      _comments,
+      changes.saveComments,
+      changes.deleteComments,
+      (x) => x.id,
+    );
+    _templates = _merge(
+      _templates,
+      changes.saveTemplates,
+      changes.deleteTemplates,
+      (x) => x.id,
+    );
     _filters = _merge(
       _filters,
       changes.saveFilters,
@@ -304,7 +368,12 @@ class TaskListViewModel extends ChangeNotifier {
   /// moves to its next date instead and starts over with its sub-tasks.
   Future<Changes?> toggle(Task task) {
     if (!task.done && task.repeat != null && task.dueDate != null) {
-      return _commit(Changes(saveTasks: _nextRound(task)));
+      return _commit(
+        Changes(
+          saveTasks: _nextRound(task),
+          saveCompletions: _completed([task]),
+        ),
+      );
     }
     final affected = task.done
         ? [task, ..._ancestorsOf(task).where((t) => t.done)]
@@ -312,6 +381,8 @@ class TaskListViewModel extends ChangeNotifier {
     return _commit(
       Changes(
         saveTasks: [for (final t in affected) t.copyWith(done: !task.done)],
+        saveCompletions: task.done ? const [] : _completed(affected),
+        deleteCompletions: task.done ? _lastCompletions(affected) : const {},
       ),
     );
   }

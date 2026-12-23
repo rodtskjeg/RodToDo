@@ -16,6 +16,11 @@ class SettingsController extends ChangeNotifier {
 
   bool get autoReminder => _settings.autoReminder;
 
+  String? get accent => _settings.accent;
+  int get goal => _settings.goal;
+  SwipeAction get swipeRight => _settings.swipeRight;
+  SwipeAction get swipeLeft => _settings.swipeLeft;
+
   Future<void> load() async {
     try {
       _settings = await _store.load();
@@ -33,6 +38,14 @@ class SettingsController extends ChangeNotifier {
 
   Future<void> setAutoReminder(bool on) =>
       _update(_settings.copyWith(autoReminder: on));
+
+  Future<void> setAccent(String? name) =>
+      _update(_settings.copyWith(accent: () => name));
+
+  Future<void> setGoal(int tasks) => _update(_settings.copyWith(goal: tasks));
+
+  Future<void> setSwipes({SwipeAction? right, SwipeAction? left}) =>
+      _update(_settings.copyWith(swipeRight: right, swipeLeft: left));
 
   /// How the screen [key] shows its tasks.
   ViewOptions viewOf(String key) => ViewOptions.decode(_settings.views[key]);

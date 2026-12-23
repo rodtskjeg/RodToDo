@@ -1,4 +1,5 @@
 import 'package:to_do_app/data/repositories/task_repository.dart';
+import 'package:to_do_app/domain/extras.dart';
 import 'package:to_do_app/domain/organise.dart';
 import 'package:to_do_app/domain/task.dart';
 import 'package:to_do_app/domain/task_query.dart';
@@ -21,6 +22,9 @@ class FakeTaskRepository implements TaskRepository {
   final List<Section> _sections;
   final List<Label> _labels;
   final filters = <SavedFilter>[];
+  final completions = <Completion>[];
+  final comments = <Comment>[];
+  final templates = <ListTemplate>[];
 
   static int _next(Iterable<int> ids) =>
       ids.fold(0, (m, id) => id > m ? id : m) + 1;
@@ -50,6 +54,9 @@ class FakeTaskRepository implements TaskRepository {
       labels: [..._labels],
       tasks: tasks,
       filters: [...filters],
+      completions: [...completions],
+      comments: [...comments],
+      templates: [...templates],
     );
   }
 
@@ -113,6 +120,12 @@ class FakeTaskRepository implements TaskRepository {
     _tasks.removeWhere((x) => changes.deleteTasks.contains(x.id));
     filters.removeWhere((x) => changes.deleteFilters.contains(x.id));
     _save(filters, changes.saveFilters, (x) => x.id);
+    completions.removeWhere((x) => changes.deleteCompletions.contains(x.id));
+    _save(completions, changes.saveCompletions, (x) => x.id);
+    comments.removeWhere((x) => changes.deleteComments.contains(x.id));
+    _save(comments, changes.saveComments, (x) => x.id);
+    templates.removeWhere((x) => changes.deleteTemplates.contains(x.id));
+    _save(templates, changes.saveTemplates, (x) => x.id);
     _save(_lists, changes.saveLists, (x) => x.id);
     _save(_sections, changes.saveSections, (x) => x.id);
     _save(_labels, changes.saveLabels, (x) => x.id);
@@ -165,6 +178,15 @@ class FakeTaskRepository implements TaskRepository {
     filters
       ..clear()
       ..addAll(data.filters);
+    completions
+      ..clear()
+      ..addAll(data.completions);
+    comments
+      ..clear()
+      ..addAll(data.comments);
+    templates
+      ..clear()
+      ..addAll(data.templates);
     _lists
       ..clear()
       ..addAll(data.lists);

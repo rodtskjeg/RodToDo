@@ -1,5 +1,6 @@
 import 'package:drift/drift.dart';
 
+import '../../domain/extras.dart';
 import '../../domain/organise.dart';
 import '../../domain/repeat.dart';
 import '../../domain/task.dart';
@@ -109,6 +110,28 @@ class DriftTaskRepository implements TaskRepository {
     sortOrder: Value(f.sortOrder),
   );
 
+  static CompletionsCompanion _completion(Completion c) => CompletionsCompanion(
+    id: Value(c.id),
+    taskId: Value(c.taskId),
+    title: Value(c.title),
+    at: Value(c.at),
+  );
+
+  static CommentsCompanion _comment(Comment c) => CommentsCompanion(
+    id: Value(c.id),
+    taskId: Value(c.taskId),
+    createdAt: Value(c.createdAt),
+    content: Value(c.text),
+    file: Value(c.file),
+    fileName: Value(c.fileName),
+  );
+
+  static TemplatesCompanion _template(ListTemplate t) => TemplatesCompanion(
+    id: Value(t.id),
+    name: Value(t.name),
+    content: Value(t.content),
+  );
+
   // ---- shared steps ------------------------------------------------------
 
   Future<List<Task>> _withLabels(List<TaskRow> rows) async {
@@ -186,6 +209,25 @@ class DriftTaskRepository implements TaskRepository {
               ]))
               .get();
       return Snapshot(
+        completions: [
+          for (final c in await _db.select(_db.completions).get())
+            Completion(id: c.id, taskId: c.taskId, title: c.title, at: c.at),
+        ],
+        comments: [
+          for (final c in await _db.select(_db.comments).get())
+            Comment(
+              id: c.id,
+              taskId: c.taskId,
+              createdAt: c.createdAt,
+              text: c.content,
+              file: c.file,
+              fileName: c.fileName,
+            ),
+        ],
+        templates: [
+          for (final t in await _db.select(_db.templates).get())
+            ListTemplate(id: t.id, name: t.name, content: t.content),
+        ],
         filters: [
           for (final f in filters)
             SavedFilter(
@@ -294,6 +336,24 @@ class DriftTaskRepository implements TaskRepository {
       await (_db.delete(
         _db.filters,
       )..where((x) => x.id.isIn(changes.deleteFilters))).go();
+      await (_db.delete(
+        _db.completions,
+      )..where((x) => x.id.isIn(changes.deleteCompletions))).go();
+      for (final x in changes.saveCompletions) {
+        await _db.into(_db.completions).insertOnConflictUpdate(_completion(x));
+      }
+      await (_db.delete(
+        _db.comments,
+      )..where((x) => x.id.isIn(changes.deleteComments))).go();
+      for (final x in changes.saveComments) {
+        await _db.into(_db.comments).insertOnConflictUpdate(_comment(x));
+      }
+      await (_db.delete(
+        _db.templates,
+      )..where((x) => x.id.isIn(changes.deleteTemplates))).go();
+      for (final x in changes.saveTemplates) {
+        await _db.into(_db.templates).insertOnConflictUpdate(_template(x));
+      }
       for (final f in changes.saveFilters) {
         await _db.into(_db.filters).insertOnConflictUpdate(_filter(f));
       }
@@ -331,10 +391,19 @@ class DriftTaskRepository implements TaskRepository {
         _db.sections,
         _db.lists,
         _db.filters,
+        _db.completions,
+        _db.comments,
+        _db.templates,
       ]) {
         await _db.delete(table as TableInfo<Table, dynamic>).go();
       }
       await _db.batch((b) {
+        b.insertAll(
+          _db.completions,
+          data.completions.map(_completion).toList(),
+        );
+        b.insertAll(_db.comments, data.comments.map(_comment).toList());
+        b.insertAll(_db.templates, data.templates.map(_template).toList());
         b.insertAll(_db.filters, data.filters.map(_filter).toList());
         b.insertAll(_db.lists, data.lists.map(_list).toList());
         b.insertAll(_db.sections, data.sections.map(_section).toList());

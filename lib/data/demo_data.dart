@@ -1,3 +1,4 @@
+import '../domain/extras.dart';
 import '../domain/organise.dart';
 import '../domain/repeat.dart';
 import '../domain/task.dart';
@@ -119,4 +120,22 @@ Future<void> seedDemoData(TaskRepository repo, DateTime today) async {
   );
   await add(const TaskDraft(title: 'Buy oat milk and coffee beans'));
   await add(const TaskDraft(title: 'Return library books'), done: true);
+
+  // History for the progress screen: six days that reached the goal.
+  const titles = ['Water the plants', 'Go for a run', 'Read 20 pages'];
+  const perDay = [2, 6, 5, 7, 5, 8, 5];
+  await repo.apply(
+    Changes(
+      saveCompletions: [
+        for (final (ago, count) in perDay.indexed)
+          for (var i = 0; i < count; i++)
+            Completion(
+              id: 1000 + ago * 10 + i,
+              taskId: 0,
+              title: titles[i % titles.length],
+              at: DateTime(today.year, today.month, today.day - ago, 0, i * 7),
+            ),
+      ],
+    ),
+  );
 }

@@ -82,7 +82,46 @@ class Filters extends Table {
   IntColumn get sortOrder => integer()();
 }
 
-@DriftDatabase(tables: [Tasks, Lists, Sections, Labels, TaskLabels, Filters])
+@DataClassName('CompletionRow')
+class Completions extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  IntColumn get taskId => integer()();
+  TextColumn get title => text()();
+  DateTimeColumn get at => dateTime()();
+}
+
+@DataClassName('CommentRow')
+class Comments extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  IntColumn get taskId => integer()();
+  DateTimeColumn get createdAt => dateTime()();
+  TextColumn get content => text().withDefault(const Constant(''))();
+  TextColumn get file => text().nullable()();
+  TextColumn get fileName => text().nullable()();
+}
+
+@DataClassName('TemplateRow')
+class Templates extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  TextColumn get name => text().withLength(min: 1, max: 100)();
+
+  /// See `ListTemplate.content`.
+  TextColumn get content => text()();
+}
+
+@DriftDatabase(
+  tables: [
+    Tasks,
+    Lists,
+    Sections,
+    Labels,
+    TaskLabels,
+    Filters,
+    Completions,
+    Comments,
+    Templates,
+  ],
+)
 class AppDatabase extends _$AppDatabase {
   /// Opens the on-device database, or [executor] in tests.
   AppDatabase([QueryExecutor? executor])
@@ -97,7 +136,7 @@ class AppDatabase extends _$AppDatabase {
   ];
 
   @override
-  int get schemaVersion => 4;
+  int get schemaVersion => 5;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -133,6 +172,11 @@ class AppDatabase extends _$AppDatabase {
         }
       }
       if (from < 4) await m.createTable(filters);
+      if (from < 5) {
+        await m.createTable(completions);
+        await m.createTable(comments);
+        await m.createTable(templates);
+      }
     },
   );
 }

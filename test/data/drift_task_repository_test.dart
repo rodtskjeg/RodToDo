@@ -5,6 +5,7 @@ import 'package:to_do_app/data/db/app_database.dart';
 import 'package:to_do_app/data/repositories/drift_task_repository.dart';
 import 'package:to_do_app/data/repositories/task_repository.dart';
 import 'package:to_do_app/data/task_json.dart';
+import 'package:to_do_app/domain/extras.dart';
 import 'package:to_do_app/domain/organise.dart';
 import 'package:to_do_app/domain/repeat.dart';
 import 'package:to_do_app/domain/task.dart';
@@ -178,6 +179,28 @@ void main() {
         reminders: const {0, 10},
       ),
     );
+    final done = Completion(
+      id: 6,
+      taskId: 99,
+      title: 'gone',
+      at: DateTime(2026, 12, 1, 8),
+    );
+    final comment = Comment(
+      id: 7,
+      taskId: task.id,
+      createdAt: DateTime(2026, 12, 2),
+      text: 'hi',
+      file: '1.pdf',
+      fileName: 'a.pdf',
+    );
+    const template = ListTemplate(id: 8, name: 'Trip', content: '- Pack');
+    await repo.apply(
+      Changes(
+        saveCompletions: [done],
+        saveComments: [comment],
+        saveTemplates: const [template],
+      ),
+    );
     final before = await repo.fetchSnapshot();
     expect(before.filters, [filter]);
     expect(before.tasks, [task]);
@@ -185,6 +208,9 @@ void main() {
     await repo.replaceAll(TaskJson.decode(json));
     final after = await repo.fetchSnapshot();
     expect(after.filters, [filter]);
+    expect(after.completions, [done]);
+    expect(after.comments, [comment]);
+    expect(after.templates, [template]);
     expect(after.tasks, [task]);
     await repo.apply(const Changes(deleteFilters: {5}));
     expect((await repo.fetchSnapshot()).filters, isEmpty);

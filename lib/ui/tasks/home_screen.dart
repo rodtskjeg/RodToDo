@@ -1,8 +1,11 @@
+import 'dart:async';
+
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import '../../app_config.dart';
+import '../../data/reminder_scheduler.dart';
 import '../../l10n/app_localizations.dart';
 import '../core/dates.dart';
 import '../lists/all_tasks_screen.dart';
@@ -32,9 +35,28 @@ class HomeScreen extends StatefulWidget {
 }
 
 class _HomeScreenState extends State<HomeScreen> with TaskActions<HomeScreen> {
+  late final StreamSubscription<int> _opened;
+
+  /// Opens the task of a tapped notification, once tasks are loaded.
+  void _openTask(int id) {
+    if (vm.isLoading) {
+      void retry() {
+        if (vm.isLoading) return;
+        vm.removeListener(retry);
+        if (mounted) _openTask(id);
+      }
+
+      vm.addListener(retry);
+      return;
+    }
+    final task = vm.taskById(id);
+    if (task != null) editTask(task);
+  }
+
   @override
   void initState() {
     super.initState();
+    _opened = context.read<ReminderScheduler>().opened.listen(_openTask);
     if (_demoScreen.isNotEmpty) vm.addListener(_openDemoScreen);
   }
 
@@ -89,6 +111,7 @@ class _HomeScreenState extends State<HomeScreen> with TaskActions<HomeScreen> {
 
   @override
   void dispose() {
+    _opened.cancel();
     vm.removeListener(_openDemoScreen);
     super.dispose();
   }

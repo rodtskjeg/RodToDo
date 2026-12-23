@@ -6,6 +6,7 @@ import 'package:provider/provider.dart';
 import '../../app_config.dart';
 import '../../domain/task.dart';
 import '../../l10n/app_localizations.dart';
+import '../core/dates.dart';
 import '../theme/rod_colors.dart';
 import '../widgets/menu_item.dart';
 import '../widgets/options_sheet.dart';
@@ -74,7 +75,14 @@ mixin TaskActions<T extends StatefulWidget> on State<T> {
     final wasOpen = !task.done;
     final undo = await vm.toggle(task);
     if (undo != null && wasOpen && mounted) {
-      snack(l10n.taskCompleted(task.title), undo: () => vm.undo(undo));
+      final now = vm.taskById(task.id);
+      final next = now == null || now.done ? null : now.dueDate;
+      snack(
+        next == null
+            ? l10n.taskCompleted(task.title)
+            : l10n.repeatNext(task.title, dayLabel(context, next, vm.today)),
+        undo: () => vm.undo(undo),
+      );
     }
   }
 
@@ -108,7 +116,7 @@ mixin TaskActions<T extends StatefulWidget> on State<T> {
       today: vm.today,
       current: task.dueDate,
     );
-    if (changed) await vm.save(task.copyWith(dueDate: () => date));
+    if (changed) await vm.save(task.withDue(date));
   }
 
   Future<void> setPriority(Task task) async {

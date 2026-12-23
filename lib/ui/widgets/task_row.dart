@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../domain/task.dart';
 import '../../l10n/app_localizations.dart';
 import '../core/dates.dart';
+import '../core/schedule_text.dart';
 import '../tasks/pickers.dart' show priorityName;
 import '../theme/rod_colors.dart';
 import 'glass.dart';
@@ -108,7 +109,14 @@ class TaskRow extends StatelessWidget {
     final due = task.dueDate;
     final out = <Widget>[];
     if (due != null) {
-      final label = dayLabel(context, due, today);
+      final start = task.dueTime, length = task.duration;
+      final label = [
+        dayLabel(context, due, today),
+        if (start != null)
+          length == null
+              ? timeText(context, start)
+              : '${timeText(context, start)}–${timeText(context, start + length)}',
+      ].join(' ');
       if (daysBetween(today, due) < 0) {
         out.add(
           _MetaItem(
@@ -128,6 +136,30 @@ class TaskRow extends StatelessWidget {
           ),
         );
       }
+    }
+    final repeat = task.repeat, deadline = task.deadline;
+    if (repeat != null) {
+      out.add(
+        _MetaItem(
+          icon: Icons.repeat_rounded,
+          color: c.icon,
+          text: repeatText(context, repeat),
+          style: context.text.bodySmall!.copyWith(color: c.textSecondary),
+        ),
+      );
+    }
+    if (deadline != null) {
+      final late = daysBetween(today, deadline) < 0;
+      out.add(
+        _MetaItem(
+          icon: Icons.hourglass_bottom_rounded,
+          color: late ? c.danger : c.icon,
+          text: l.deadlineBy(dayLabel(context, deadline, today)),
+          style: late
+              ? context.text.labelMedium!.copyWith(color: c.danger)
+              : context.text.bodySmall!.copyWith(color: c.textSecondary),
+        ),
+      );
     }
     if (task.priority != Priority.none) {
       out.add(

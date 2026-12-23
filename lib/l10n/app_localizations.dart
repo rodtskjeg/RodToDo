@@ -1134,6 +1134,252 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count} open in {lists, plural, =1{1 list} other{{lists} lists}}'**
   String labelSubtitle(int count, int lists);
+
+  /// No description provided for @timeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Time'**
+  String get timeLabel;
+
+  /// No description provided for @timePick.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick a time…'**
+  String get timePick;
+
+  /// No description provided for @timeNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No time'**
+  String get timeNone;
+
+  /// No description provided for @durationLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Duration'**
+  String get durationLabel;
+
+  /// No description provided for @durationNone.
+  ///
+  /// In en, this message translates to:
+  /// **'Not set'**
+  String get durationNone;
+
+  /// No description provided for @deadlineLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Deadline'**
+  String get deadlineLabel;
+
+  /// No description provided for @deadlineNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No deadline'**
+  String get deadlineNone;
+
+  /// No description provided for @deadlineBy.
+  ///
+  /// In en, this message translates to:
+  /// **'Deadline: {day}'**
+  String deadlineBy(String day);
+
+  /// No description provided for @repeatLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Repeat'**
+  String get repeatLabel;
+
+  /// No description provided for @repeatNone.
+  ///
+  /// In en, this message translates to:
+  /// **'Does not repeat'**
+  String get repeatNone;
+
+  /// No description provided for @repeatCustom.
+  ///
+  /// In en, this message translates to:
+  /// **'Custom…'**
+  String get repeatCustom;
+
+  /// No description provided for @repeatEveryDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Every day'**
+  String get repeatEveryDay;
+
+  /// No description provided for @repeatDays.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, other{Every {count} days}}'**
+  String repeatDays(int count);
+
+  /// No description provided for @repeatEveryWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'Every week'**
+  String get repeatEveryWeek;
+
+  /// No description provided for @repeatWeeks.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, other{Every {count} weeks}}'**
+  String repeatWeeks(int count);
+
+  /// No description provided for @repeatEveryMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'Every month'**
+  String get repeatEveryMonth;
+
+  /// No description provided for @repeatMonths.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, other{Every {count} months}}'**
+  String repeatMonths(int count);
+
+  /// No description provided for @repeatEveryYear.
+  ///
+  /// In en, this message translates to:
+  /// **'Every year'**
+  String get repeatEveryYear;
+
+  /// No description provided for @repeatYears.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, other{Every {count} years}}'**
+  String repeatYears(int count);
+
+  /// No description provided for @repeatWorkdays.
+  ///
+  /// In en, this message translates to:
+  /// **'Monday to Friday'**
+  String get repeatWorkdays;
+
+  /// No description provided for @repeatFromDone.
+  ///
+  /// In en, this message translates to:
+  /// **'{rule}, after completion'**
+  String repeatFromDone(String rule);
+
+  /// No description provided for @repeatFromDoneLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Count from completion'**
+  String get repeatFromDoneLabel;
+
+  /// No description provided for @repeatLess.
+  ///
+  /// In en, this message translates to:
+  /// **'Less'**
+  String get repeatLess;
+
+  /// No description provided for @repeatMore.
+  ///
+  /// In en, this message translates to:
+  /// **'More'**
+  String get repeatMore;
+
+  /// No description provided for @repeatNext.
+  ///
+  /// In en, this message translates to:
+  /// **'“{title}” done. Next: {day}'**
+  String repeatNext(String title, String day);
+
+  /// No description provided for @unitDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Days'**
+  String get unitDay;
+
+  /// No description provided for @unitWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'Weeks'**
+  String get unitWeek;
+
+  /// No description provided for @unitMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'Months'**
+  String get unitMonth;
+
+  /// No description provided for @unitYear.
+  ///
+  /// In en, this message translates to:
+  /// **'Years'**
+  String get unitYear;
+
+  /// No description provided for @lengthMinutes.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} min'**
+  String lengthMinutes(int count);
+
+  /// No description provided for @lengthHours.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} h'**
+  String lengthHours(int count);
+
+  /// No description provided for @lengthDays.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 day} other{{count} days}}'**
+  String lengthDays(int count);
+
+  /// No description provided for @remindersLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminders'**
+  String get remindersLabel;
+
+  /// No description provided for @remindersNone.
+  ///
+  /// In en, this message translates to:
+  /// **'None'**
+  String get remindersNone;
+
+  /// No description provided for @reminderAtTime.
+  ///
+  /// In en, this message translates to:
+  /// **'At the set time'**
+  String get reminderAtTime;
+
+  /// No description provided for @reminderBefore.
+  ///
+  /// In en, this message translates to:
+  /// **'{length} before'**
+  String reminderBefore(String length);
+
+  /// No description provided for @remindersOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications are off for this app. You can turn them on in the phone’s settings.'**
+  String get remindersOff;
+
+  /// No description provided for @autoReminder.
+  ///
+  /// In en, this message translates to:
+  /// **'Remind at the set time'**
+  String get autoReminder;
+
+  /// No description provided for @keepAsTyped.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep as text'**
+  String get keepAsTyped;
+
+  /// No description provided for @readText.
+  ///
+  /// In en, this message translates to:
+  /// **'Read dates'**
+  String get readText;
+
+  /// No description provided for @quickAddExample.
+  ///
+  /// In en, this message translates to:
+  /// **'For example “Call Anna tomorrow at 9 #Work”'**
+  String get quickAddExample;
 }
 
 class _AppLocalizationsDelegate

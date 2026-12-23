@@ -3,17 +3,26 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 /// User preferences. [languageCode] null means "follow the device".
 class AppSettings {
-  const AppSettings({this.themeMode = ThemeMode.system, this.languageCode});
+  const AppSettings({
+    this.themeMode = ThemeMode.system,
+    this.languageCode,
+    this.autoReminder = true,
+  });
 
   final ThemeMode themeMode;
   final String? languageCode;
 
+  /// Adds a reminder when a task gets a time.
+  final bool autoReminder;
+
   AppSettings copyWith({
     ThemeMode? themeMode,
     String? Function()? languageCode,
+    bool? autoReminder,
   }) => AppSettings(
     themeMode: themeMode ?? this.themeMode,
     languageCode: languageCode != null ? languageCode() : this.languageCode,
+    autoReminder: autoReminder ?? this.autoReminder,
   );
 }
 
@@ -24,6 +33,7 @@ abstract interface class SettingsStore {
 
 class PrefsSettingsStore implements SettingsStore {
   static const _theme = 'themeMode', _lang = 'languageCode';
+  static const _auto = 'autoReminder';
 
   @override
   Future<AppSettings> load() async {
@@ -32,6 +42,7 @@ class PrefsSettingsStore implements SettingsStore {
     return AppSettings(
       themeMode: theme ?? ThemeMode.system,
       languageCode: p.getString(_lang),
+      autoReminder: p.getBool(_auto) ?? true,
     );
   }
 
@@ -39,6 +50,7 @@ class PrefsSettingsStore implements SettingsStore {
   Future<void> save(AppSettings s) async {
     final p = await SharedPreferences.getInstance();
     await p.setString(_theme, s.themeMode.name);
+    await p.setBool(_auto, s.autoReminder);
     if (s.languageCode == null) {
       await p.remove(_lang);
     } else {

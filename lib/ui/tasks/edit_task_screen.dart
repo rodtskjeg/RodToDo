@@ -8,14 +8,18 @@ import '../../app_config.dart';
 import '../../data/repositories/task_repository.dart' show Changes;
 import '../../domain/task.dart';
 import '../core/dates.dart';
+import '../core/schedule_text.dart';
 import '../labels/label_picker_sheet.dart';
+import '../settings/settings_controller.dart';
 import '../theme/rod_colors.dart';
 import '../widgets/detail_bar.dart';
 import '../widgets/detail_scaffold.dart';
 import '../widgets/page_header.dart';
+import '../widgets/options_sheet.dart';
 import '../widgets/rod_checkbox.dart';
 import '../widgets/rod_sheet.dart';
 import 'pickers.dart';
+import 'schedule_pickers.dart';
 import 'task_actions.dart';
 import 'task_list_view_model.dart';
 
@@ -89,6 +93,56 @@ class _EditTaskScreenState extends State<EditTaskScreen>
     if (changed) {
       await vm.moveTask(_task, listId: _task.listId, sectionId: id);
     }
+  }
+
+  Future<void> _pickTime() async {
+    final auto =
+        context.config.reminders &&
+        context.read<SettingsController>().autoReminder;
+    final (:changed, :value) = await pickTime(context, _task.dueTime);
+    if (!changed) return;
+    final remind = auto && value != null && _task.dueTime == null;
+    await vm.save(
+      _task.copyWith(
+        dueTime: () => value,
+        reminders: remind ? const {0} : null,
+      ),
+    );
+    if (remind && mounted) await allowReminders(context);
+  }
+
+  Future<void> _pickDuration() async {
+    final (:changed, :value) = await pickDuration(context, _task.duration);
+    if (changed) await vm.save(_task.copyWith(duration: () => value));
+  }
+
+  Future<void> _pickReminders() async {
+    await showReminderPicker(
+      context,
+      selected: _task.reminders,
+      onChanged: (r) => vm.save(_task.copyWith(reminders: r)),
+    );
+    if (_task.reminders.isNotEmpty && mounted) await allowReminders(context);
+  }
+
+  Future<void> _pickRepeat() async {
+    final (:changed, :value) = await pickRepeat(
+      context,
+      _task.repeat,
+      _task.dueDate ?? vm.today,
+    );
+    if (changed) await vm.save(_task.withRepeat(value, vm.today));
+  }
+
+  Future<void> _pickDeadline() async {
+    final (changed, date) = await pickDueDate(
+      context,
+      today: vm.today,
+      current: _task.deadline,
+      title: l10n.deadlineLabel,
+      noneLabel: l10n.deadlineNone,
+    );
+    if (changed) await vm.save(_task.copyWith(deadline: () => date));
   }
 
   Future<void> _delete() async {
@@ -169,7 +223,7 @@ class _EditTaskScreenState extends State<EditTaskScreen>
     final c = context.rod;
     final task = _task;
     final today = vm.today;
-    final due = task.dueDate;
+    final due = task.dueDate, time = task.dueTime;
     final overdue = due != null && daysBetween(today, due) < 0 && !task.done;
     final dueText = due == null
         ? l10n.dateNone
@@ -244,6 +298,52 @@ class _EditTaskScreenState extends State<EditTaskScreen>
                       value: dueText,
                       valueColor: overdue ? c.danger : null,
                       onTap: () => setDue(_task),
+                    ),
+                    if (due != null)
+                      ValueRow(
+                        icon: Icons.schedule_rounded,
+                        label: l10n.timeLabel,
+                        value: time == null
+                            ? l10n.timeNone
+                            : timeText(context, time),
+                        onTap: _pickTime,
+                      ),
+                    if (time != null) ...[
+                      ValueRow(
+                        icon: Icons.timelapse_rounded,
+                        label: l10n.durationLabel,
+                        value: task.duration == null
+                            ? l10n.durationNone
+                            : lengthText(l10n, task.duration!),
+                        onTap: _pickDuration,
+                      ),
+                      if (context.config.reminders || task.reminders.isNotEmpty)
+                        ValueRow(
+                          icon: Icons.notifications_outlined,
+                          label: l10n.remindersLabel,
+                          value: task.reminders.isEmpty
+                              ? l10n.remindersNone
+                              : (task.reminders.toList()..sort())
+                                    .map((m) => reminderText(l10n, m))
+                                    .join(', '),
+                          onTap: _pickReminders,
+                        ),
+                    ],
+                    ValueRow(
+                      icon: Icons.repeat_rounded,
+                      label: l10n.repeatLabel,
+                      value: task.repeat == null
+                          ? l10n.repeatNone
+                          : repeatText(context, task.repeat!),
+                      onTap: _pickRepeat,
+                    ),
+                    ValueRow(
+                      icon: Icons.hourglass_bottom_rounded,
+                      label: l10n.deadlineLabel,
+                      value: task.deadline == null
+                          ? l10n.deadlineNone
+                          : dayLabel(context, task.deadline!, today),
+                      onTap: _pickDeadline,
                     ),
                     ValueRow(
                       icon: Icons.flag_outlined,

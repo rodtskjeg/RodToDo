@@ -77,6 +77,10 @@ void main() {
     expect(tester.widget<Title>(find.byType(Title).first).title, 'Tidy');
     await tester.tap(find.byTooltip('Settings'));
     await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(
+      find.textContaining('Tidy keeps your tasks'),
+      200,
+    );
     expect(find.textContaining('Tidy keeps your tasks'), findsOneWidget);
   });
 

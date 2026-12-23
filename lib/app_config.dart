@@ -11,6 +11,8 @@ class AppConfig {
     this.labels = true,
     this.sections = true,
     this.subtasks = true,
+    this.reminders = true,
+    this.smartInput = true,
   });
 
   /// Shown in the app. The name under the icon is set in the native files.
@@ -23,7 +25,10 @@ class AppConfig {
 
   /// Feature switches. Off hides the buttons that create these things;
   /// existing data stays visible and is never deleted.
-  final bool labels, sections, subtasks;
+  final bool labels, sections, subtasks, reminders;
+
+  /// Reads dates and markers such as "tomorrow at 9 #Work" while typing.
+  final bool smartInput;
 }
 
 extension AppConfigX on BuildContext {

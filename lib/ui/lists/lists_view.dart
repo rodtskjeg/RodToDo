@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../app_config.dart';
 import '../../l10n/app_localizations.dart';
+import '../find/search_screen.dart';
 import '../labels/labels_screen.dart';
 import '../tasks/task_list_view_model.dart';
 import '../theme/rod_colors.dart';
@@ -70,6 +71,22 @@ class ListsView extends StatelessWidget {
                 ),
             ],
           ),
+        if (vm.filters.isNotEmpty) ...[
+          const SizedBox(height: RodSpace.sm),
+          Overline(l.filtersSection),
+          RowGroup(
+            children: [
+              for (final f in vm.filters)
+                ListRow(
+                  key: ValueKey('filter-${f.id}'),
+                  icon: Icons.filter_alt_outlined,
+                  name: f.name,
+                  count: vm.search(f.query).length,
+                  onTap: () => open(SearchScreen(filterId: f.id)),
+                ),
+            ],
+          ),
+        ],
         const SizedBox(height: RodSpace.sm),
         Overline(l.moreSection),
         RowGroup(

@@ -1380,6 +1380,252 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'For example “Call Anna tomorrow at 9 #Work”'**
   String get quickAddExample;
+
+  /// No description provided for @viewOptions.
+  ///
+  /// In en, this message translates to:
+  /// **'View'**
+  String get viewOptions;
+
+  /// No description provided for @layoutLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Layout'**
+  String get layoutLabel;
+
+  /// No description provided for @layoutList.
+  ///
+  /// In en, this message translates to:
+  /// **'List'**
+  String get layoutList;
+
+  /// No description provided for @layoutBoard.
+  ///
+  /// In en, this message translates to:
+  /// **'Board'**
+  String get layoutBoard;
+
+  /// No description provided for @sortLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Sort by'**
+  String get sortLabel;
+
+  /// No description provided for @sortManual.
+  ///
+  /// In en, this message translates to:
+  /// **'My order'**
+  String get sortManual;
+
+  /// No description provided for @sortDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Date'**
+  String get sortDate;
+
+  /// No description provided for @sortName.
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get sortName;
+
+  /// No description provided for @sortCreated.
+  ///
+  /// In en, this message translates to:
+  /// **'Newest first'**
+  String get sortCreated;
+
+  /// No description provided for @groupLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Group by'**
+  String get groupLabel;
+
+  /// No description provided for @groupNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No groups'**
+  String get groupNone;
+
+  /// No description provided for @overdue.
+  ///
+  /// In en, this message translates to:
+  /// **'Overdue'**
+  String get overdue;
+
+  /// No description provided for @noDate.
+  ///
+  /// In en, this message translates to:
+  /// **'No date'**
+  String get noDate;
+
+  /// No description provided for @noLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'No label'**
+  String get noLabel;
+
+  /// No description provided for @anyDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Any date'**
+  String get anyDate;
+
+  /// No description provided for @next7Days.
+  ///
+  /// In en, this message translates to:
+  /// **'Next 7 days'**
+  String get next7Days;
+
+  /// No description provided for @searchTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Search'**
+  String get searchTitle;
+
+  /// No description provided for @searchLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Search titles and notes'**
+  String get searchLabel;
+
+  /// No description provided for @searchHintTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Find any task'**
+  String get searchHintTitle;
+
+  /// No description provided for @searchHintBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Type a word, or narrow it down with the chips above.'**
+  String get searchHintBody;
+
+  /// No description provided for @nothingFoundTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing found'**
+  String get nothingFoundTitle;
+
+  /// No description provided for @nothingFoundBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Try fewer words or fewer chips.'**
+  String get nothingFoundBody;
+
+  /// No description provided for @clearText.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear text'**
+  String get clearText;
+
+  /// No description provided for @completedLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Completed'**
+  String get completedLabel;
+
+  /// No description provided for @filtersSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Filters'**
+  String get filtersSection;
+
+  /// No description provided for @saveFilter.
+  ///
+  /// In en, this message translates to:
+  /// **'Save as filter'**
+  String get saveFilter;
+
+  /// No description provided for @saveChanges.
+  ///
+  /// In en, this message translates to:
+  /// **'Save changes'**
+  String get saveChanges;
+
+  /// No description provided for @filterSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Filter “{name}” saved'**
+  String filterSaved(String name);
+
+  /// No description provided for @filterActions.
+  ///
+  /// In en, this message translates to:
+  /// **'Filter actions'**
+  String get filterActions;
+
+  /// No description provided for @renameFilter.
+  ///
+  /// In en, this message translates to:
+  /// **'Rename filter'**
+  String get renameFilter;
+
+  /// No description provided for @deleteFilter.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete filter'**
+  String get deleteFilter;
+
+  /// No description provided for @calendarTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Calendar'**
+  String get calendarTitle;
+
+  /// No description provided for @calendarEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing planned for this day.'**
+  String get calendarEmpty;
+
+  /// No description provided for @previousMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous month'**
+  String get previousMonth;
+
+  /// No description provided for @nextMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'Next month'**
+  String get nextMonth;
+
+  /// No description provided for @selectAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Select'**
+  String get selectAction;
+
+  /// No description provided for @selectNamed.
+  ///
+  /// In en, this message translates to:
+  /// **'Select “{title}”'**
+  String selectNamed(String title);
+
+  /// No description provided for @selectedCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} selected'**
+  String selectedCount(int count);
+
+  /// No description provided for @endSelection.
+  ///
+  /// In en, this message translates to:
+  /// **'End selection'**
+  String get endSelection;
+
+  /// No description provided for @addLabels.
+  ///
+  /// In en, this message translates to:
+  /// **'Add labels'**
+  String get addLabels;
+
+  /// No description provided for @tasksChanged.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 task changed} other{{count} tasks changed}}'**
+  String tasksChanged(int count);
 }
 
 class _AppLocalizationsDelegate

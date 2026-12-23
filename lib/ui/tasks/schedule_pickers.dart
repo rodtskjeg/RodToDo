@@ -227,50 +227,13 @@ Future<void> showReminderPicker(
   required ValueChanged<Set<int>> onChanged,
 }) {
   final l = AppLocalizations.of(context);
-  var now = selected;
-  return showRodSheet<void>(
+  final times = {0, 5, 10, 30, 60, 1440, ...selected}.toList()..sort();
+  return showMultiPicker<int>(
     context,
     title: l.remindersLabel,
-    builder: (_) => StatefulBuilder(
-      builder: (context, setState) => Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          for (final before in {
-            0,
-            5,
-            10,
-            30,
-            60,
-            1440,
-            ...selected,
-          }.toList()..sort())
-            ListTile(
-              title: Text(
-                reminderText(l, before),
-                style: context.text.bodyLarge,
-              ),
-              trailing: now.contains(before)
-                  ? Icon(Icons.check_rounded, color: context.rod.icon)
-                  : null,
-              selected: now.contains(before),
-              minTileHeight: 52,
-              onTap: () {
-                setState(
-                  () => now = now.contains(before)
-                      ? now.difference({before})
-                      : {...now, before},
-                );
-                onChanged(now);
-              },
-            ),
-          const SizedBox(height: RodSpace.lg),
-          FilledButton(
-            onPressed: () => Navigator.of(context).pop(),
-            child: Text(l.doneAction),
-          ),
-        ],
-      ),
-    ),
+    options: {for (final m in times) m: reminderText(l, m)},
+    selected: selected,
+    onChanged: onChanged,
   );
 }
 

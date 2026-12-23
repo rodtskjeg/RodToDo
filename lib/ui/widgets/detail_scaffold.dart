@@ -15,6 +15,7 @@ class DetailScaffold extends StatelessWidget {
     this.action,
     this.onAdd,
     this.addHint,
+    this.bottom,
   });
 
   final String title;
@@ -22,6 +23,9 @@ class DetailScaffold extends StatelessWidget {
   final Widget? action;
   final VoidCallback? onAdd;
   final String? addHint;
+
+  /// Shown instead of the quick-add bar.
+  final Widget? bottom;
 
   @override
   Widget build(BuildContext context) {
@@ -38,7 +42,8 @@ class DetailScaffold extends StatelessWidget {
                     18,
                     padding.top + 8 + 60 + RodSpace.lg,
                     18,
-                    padding.bottom + (onAdd == null ? 24 : 120),
+                    padding.bottom +
+                        (bottom != null ? 160 : (onAdd == null ? 24 : 120)),
                   ),
                   sliver: SliverMainAxisGroup(slivers: slivers),
                 ),
@@ -51,12 +56,12 @@ class DetailScaffold extends StatelessWidget {
             top: padding.top + 8,
             child: DetailBar(title: title, action: action),
           ),
-          if (onAdd != null)
+          if (bottom != null || onAdd != null)
             Positioned(
               left: 16,
               right: 16,
               bottom: padding.bottom + 16,
-              child: QuickAddBar(onTap: onAdd!, hint: addHint),
+              child: bottom ?? QuickAddBar(onTap: onAdd!, hint: addHint),
             ),
         ],
       ),

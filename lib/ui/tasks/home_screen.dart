@@ -6,11 +6,15 @@ import 'package:provider/provider.dart';
 
 import '../../app_config.dart';
 import '../../data/reminder_scheduler.dart';
+import '../../domain/view_options.dart';
 import '../../l10n/app_localizations.dart';
 import '../core/dates.dart';
+import '../find/calendar_screen.dart';
+import '../find/search_screen.dart';
 import '../lists/all_tasks_screen.dart';
 import '../lists/list_screen.dart';
 import '../lists/lists_view.dart';
+import '../settings/settings_controller.dart';
 import '../settings/settings_screen.dart';
 import '../theme/rod_colors.dart';
 import '../widgets/glass.dart';
@@ -99,6 +103,20 @@ class _HomeScreenState extends State<HomeScreen> with TaskActions<HomeScreen> {
               orElse: () => first,
             ),
           );
+        case 'search':
+          _open(const SearchScreen());
+        case 'calendar':
+          _open(const CalendarScreen());
+        case 'board':
+          final id = vm.listTree
+              .firstWhere((n) => vm.sectionsOf(n.list.id).isNotEmpty)
+              .list
+              .id;
+          context.read<SettingsController>().setView(
+            'list-$id',
+            const ViewOptions(board: true),
+          );
+          _open(ListScreen(listId: id));
         case 'settings':
           Navigator.of(context).push(
             MaterialPageRoute<void>(builder: (_) => const SettingsScreen()),
@@ -161,6 +179,11 @@ class _HomeScreenState extends State<HomeScreen> with TaskActions<HomeScreen> {
         child: PageHeader(
           title: l10n.upcomingTitle,
           subtitle: l10n.upcomingSubtitle(count),
+          action: IconButton(
+            tooltip: l10n.calendarTitle,
+            icon: Icon(Icons.calendar_month_outlined, color: context.rod.icon),
+            onPressed: () => _open(const CalendarScreen()),
+          ),
         ),
       ),
       _switcherSliver(vm),
@@ -188,6 +211,10 @@ class _HomeScreenState extends State<HomeScreen> with TaskActions<HomeScreen> {
     _switcherSliver(vm),
     SliverToBoxAdapter(child: ListsView(vm: vm)),
   ];
+
+  void _open(Widget screen) => Navigator.of(
+    context,
+  ).push(MaterialPageRoute<void>(builder: (_) => screen));
 
   /// New tasks land in the view the user is looking at.
   void _quickAdd() {
@@ -234,7 +261,7 @@ class _HomeScreenState extends State<HomeScreen> with TaskActions<HomeScreen> {
               18,
               padding.top + 8 + 60 + RodSpace.lg,
               18,
-              padding.bottom + 120,
+              padding.bottom + (selecting ? 160 : 120),
             ),
             sliver: SliverMainAxisGroup(
               slivers: switch (vm.view) {
@@ -258,18 +285,15 @@ class _HomeScreenState extends State<HomeScreen> with TaskActions<HomeScreen> {
               right: 18,
               top: padding.top + 8,
               child: _HomeBar(
-                onSettings: () => Navigator.of(context).push(
-                  MaterialPageRoute<void>(
-                    builder: (_) => const SettingsScreen(),
-                  ),
-                ),
+                onSearch: () => _open(const SearchScreen()),
+                onSettings: () => _open(const SettingsScreen()),
               ),
             ),
             Positioned(
               left: 16,
               right: 16,
               bottom: padding.bottom + 16,
-              child: QuickAddBar(onTap: _quickAdd),
+              child: selectionBar() ?? QuickAddBar(onTap: _quickAdd),
             ),
           ],
         ],
@@ -279,9 +303,9 @@ class _HomeScreenState extends State<HomeScreen> with TaskActions<HomeScreen> {
 }
 
 class _HomeBar extends StatelessWidget {
-  const _HomeBar({required this.onSettings});
+  const _HomeBar({required this.onSearch, required this.onSettings});
 
-  final VoidCallback onSettings;
+  final VoidCallback onSearch, onSettings;
 
   @override
   Widget build(BuildContext context) {
@@ -308,6 +332,11 @@ class _HomeBar extends StatelessWidget {
               header: true,
               child: Text(context.config.name, style: context.text.titleMedium),
             ),
+          ),
+          IconButton(
+            tooltip: l.searchTitle,
+            onPressed: onSearch,
+            icon: Icon(Icons.search_rounded, color: c.icon),
           ),
           IconButton(
             tooltip: l.settingsTooltip,

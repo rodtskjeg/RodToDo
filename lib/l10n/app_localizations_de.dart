@@ -873,4 +873,143 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get quickAddExample =>
       'Zum Beispiel „Anna anrufen morgen um 9 #Arbeit“';
+
+  @override
+  String get viewOptions => 'Ansicht';
+
+  @override
+  String get layoutLabel => 'Darstellung';
+
+  @override
+  String get layoutList => 'Liste';
+
+  @override
+  String get layoutBoard => 'Board';
+
+  @override
+  String get sortLabel => 'Sortieren nach';
+
+  @override
+  String get sortManual => 'Eigene Reihenfolge';
+
+  @override
+  String get sortDate => 'Datum';
+
+  @override
+  String get sortName => 'Name';
+
+  @override
+  String get sortCreated => 'Neueste zuerst';
+
+  @override
+  String get groupLabel => 'Gruppieren nach';
+
+  @override
+  String get groupNone => 'Keine Gruppen';
+
+  @override
+  String get overdue => 'Überfällig';
+
+  @override
+  String get noDate => 'Kein Datum';
+
+  @override
+  String get noLabel => 'Kein Label';
+
+  @override
+  String get anyDate => 'Beliebiges Datum';
+
+  @override
+  String get next7Days => 'Nächste 7 Tage';
+
+  @override
+  String get searchTitle => 'Suche';
+
+  @override
+  String get searchLabel => 'Titel und Notizen durchsuchen';
+
+  @override
+  String get searchHintTitle => 'Jede Aufgabe finden';
+
+  @override
+  String get searchHintBody =>
+      'Gib ein Wort ein oder grenze die Suche mit den Chips oben ein.';
+
+  @override
+  String get nothingFoundTitle => 'Nichts gefunden';
+
+  @override
+  String get nothingFoundBody =>
+      'Versuche es mit weniger Wörtern oder weniger Chips.';
+
+  @override
+  String get clearText => 'Text löschen';
+
+  @override
+  String get completedLabel => 'Erledigt';
+
+  @override
+  String get filtersSection => 'Filter';
+
+  @override
+  String get saveFilter => 'Als Filter speichern';
+
+  @override
+  String get saveChanges => 'Änderungen speichern';
+
+  @override
+  String filterSaved(String name) {
+    return 'Filter „$name“ gespeichert';
+  }
+
+  @override
+  String get filterActions => 'Filteraktionen';
+
+  @override
+  String get renameFilter => 'Filter umbenennen';
+
+  @override
+  String get deleteFilter => 'Filter löschen';
+
+  @override
+  String get calendarTitle => 'Kalender';
+
+  @override
+  String get calendarEmpty => 'Für diesen Tag ist nichts geplant.';
+
+  @override
+  String get previousMonth => 'Vorheriger Monat';
+
+  @override
+  String get nextMonth => 'Nächster Monat';
+
+  @override
+  String get selectAction => 'Auswählen';
+
+  @override
+  String selectNamed(String title) {
+    return '„$title“ auswählen';
+  }
+
+  @override
+  String selectedCount(int count) {
+    return '$count ausgewählt';
+  }
+
+  @override
+  String get endSelection => 'Auswahl beenden';
+
+  @override
+  String get addLabels => 'Labels hinzufügen';
+
+  @override
+  String tasksChanged(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Aufgaben geändert',
+      one: '1 Aufgabe geändert',
+    );
+    return '$_temp0';
+  }
 }

@@ -866,4 +866,142 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get quickAddExample => 'For example “Call Anna tomorrow at 9 #Work”';
+
+  @override
+  String get viewOptions => 'View';
+
+  @override
+  String get layoutLabel => 'Layout';
+
+  @override
+  String get layoutList => 'List';
+
+  @override
+  String get layoutBoard => 'Board';
+
+  @override
+  String get sortLabel => 'Sort by';
+
+  @override
+  String get sortManual => 'My order';
+
+  @override
+  String get sortDate => 'Date';
+
+  @override
+  String get sortName => 'Name';
+
+  @override
+  String get sortCreated => 'Newest first';
+
+  @override
+  String get groupLabel => 'Group by';
+
+  @override
+  String get groupNone => 'No groups';
+
+  @override
+  String get overdue => 'Overdue';
+
+  @override
+  String get noDate => 'No date';
+
+  @override
+  String get noLabel => 'No label';
+
+  @override
+  String get anyDate => 'Any date';
+
+  @override
+  String get next7Days => 'Next 7 days';
+
+  @override
+  String get searchTitle => 'Search';
+
+  @override
+  String get searchLabel => 'Search titles and notes';
+
+  @override
+  String get searchHintTitle => 'Find any task';
+
+  @override
+  String get searchHintBody =>
+      'Type a word, or narrow it down with the chips above.';
+
+  @override
+  String get nothingFoundTitle => 'Nothing found';
+
+  @override
+  String get nothingFoundBody => 'Try fewer words or fewer chips.';
+
+  @override
+  String get clearText => 'Clear text';
+
+  @override
+  String get completedLabel => 'Completed';
+
+  @override
+  String get filtersSection => 'Filters';
+
+  @override
+  String get saveFilter => 'Save as filter';
+
+  @override
+  String get saveChanges => 'Save changes';
+
+  @override
+  String filterSaved(String name) {
+    return 'Filter “$name” saved';
+  }
+
+  @override
+  String get filterActions => 'Filter actions';
+
+  @override
+  String get renameFilter => 'Rename filter';
+
+  @override
+  String get deleteFilter => 'Delete filter';
+
+  @override
+  String get calendarTitle => 'Calendar';
+
+  @override
+  String get calendarEmpty => 'Nothing planned for this day.';
+
+  @override
+  String get previousMonth => 'Previous month';
+
+  @override
+  String get nextMonth => 'Next month';
+
+  @override
+  String get selectAction => 'Select';
+
+  @override
+  String selectNamed(String title) {
+    return 'Select “$title”';
+  }
+
+  @override
+  String selectedCount(int count) {
+    return '$count selected';
+  }
+
+  @override
+  String get endSelection => 'End selection';
+
+  @override
+  String get addLabels => 'Add labels';
+
+  @override
+  String tasksChanged(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count tasks changed',
+      one: '1 task changed',
+    );
+    return '$_temp0';
+  }
 }

@@ -4,21 +4,28 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import '../../app_config.dart';
+import '../../data/repositories/task_repository.dart' show Changes;
 import '../../domain/task.dart';
+import '../../domain/view_options.dart';
 import '../../l10n/app_localizations.dart';
 import '../core/dates.dart';
+import '../labels/label_picker_sheet.dart';
 import '../theme/rod_colors.dart';
 import '../widgets/menu_item.dart';
 import '../widgets/options_sheet.dart';
+import '../widgets/page_header.dart';
 import '../widgets/rod_sheet.dart';
 import '../widgets/swipe_to_act.dart';
 import '../widgets/task_row.dart';
 import 'edit_task_screen.dart';
 import 'pickers.dart';
+import 'selection_bar.dart';
 import 'task_list_view_model.dart';
+import 'view_options_sheet.dart';
 
 enum _MenuAction {
   edit,
+  select,
   setDue,
   setPriority,
   moveToList,
@@ -34,6 +41,10 @@ enum _MenuAction {
 mixin TaskActions<T extends StatefulWidget> on State<T> {
   late final TaskListViewModel vm = context.read<TaskListViewModel>();
   final _rowKeys = <int, GlobalKey>{};
+
+  /// Ids of selected tasks; null when not selecting.
+  Set<int>? _selected;
+  bool get selecting => _selected != null;
 
   AppLocalizations get l10n => AppLocalizations.of(context);
 
@@ -181,6 +192,12 @@ mixin TaskActions<T extends StatefulWidget> on State<T> {
         ),
         rodMenuItem(
           context,
+          _MenuAction.select,
+          Icons.checklist_rounded,
+          l10n.selectAction,
+        ),
+        rodMenuItem(
+          context,
           _MenuAction.setDue,
           Icons.event_outlined,
           l10n.menuSetDue,
@@ -237,6 +254,8 @@ mixin TaskActions<T extends StatefulWidget> on State<T> {
     switch (action) {
       case _MenuAction.edit:
         await editTask(task);
+      case _MenuAction.select:
+        _select({task.id});
       case _MenuAction.setDue:
         await setDue(task);
       case _MenuAction.setPriority:
@@ -263,13 +282,138 @@ mixin TaskActions<T extends StatefulWidget> on State<T> {
     showTaskMenu(task, box.localToGlobal(Offset.zero) & box.size, among: among);
   }
 
-  Widget taskRow(Task t, {bool longPressMenu = true, List<Task>? among}) {
+  // ---- several tasks -----------------------------------------------------
+
+  void _select(Set<int>? ids) => setState(() => _selected = ids);
+
+  void _toggleSelected(Task t) => _select(
+    _selected!.contains(t.id)
+        ? _selected!.difference({t.id})
+        : {..._selected!, t.id},
+  );
+
+  /// The bar for the selected tasks, or null when not selecting.
+  Widget? selectionBar() {
+    final ids = _selected;
+    if (ids == null) return null;
+    final tasks = vm.tasks.where((t) => ids.contains(t.id)).toList();
+
+    Future<void> run(Future<Changes?> change) async {
+      final undo = await change;
+      if (undo == null || !mounted) return;
+      _select(null);
+      snack(l10n.tasksChanged(tasks.length), undo: () => vm.undo(undo));
+    }
+
+    return SelectionBar(
+      count: tasks.length,
+      onClose: () => _select(null),
+      actions: [
+        (
+          Icons.check_circle_outline_rounded,
+          l10n.swipeComplete,
+          () => run(vm.completeAll(tasks)),
+        ),
+        (
+          Icons.event_outlined,
+          l10n.menuSetDue,
+          () async {
+            final (changed, date) = await pickDueDate(context, today: vm.today);
+            if (!changed) return;
+            await run(vm.saveAll(tasks.map((t) => t.withDue(date))));
+          },
+        ),
+        (
+          Icons.flag_outlined,
+          l10n.menuSetPriority,
+          () async {
+            final p = await pickPriority(context, null);
+            if (p == null) return;
+            await run(vm.saveAll(tasks.map((t) => t.copyWith(priority: p))));
+          },
+        ),
+        (
+          Icons.arrow_forward_rounded,
+          l10n.menuMoveToList,
+          () async {
+            final picked = await pickList(context, null, showCurrent: false);
+            if (picked.changed) await run(vm.moveAll(tasks, picked.id));
+          },
+        ),
+        if (context.config.labels || vm.labels.isNotEmpty)
+          (
+            Icons.sell_outlined,
+            l10n.addLabels,
+            () async {
+              var add = const <int>{};
+              await showLabelPicker(
+                context,
+                selected: add,
+                onChanged: (ids) => add = ids,
+              );
+              if (add.isEmpty) return;
+              await run(
+                vm.saveAll(
+                  tasks.map(
+                    (t) => t.copyWith(labelIds: {...t.labelIds, ...add}),
+                  ),
+                ),
+              );
+            },
+          ),
+        (
+          Icons.delete_outline_rounded,
+          l10n.swipeDelete,
+          () => run(vm.deleteAll(tasks)),
+        ),
+      ],
+    );
+  }
+
+  /// A task without gestures of its own, for example under the finger.
+  Widget plainRow(Task t, {Key? key, VoidCallback? onTap}) => TaskRow(
+    key: key,
+    task: t,
+    today: vm.today,
+    subtasks: vm.subtaskProgress(t),
+    labels: vm.labelNames(t.labelIds),
+    selected: _selected?.contains(t.id),
+    onToggle: () {},
+    onTap: onTap,
+  );
+
+  Widget taskRow(
+    Task t, {
+    bool longPressMenu = true,
+    bool swipe = true,
+    List<Task>? among,
+  }) {
     final key = _rowKeys.putIfAbsent(t.id, GlobalKey.new);
+    if (selecting) {
+      return Padding(
+        padding: const EdgeInsets.only(bottom: RodSpace.md),
+        child: plainRow(t, key: key, onTap: () => _toggleSelected(t)),
+      );
+    }
+    final row = TaskRow(
+      key: key,
+      task: t,
+      today: vm.today,
+      subtasks: vm.subtaskProgress(t),
+      labels: vm.labelNames(t.labelIds),
+      onToggle: () => toggleTask(t),
+      onTap: () => editTask(t),
+      onLongPress: longPressMenu
+          ? (rect) => showTaskMenu(t, rect, among: among)
+          : null,
+    );
     return Padding(
       padding: const EdgeInsets.only(bottom: RodSpace.md),
       child: Semantics(
         customSemanticsActions: {
           CustomSemanticsAction(label: l10n.menuEdit): () => editTask(t),
+          CustomSemanticsAction(label: l10n.selectAction): () =>
+              _select({t.id}),
           CustomSemanticsAction(label: l10n.menuSetDue): () => setDue(t),
           CustomSemanticsAction(label: l10n.menuSetPriority): () =>
               setPriority(t),
@@ -286,27 +430,31 @@ mixin TaskActions<T extends StatefulWidget> on State<T> {
                 vm.move(t, 1, among: among),
           CustomSemanticsAction(label: l10n.swipeDelete): () => deleteTask(t),
         },
-        child: SwipeToAct(
-          itemKey: ValueKey('swipe-${t.id}'),
-          done: t.done,
-          onToggle: () => toggleTask(t),
-          onDelete: () => deleteTask(t),
-          child: TaskRow(
-            key: key,
-            task: t,
-            today: vm.today,
-            subtasks: vm.subtaskProgress(t),
-            labels: vm.labelNames(t.labelIds),
-            onToggle: () => toggleTask(t),
-            onTap: () => editTask(t),
-            onLongPress: longPressMenu
-                ? (rect) => showTaskMenu(t, rect, among: among)
-                : null,
-          ),
-        ),
+        child: swipe
+            ? SwipeToAct(
+                itemKey: ValueKey('swipe-${t.id}'),
+                done: t.done,
+                onToggle: () => toggleTask(t),
+                onDelete: () => deleteTask(t),
+                child: row,
+              )
+            : row,
       ),
     );
   }
+
+  /// [tasks] sorted and grouped the way [view] asks for.
+  List<Widget> groupSlivers(List<Task> tasks, ViewOptions view) => [
+    for (final g in vm.arranged(tasks, view)) ...[
+      if (view.group != TaskGrouping.none)
+        SliverToBoxAdapter(
+          child: Overline(groupTitle(context, g, view.group, vm.today)),
+        ),
+      SliverList.list(
+        children: taskRows(g.tasks, among: view.isManual ? g.tasks : null),
+      ),
+    ],
+  ];
 
   /// Rows for [tasks]; pass [among] to offer Move up and Move down.
   List<Widget> taskRows(List<Task> tasks, {List<Task>? among}) => [

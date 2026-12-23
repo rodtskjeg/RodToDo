@@ -10,6 +10,7 @@ class PageHeader extends StatelessWidget {
     required this.title,
     required this.subtitle,
     this.progress,
+    this.action,
   });
 
   final String title;
@@ -17,6 +18,9 @@ class PageHeader extends StatelessWidget {
 
   /// Done and total; hidden when the total is 0.
   final (int, int)? progress;
+
+  /// Button beside the title.
+  final Widget? action;
 
   @override
   Widget build(BuildContext context) {
@@ -27,9 +31,16 @@ class PageHeader extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Semantics(
-            header: true,
-            child: Text(title, style: context.text.displaySmall),
+          Row(
+            children: [
+              Expanded(
+                child: Semantics(
+                  header: true,
+                  child: Text(title, style: context.text.displaySmall),
+                ),
+              ),
+              ?action,
+            ],
           ),
           const SizedBox(height: 4),
           Text(

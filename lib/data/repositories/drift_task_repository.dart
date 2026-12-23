@@ -3,6 +3,7 @@ import 'package:drift/drift.dart';
 import '../../domain/organise.dart';
 import '../../domain/repeat.dart';
 import '../../domain/task.dart';
+import '../../domain/task_query.dart';
 import '../db/app_database.dart';
 import 'task_repository.dart';
 
@@ -101,6 +102,13 @@ class DriftTaskRepository implements TaskRepository {
   static LabelsCompanion _label(Label l) =>
       LabelsCompanion(id: Value(l.id), name: Value(l.name));
 
+  static FiltersCompanion _filter(SavedFilter f) => FiltersCompanion(
+    id: Value(f.id),
+    name: Value(f.name),
+    query: Value(f.query.encode()),
+    sortOrder: Value(f.sortOrder),
+  );
+
   // ---- shared steps ------------------------------------------------------
 
   Future<List<Task>> _withLabels(List<TaskRow> rows) async {
@@ -171,7 +179,22 @@ class DriftTaskRepository implements TaskRepository {
       final labels = await (_db.select(
         _db.labels,
       )..orderBy([(x) => OrderingTerm.asc(x.id)])).get();
+      final filters =
+          await (_db.select(_db.filters)..orderBy([
+                (x) => OrderingTerm.asc(x.sortOrder),
+                (x) => OrderingTerm.asc(x.id),
+              ]))
+              .get();
       return Snapshot(
+        filters: [
+          for (final f in filters)
+            SavedFilter(
+              id: f.id,
+              name: f.name,
+              query: TaskQuery.decode(f.query),
+              sortOrder: f.sortOrder,
+            ),
+        ],
         lists: lists.map(_toList).toList(),
         sections: sections.map(_toSection).toList(),
         labels: [for (final l in labels) Label(id: l.id, name: l.name)],
@@ -268,6 +291,12 @@ class DriftTaskRepository implements TaskRepository {
       await (_db.delete(
         _db.lists,
       )..where((x) => x.id.isIn(changes.deleteLists))).go();
+      await (_db.delete(
+        _db.filters,
+      )..where((x) => x.id.isIn(changes.deleteFilters))).go();
+      for (final f in changes.saveFilters) {
+        await _db.into(_db.filters).insertOnConflictUpdate(_filter(f));
+      }
       for (final l in changes.saveLists) {
         await _db.into(_db.lists).insertOnConflictUpdate(_list(l));
       }
@@ -301,10 +330,12 @@ class DriftTaskRepository implements TaskRepository {
         _db.labels,
         _db.sections,
         _db.lists,
+        _db.filters,
       ]) {
         await _db.delete(table as TableInfo<Table, dynamic>).go();
       }
       await _db.batch((b) {
+        b.insertAll(_db.filters, data.filters.map(_filter).toList());
         b.insertAll(_db.lists, data.lists.map(_list).toList());
         b.insertAll(_db.sections, data.sections.map(_section).toList());
         b.insertAll(_db.labels, data.labels.map(_label).toList());

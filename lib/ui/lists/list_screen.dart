@@ -4,9 +4,12 @@ import 'package:provider/provider.dart';
 import '../../app_config.dart';
 import '../../domain/organise.dart';
 import '../../domain/task.dart';
+import '../../domain/view_options.dart';
+import '../settings/settings_controller.dart';
 import '../tasks/quick_add_sheet.dart';
 import '../tasks/task_actions.dart';
 import '../tasks/task_list_view_model.dart';
+import '../tasks/view_options_sheet.dart';
 import '../theme/rod_colors.dart';
 import '../widgets/detail_scaffold.dart';
 import '../widgets/menu_item.dart';
@@ -14,6 +17,7 @@ import '../widgets/page_header.dart';
 import '../widgets/rod_sheet.dart';
 import '../widgets/section_header.dart';
 import '../widgets/status_views.dart';
+import 'board_view.dart';
 import 'list_editor_sheet.dart';
 
 enum _ListAction { edit, addSection, favourite, duplicate, archive, delete }
@@ -268,6 +272,60 @@ class _ListScreenState extends State<ListScreen> with TaskActions<ListScreen> {
         ],
       );
 
+  List<Task> _allOpen(List<Section> sections, List<Task> loose) => [
+    ...loose,
+    for (final s in sections) ...vm.tasksIn(widget.listId, s.id),
+  ];
+
+  /// Columns are the sections, or the groups when the list is grouped.
+  Widget _board(ViewOptions view, List<Section> sections, List<Task> loose) {
+    List<Task> sorted(List<Task> tasks) =>
+        vm.arranged(tasks, view).expand((g) => g.tasks).toList();
+    void moveTo(Task t, int? sectionId) =>
+        vm.moveTask(t, listId: widget.listId, sectionId: sectionId);
+
+    final List<BoardColumn> columns;
+    if (view.group != TaskGrouping.none) {
+      columns = [
+        for (final g in vm.arranged(_allOpen(sections, loose), view))
+          BoardColumn(
+            title: groupTitle(context, g, view.group, vm.today),
+            tasks: g.tasks,
+            onDrop: view.group == TaskGrouping.priority
+                ? (t) => vm.save(t.copyWith(priority: g.priority))
+                : null,
+          ),
+      ];
+    } else {
+      columns = [
+        if (loose.isNotEmpty || sections.isEmpty)
+          BoardColumn(
+            title: l10n.noSection,
+            tasks: sorted(loose),
+            onDrop: (t) => moveTo(t, null),
+          ),
+        for (final (i, s) in sections.indexed)
+          BoardColumn(
+            title: s.name,
+            tasks: sorted(vm.tasksIn(widget.listId, s.id)),
+            menu: _sectionMenu(s, i, sections.length - 1),
+            onDrop: (t) => moveTo(t, s.id),
+          ),
+      ];
+    }
+    return BoardView(
+      columns: columns,
+      canDrag: !selecting,
+      onMenu: menuFromKey,
+      card: (t, {required dragged}) => dragged
+          ? Padding(
+              padding: const EdgeInsets.only(bottom: RodSpace.md),
+              child: plainRow(t),
+            )
+          : taskRow(t, longPressMenu: false, swipe: false),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     context.watch<TaskListViewModel>();
@@ -282,9 +340,19 @@ class _ListScreenState extends State<ListScreen> with TaskActions<ListScreen> {
     final done = vm.completedIn(widget.listId);
     final List<Task> loose = vm.tasksIn(widget.listId, null);
 
+    final viewKey = 'list-${widget.listId ?? 0}';
+    final view = context.watch<SettingsController>().viewOf(viewKey);
+
     return DetailScaffold(
       title: name,
-      action: list == null ? null : _listMenu(list),
+      action: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          ViewOptionsButton(viewKey: viewKey, board: true),
+          if (list != null) _listMenu(list),
+        ],
+      ),
+      bottom: selectionBar(),
       onAdd: _add,
       addHint: l10n.addToList(name),
       slivers: [
@@ -313,24 +381,26 @@ class _ListScreenState extends State<ListScreen> with TaskActions<ListScreen> {
               ],
             ),
           ),
-        SliverList.list(children: taskRows(loose, among: loose)),
-        for (final (i, s) in sections.indexed) ...[
-          SliverToBoxAdapter(
-            key: ValueKey('section-${s.id}'),
-            child: SectionHeader(
-              section: s,
-              count: vm.tasksIn(widget.listId, s.id).length,
-              onFold: () => vm.saveSection(s.copyWith(folded: !s.folded)),
-              menu: _sectionMenu(s, i, sections.length - 1),
-            ),
-          ),
-          if (!s.folded)
-            SliverList.list(
-              children: taskRows(
-                vm.tasksIn(widget.listId, s.id),
-                among: vm.tasksIn(widget.listId, s.id),
+        if (view.board && (open > 0 || sections.isNotEmpty))
+          SliverToBoxAdapter(child: _board(view, sections, loose))
+        else if (view.group != TaskGrouping.none)
+          // Grouping mixes the sections.
+          ...groupSlivers(_allOpen(sections, loose), view)
+        else ...[
+          ...groupSlivers(loose, view),
+          for (final (i, s) in sections.indexed) ...[
+            SliverToBoxAdapter(
+              key: ValueKey('section-${s.id}'),
+              child: SectionHeader(
+                section: s,
+                count: vm.tasksIn(widget.listId, s.id).length,
+                onFold: () => vm.saveSection(s.copyWith(folded: !s.folded)),
+                menu: _sectionMenu(s, i, sections.length - 1),
               ),
             ),
+            if (!s.folded)
+              ...groupSlivers(vm.tasksIn(widget.listId, s.id), view),
+          ],
         ],
         if (done.isNotEmpty) ...[
           SliverToBoxAdapter(

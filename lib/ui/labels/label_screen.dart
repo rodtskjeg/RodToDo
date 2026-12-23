@@ -82,6 +82,7 @@ class _LabelScreenState extends State<LabelScreen>
           ),
         ],
       ),
+      bottom: selectionBar(),
       onAdd: () => showQuickAddSheet(context, date: null, labelIds: {label.id}),
       addHint: l10n.addWithLabel(label.name),
       slivers: [

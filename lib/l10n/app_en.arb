@@ -628,5 +628,74 @@
   "autoReminder": "Remind at the set time",
   "keepAsTyped": "Keep as text",
   "readText": "Read dates",
-  "quickAddExample": "For example “Call Anna tomorrow at 9 #Work”"
+  "quickAddExample": "For example “Call Anna tomorrow at 9 #Work”",
+  "viewOptions": "View",
+  "layoutLabel": "Layout",
+  "layoutList": "List",
+  "layoutBoard": "Board",
+  "sortLabel": "Sort by",
+  "sortManual": "My order",
+  "sortDate": "Date",
+  "sortName": "Name",
+  "sortCreated": "Newest first",
+  "groupLabel": "Group by",
+  "groupNone": "No groups",
+  "overdue": "Overdue",
+  "noDate": "No date",
+  "noLabel": "No label",
+  "anyDate": "Any date",
+  "next7Days": "Next 7 days",
+  "searchTitle": "Search",
+  "searchLabel": "Search titles and notes",
+  "searchHintTitle": "Find any task",
+  "searchHintBody": "Type a word, or narrow it down with the chips above.",
+  "nothingFoundTitle": "Nothing found",
+  "nothingFoundBody": "Try fewer words or fewer chips.",
+  "clearText": "Clear text",
+  "completedLabel": "Completed",
+  "filtersSection": "Filters",
+  "saveFilter": "Save as filter",
+  "saveChanges": "Save changes",
+  "filterSaved": "Filter “{name}” saved",
+  "@filterSaved": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "filterActions": "Filter actions",
+  "renameFilter": "Rename filter",
+  "deleteFilter": "Delete filter",
+  "calendarTitle": "Calendar",
+  "calendarEmpty": "Nothing planned for this day.",
+  "previousMonth": "Previous month",
+  "nextMonth": "Next month",
+  "selectAction": "Select",
+  "selectNamed": "Select “{title}”",
+  "@selectNamed": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "selectedCount": "{count} selected",
+  "@selectedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "endSelection": "End selection",
+  "addLabels": "Add labels",
+  "tasksChanged": "{count, plural, =1{1 task changed} other{{count} tasks changed}}",
+  "@tasksChanged": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  }
 }

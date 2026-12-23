@@ -68,6 +68,14 @@ class Task {
       ? null
       : DateTime(dueDate!.year, dueDate!.month, dueDate!.day, 0, dueTime!);
 
+  /// The day this task shows up under: due date or deadline, whichever is
+  /// first.
+  DateTime? get day {
+    final due = dueDate, end = deadline;
+    final first = due == null || (end != null && end.isBefore(due)) ? end : due;
+    return first == null ? null : DateTime(first.year, first.month, first.day);
+  }
+
   /// Drops what makes no sense alone: a repeat or time without a date, a
   /// duration or reminder without a time.
   Task get tidied {

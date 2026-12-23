@@ -24,10 +24,16 @@ class _Badge extends StatelessWidget {
 
 /// Shown when a list has no tasks.
 class EmptyState extends StatelessWidget {
-  const EmptyState({super.key, required this.title, required this.body});
+  const EmptyState({
+    super.key,
+    required this.title,
+    required this.body,
+    this.icon = Icons.inbox_outlined,
+  });
 
   final String title;
   final String body;
+  final IconData icon;
 
   @override
   Widget build(BuildContext context) {
@@ -37,7 +43,7 @@ class EmptyState extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          _Badge(icon: Icons.inbox_outlined, color: c.accent),
+          _Badge(icon: icon, color: c.accent),
           const SizedBox(height: RodSpace.md),
           Text(
             title,

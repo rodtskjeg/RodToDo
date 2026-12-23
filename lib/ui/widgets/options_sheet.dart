@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../l10n/app_localizations.dart';
 import '../theme/rod_colors.dart';
+import 'rod_sheet.dart';
 
 class Option<T> {
   const Option(this.value, this.label, {this.icon, this.dot, this.depth = 0});
@@ -78,6 +79,50 @@ Future<Option<T>?> showOptionsSheet<T>(
             ],
           ),
         ),
+      ),
+    ),
+  );
+}
+
+/// Choose any number of [options]; every tap calls [onChanged] at once.
+Future<void> showMultiPicker<T>(
+  BuildContext context, {
+  required String title,
+  required Map<T, String> options,
+  required Set<T> selected,
+  required ValueChanged<Set<T>> onChanged,
+}) {
+  var now = selected;
+  return showRodSheet<void>(
+    context,
+    title: title,
+    builder: (_) => StatefulBuilder(
+      builder: (context, setState) => Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          for (final MapEntry(key: value, value: name) in options.entries)
+            ListTile(
+              title: Text(name, style: context.text.bodyLarge),
+              trailing: now.contains(value)
+                  ? Icon(Icons.check_rounded, color: context.rod.icon)
+                  : null,
+              selected: now.contains(value),
+              minTileHeight: 52,
+              onTap: () {
+                setState(
+                  () => now = now.contains(value)
+                      ? now.difference({value})
+                      : {...now, value},
+                );
+                onChanged(now);
+              },
+            ),
+          const SizedBox(height: RodSpace.lg),
+          FilledButton(
+            onPressed: () => Navigator.of(context).pop(),
+            child: Text(AppLocalizations.of(context).doneAction),
+          ),
+        ],
       ),
     ),
   );

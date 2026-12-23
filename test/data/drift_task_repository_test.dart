@@ -4,8 +4,11 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:to_do_app/data/db/app_database.dart';
 import 'package:to_do_app/data/repositories/drift_task_repository.dart';
 import 'package:to_do_app/data/repositories/task_repository.dart';
+import 'package:to_do_app/data/task_json.dart';
 import 'package:to_do_app/domain/organise.dart';
+import 'package:to_do_app/domain/repeat.dart';
 import 'package:to_do_app/domain/task.dart';
+import 'package:to_do_app/domain/task_query.dart';
 
 void main() {
   driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
@@ -151,5 +154,39 @@ void main() {
       expect(data.tasks, [t]);
       expect(data.lists, [list]);
     });
+  });
+
+  test('filters and planned details survive storage and import', () async {
+    final db = AppDatabase(NativeDatabase.memory());
+    addTearDown(db.close);
+    final repo = DriftTaskRepository(db);
+    const filter = SavedFilter(
+      id: 5,
+      name: 'Calls',
+      query: TaskQuery(text: 'call', priorities: {Priority.high}),
+      sortOrder: 0,
+    );
+    await repo.apply(const Changes(saveFilters: [filter]));
+    final task = await repo.add(
+      TaskDraft(
+        title: 'x',
+        dueDate: DateTime(2026, 12, 24),
+        dueTime: 540,
+        duration: 30,
+        deadline: DateTime(2026, 12, 31),
+        repeat: Repeat.workdays,
+        reminders: const {0, 10},
+      ),
+    );
+    final before = await repo.fetchSnapshot();
+    expect(before.filters, [filter]);
+    expect(before.tasks, [task]);
+    final json = TaskJson.encode(before, exportedAt: DateTime(2026));
+    await repo.replaceAll(TaskJson.decode(json));
+    final after = await repo.fetchSnapshot();
+    expect(after.filters, [filter]);
+    expect(after.tasks, [task]);
+    await repo.apply(const Changes(deleteFilters: {5}));
+    expect((await repo.fetchSnapshot()).filters, isEmpty);
   });
 }

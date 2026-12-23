@@ -1,6 +1,7 @@
 import 'package:to_do_app/data/repositories/task_repository.dart';
 import 'package:to_do_app/domain/organise.dart';
 import 'package:to_do_app/domain/task.dart';
+import 'package:to_do_app/domain/task_query.dart';
 
 /// In-memory [TaskRepository] for tests. Set [failNext] to make the next
 /// call throw a [StorageException].
@@ -19,6 +20,7 @@ class FakeTaskRepository implements TaskRepository {
   final List<TaskList> _lists;
   final List<Section> _sections;
   final List<Label> _labels;
+  final filters = <SavedFilter>[];
 
   static int _next(Iterable<int> ids) =>
       ids.fold(0, (m, id) => id > m ? id : m) + 1;
@@ -47,6 +49,7 @@ class FakeTaskRepository implements TaskRepository {
         ..sort((a, b) => a.sortOrder.compareTo(b.sortOrder)),
       labels: [..._labels],
       tasks: tasks,
+      filters: [...filters],
     );
   }
 
@@ -108,6 +111,8 @@ class FakeTaskRepository implements TaskRepository {
     _sections.removeWhere((x) => changes.deleteSections.contains(x.id));
     _labels.removeWhere((x) => changes.deleteLabels.contains(x.id));
     _tasks.removeWhere((x) => changes.deleteTasks.contains(x.id));
+    filters.removeWhere((x) => changes.deleteFilters.contains(x.id));
+    _save(filters, changes.saveFilters, (x) => x.id);
     _save(_lists, changes.saveLists, (x) => x.id);
     _save(_sections, changes.saveSections, (x) => x.id);
     _save(_labels, changes.saveLabels, (x) => x.id);
@@ -157,6 +162,9 @@ class FakeTaskRepository implements TaskRepository {
   @override
   Future<void> replaceAll(Snapshot data) async {
     _maybeFail();
+    filters
+      ..clear()
+      ..addAll(data.filters);
     _lists
       ..clear()
       ..addAll(data.lists);

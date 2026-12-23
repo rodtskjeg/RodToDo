@@ -21,6 +21,7 @@ class TaskRow extends StatelessWidget {
     this.labels = const [],
     this.onTap,
     this.onLongPress,
+    this.selected,
   });
 
   final Task task;
@@ -35,17 +36,41 @@ class TaskRow extends StatelessWidget {
   /// Receives the row's position on screen, to place the menu.
   final ValueChanged<Rect>? onLongPress;
 
+  /// Set while the user selects tasks; the check box then selects the task
+  /// instead of completing it.
+  final bool? selected;
+
   @override
   Widget build(BuildContext context) {
     final c = context.rod;
     final l = AppLocalizations.of(context);
-    final checkbox = RodCheckbox(
-      value: task.done,
-      onChanged: onToggle,
-      semanticLabel: task.done
-          ? l.markOpen(task.title)
-          : l.markDone(task.title),
-    );
+    final picked = selected;
+    final Widget checkbox = picked != null
+        ? Semantics(
+            label: l.selectNamed(task.title),
+            checked: picked,
+            child: InkWell(
+              customBorder: const CircleBorder(),
+              onTap: onTap,
+              child: SizedBox.square(
+                dimension: 48,
+                // A square, so it does not look like completing the task.
+                child: Icon(
+                  picked
+                      ? Icons.check_box_rounded
+                      : Icons.check_box_outline_blank_rounded,
+                  color: picked ? c.accent : c.icon,
+                ),
+              ),
+            ),
+          )
+        : RodCheckbox(
+            value: task.done,
+            onChanged: onToggle,
+            semanticLabel: task.done
+                ? l.markOpen(task.title)
+                : l.markDone(task.title),
+          );
 
     final Widget content;
     if (task.done) {

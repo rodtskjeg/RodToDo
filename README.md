@@ -27,6 +27,9 @@ RodToDo shows what is due today, what is coming up, and everything else. Tasks l
 - **Quick add that reads along.** Type “Call Anna tomorrow at 9 #Work @phone !high” and the app fills in date, time, list, label and priority. Works in English, German and Russian, and every detail also has a chip.
 - **Times, deadlines and repeats.** Every day, every second Monday, the 31st, or three days after you last did it.
 - **Reminders.** Notifications come from the phone itself, without a server.
+- **Find and filter.** Search titles and notes, narrow down by date, priority, list and label, and save the search as a filter.
+- **Your view.** Sort and group every list, show it as a board with columns to drag between, or open the calendar.
+- **Change many at once.** Press and hold a task, choose Select, then complete, move, date, label or delete them together.
 - **Swipe and undo.** Swipe right to complete, swipe left to delete. Completing, deleting and clearing finished tasks all offer Undo.
 - **Edit in place.** Changes save as you make them, so the screen needs no Save button.
 - **Your own order.** Press and hold to drag tasks in All tasks, or use Move up and Move down from the menu.
@@ -59,7 +62,7 @@ fvm flutter run --dart-define=DEMO=true
 ```
 
 > [!TIP]
-> With `DEMO=true` you can also pass `--dart-define=SCREEN=upcoming` (or `lists`, `list`, `all`, `edit`, `settings`, `menu`) to open that screen at start. We took the screenshots above this way on the iOS simulator.
+> With `DEMO=true` you can also pass `--dart-define=SCREEN=upcoming` (or `lists`, `list`, `all`, `search`, `calendar`, `board`, `edit`, `settings`, `menu`) to open that screen at start. We took the screenshots above this way on the iOS simulator.
 
 ## How it's built
 

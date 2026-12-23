@@ -7,7 +7,10 @@ import '../../data/task_json.dart';
 import '../../domain/organise.dart';
 import '../../domain/reminder.dart';
 import '../../domain/task.dart';
+import '../../domain/task_query.dart';
+import '../../domain/view_options.dart';
 
+part 'find_actions.dart';
 part 'organise_actions.dart';
 
 /// Errors the UI shows once, for example in a snackbar.
@@ -42,6 +45,7 @@ class TaskListViewModel extends ChangeNotifier {
   List<TaskList> _lists = const [];
   List<Section> _sections = const [];
   List<Label> _labels = const [];
+  List<SavedFilter> _filters = const [];
   bool _isLoading = true;
   Object? _loadError;
   TaskError? _pendingError;
@@ -75,21 +79,9 @@ class TaskListViewModel extends ChangeNotifier {
     notifyListeners();
   }
 
-  static DateTime _day(DateTime d) => DateTime(d.year, d.month, d.day);
-
-  /// The day a task shows up under: due date or deadline, whichever is first.
-  static DateTime? _dayOf(Task t) {
-    final due = t.dueDate, end = t.deadline;
-    if (due == null || end == null) {
-      final d = due ?? end;
-      return d == null ? null : _day(d);
-    }
-    return _day(end.isBefore(due) ? end : due);
-  }
-
   /// By day; within a day timed tasks come first, then manual order.
   static int _bySchedule(Task a, Task b) {
-    final day = _dayOf(a)!.compareTo(_dayOf(b)!);
+    final day = a.day!.compareTo(b.day!);
     if (day != 0) return day;
     const untimed = 24 * 60;
     final time = (a.dueTime ?? untimed).compareTo(b.dueTime ?? untimed);
@@ -99,24 +91,24 @@ class TaskListViewModel extends ChangeNotifier {
   /// Open tasks for today or earlier: overdue first.
   List<Task> get todayOpen =>
       _visible
-          .where((x) => !x.done && !(_dayOf(x)?.isAfter(today) ?? true))
+          .where((x) => !x.done && !(x.day?.isAfter(today) ?? true))
           .toList()
         ..sort(_bySchedule);
 
   /// Tasks for today that are already done.
   List<Task> get todayDone =>
-      _visible.where((x) => x.done && _dayOf(x) == today).toList();
+      _visible.where((x) => x.done && x.day == today).toList();
 
   /// Open tasks after today, grouped by day.
   List<DayGroup> get upcoming {
     final future =
         _visible
-            .where((x) => !x.done && (_dayOf(x)?.isAfter(today) ?? false))
+            .where((x) => !x.done && (x.day?.isAfter(today) ?? false))
             .toList()
           ..sort(_bySchedule);
     final groups = <DayGroup>[];
     for (final task in future) {
-      final d = _dayOf(task)!;
+      final d = task.day!;
       if (groups.isEmpty || groups.last.day != d) {
         groups.add(DayGroup(d, [task]));
       } else {
@@ -149,6 +141,7 @@ class TaskListViewModel extends ChangeNotifier {
     sections: _sections,
     labels: _labels,
     tasks: _tasks,
+    filters: _filters,
   );
 
   void _use(Snapshot data) {
@@ -156,6 +149,8 @@ class TaskListViewModel extends ChangeNotifier {
     _sections = data.sections;
     _labels = data.labels;
     _tasks = data.tasks;
+    _filters = data.filters;
+    _seen(_filters.map((x) => x.id));
     _seen(_lists.map((x) => x.id));
     _seen(_sections.map((x) => x.id));
     _seen(_labels.map((x) => x.id));
@@ -222,6 +217,13 @@ class TaskListViewModel extends ChangeNotifier {
       deleteSections: _new(_sections, changes.saveSections, _sectionId),
       deleteLabels: _new(_labels, changes.saveLabels, _labelId),
       deleteTasks: _new(_tasks, changes.saveTasks, _taskId),
+      saveFilters: _old(
+        _filters,
+        changes.saveFilters,
+        changes.deleteFilters,
+        _filterId,
+      ),
+      deleteFilters: _new(_filters, changes.saveFilters, _filterId),
     );
     _lists = _merge(_lists, changes.saveLists, changes.deleteLists, _listId)
       ..sort((a, b) => _byOrder(a.sortOrder, b.sortOrder, a.id, b.id));
@@ -230,6 +232,12 @@ class TaskListViewModel extends ChangeNotifier {
       changes.saveSections,
       changes.deleteSections,
       _sectionId,
+    )..sort((a, b) => _byOrder(a.sortOrder, b.sortOrder, a.id, b.id));
+    _filters = _merge(
+      _filters,
+      changes.saveFilters,
+      changes.deleteFilters,
+      _filterId,
     )..sort((a, b) => _byOrder(a.sortOrder, b.sortOrder, a.id, b.id));
     _labels = _merge(
       _labels,
@@ -254,6 +262,7 @@ class TaskListViewModel extends ChangeNotifier {
   static int _sectionId(Section x) => x.id;
   static int _labelId(Label x) => x.id;
   static int _taskId(Task x) => x.id;
+  static int _filterId(SavedFilter x) => x.id;
 
   static int _byOrder(int a, int b, int idA, int idB) =>
       a != b ? a.compareTo(b) : idA.compareTo(idB);

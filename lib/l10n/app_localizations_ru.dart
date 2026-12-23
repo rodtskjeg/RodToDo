@@ -903,4 +903,144 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get quickAddExample => 'Например, «Позвонить Анне завтра в 9 #Работа»';
+
+  @override
+  String get viewOptions => 'Вид';
+
+  @override
+  String get layoutLabel => 'Отображение';
+
+  @override
+  String get layoutList => 'Список';
+
+  @override
+  String get layoutBoard => 'Доска';
+
+  @override
+  String get sortLabel => 'Сортировка';
+
+  @override
+  String get sortManual => 'Свой порядок';
+
+  @override
+  String get sortDate => 'Дата';
+
+  @override
+  String get sortName => 'Название';
+
+  @override
+  String get sortCreated => 'Сначала новые';
+
+  @override
+  String get groupLabel => 'Группировка';
+
+  @override
+  String get groupNone => 'Без групп';
+
+  @override
+  String get overdue => 'Просрочено';
+
+  @override
+  String get noDate => 'Без даты';
+
+  @override
+  String get noLabel => 'Без метки';
+
+  @override
+  String get anyDate => 'Любая дата';
+
+  @override
+  String get next7Days => 'Ближайшие 7 дней';
+
+  @override
+  String get searchTitle => 'Поиск';
+
+  @override
+  String get searchLabel => 'Искать в названиях и заметках';
+
+  @override
+  String get searchHintTitle => 'Найдите любую задачу';
+
+  @override
+  String get searchHintBody =>
+      'Введите слово или уточните поиск кнопками выше.';
+
+  @override
+  String get nothingFoundTitle => 'Ничего не найдено';
+
+  @override
+  String get nothingFoundBody => 'Попробуйте меньше слов или условий.';
+
+  @override
+  String get clearText => 'Очистить текст';
+
+  @override
+  String get completedLabel => 'Выполненные';
+
+  @override
+  String get filtersSection => 'Фильтры';
+
+  @override
+  String get saveFilter => 'Сохранить как фильтр';
+
+  @override
+  String get saveChanges => 'Сохранить изменения';
+
+  @override
+  String filterSaved(String name) {
+    return 'Фильтр «$name» сохранён';
+  }
+
+  @override
+  String get filterActions => 'Действия с фильтром';
+
+  @override
+  String get renameFilter => 'Переименовать фильтр';
+
+  @override
+  String get deleteFilter => 'Удалить фильтр';
+
+  @override
+  String get calendarTitle => 'Календарь';
+
+  @override
+  String get calendarEmpty => 'На этот день ничего не запланировано.';
+
+  @override
+  String get previousMonth => 'Предыдущий месяц';
+
+  @override
+  String get nextMonth => 'Следующий месяц';
+
+  @override
+  String get selectAction => 'Выбрать';
+
+  @override
+  String selectNamed(String title) {
+    return 'Выбрать «$title»';
+  }
+
+  @override
+  String selectedCount(int count) {
+    return 'Выбрано: $count';
+  }
+
+  @override
+  String get endSelection => 'Завершить выбор';
+
+  @override
+  String get addLabels => 'Добавить метки';
+
+  @override
+  String tasksChanged(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count задачи изменено',
+      many: '$count задач изменено',
+      few: '$count задачи изменены',
+      one: '$count задача изменена',
+    );
+    return '$_temp0';
+  }
 }

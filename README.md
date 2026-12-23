@@ -6,7 +6,7 @@
 
 A small offline to-do app for iPhone and Android, built with Flutter.
 
-[![CI](https://github.com/rodtskjeg/to-do-app-flutter/actions/workflows/ci.yml/badge.svg)](https://github.com/rodtskjeg/to-do-app-flutter/actions/workflows/ci.yml)
+[![CI](https://github.com/rodtskjeg/RodToDo/actions/workflows/ci.yml/badge.svg)](https://github.com/rodtskjeg/RodToDo/actions/workflows/ci.yml)
 ![Flutter 3.50](https://img.shields.io/badge/Flutter-3.50-02569B?logo=flutter&logoColor=white)
 ![Platforms](https://img.shields.io/badge/platforms-iOS%20%7C%20Android-555)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
@@ -41,8 +41,8 @@ We designed the app in Figma first: foundations, components, 24 screens in light
 You need [FVM](https://fvm.app) and Xcode or Android Studio. The project pins Flutter 3.50.4 in `.fvmrc`.
 
 ```bash
-git clone https://github.com/rodtskjeg/to-do-app-flutter.git
-cd to-do-app-flutter
+git clone https://github.com/rodtskjeg/RodToDo.git
+cd RodToDo
 fvm install
 fvm flutter pub get
 fvm flutter run

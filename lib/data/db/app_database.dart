@@ -17,6 +17,17 @@ class Tasks extends Table {
   DateTimeColumn get createdAt => dateTime()();
   IntColumn get sortOrder => integer()();
   DateTimeColumn get dueDate => dateTime().nullable()();
+
+  /// Minutes after midnight.
+  IntColumn get dueTime => integer().nullable()();
+  IntColumn get duration => integer().nullable()();
+  DateTimeColumn get deadline => dateTime().nullable()();
+
+  /// See `Repeat.encode`.
+  TextColumn get repeat => text().nullable()();
+
+  /// Minutes before the due time, separated by commas.
+  TextColumn get reminders => text().withDefault(const Constant(''))();
   TextColumn get note => text().nullable()();
   IntColumn get priority =>
       intEnum<Priority>().withDefault(const Constant(0))();
@@ -67,8 +78,16 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase([QueryExecutor? executor])
     : super(executor ?? driftDatabase(name: 'rodtodo'));
 
+  List<GeneratedColumn> get _addedIn3 => [
+    tasks.dueTime,
+    tasks.duration,
+    tasks.deadline,
+    tasks.repeat,
+    tasks.reminders,
+  ];
+
   @override
-  int get schemaVersion => 2;
+  int get schemaVersion => 3;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -83,7 +102,12 @@ class AppDatabase extends _$AppDatabase {
           await m.alterTable(
             TableMigration(
               tasks,
-              newColumns: [tasks.listId, tasks.sectionId, tasks.parentId],
+              newColumns: [
+                tasks.listId,
+                tasks.sectionId,
+                tasks.parentId,
+                ..._addedIn3,
+              ],
               columnTransformer: {
                 tasks.priority: const CustomExpression<int>(
                   'CASE WHEN high_priority = 1 THEN 3 ELSE 0 END',
@@ -92,6 +116,11 @@ class AppDatabase extends _$AppDatabase {
             ),
           );
         });
+      } else if (from < 3) {
+        // Not after the step above: it already builds the newest table.
+        for (final column in _addedIn3) {
+          await m.addColumn(tasks, column);
+        }
       }
     },
   );

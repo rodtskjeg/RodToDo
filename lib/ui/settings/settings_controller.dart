@@ -13,6 +13,8 @@ class SettingsController extends ChangeNotifier {
       _settings.languageCode == null ? null : Locale(_settings.languageCode!);
   String? get languageCode => _settings.languageCode;
 
+  bool get autoReminder => _settings.autoReminder;
+
   Future<void> load() async {
     try {
       _settings = await _store.load();
@@ -27,6 +29,9 @@ class SettingsController extends ChangeNotifier {
 
   Future<void> setLanguage(String? code) =>
       _update(_settings.copyWith(languageCode: () => code));
+
+  Future<void> setAutoReminder(bool on) =>
+      _update(_settings.copyWith(autoReminder: on));
 
   Future<void> _update(AppSettings s) async {
     _settings = s;

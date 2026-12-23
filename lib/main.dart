@@ -6,6 +6,7 @@ import 'app.dart';
 import 'data/db/app_database.dart';
 import 'data/demo_data.dart';
 import 'data/repositories/drift_task_repository.dart';
+import 'data/reminder_scheduler.dart';
 import 'data/settings_store.dart';
 import 'ui/settings/settings_controller.dart';
 
@@ -29,5 +30,11 @@ Future<void> main() async {
   }
   final settings = SettingsController(PrefsSettingsStore());
   await settings.load();
-  runApp(RodToDoApp(repository: repo, settings: settings));
+  runApp(
+    RodToDoApp(
+      repository: repo,
+      settings: settings,
+      reminders: LocalReminders(channelName: 'Reminders'),
+    ),
+  );
 }

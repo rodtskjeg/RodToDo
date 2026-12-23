@@ -91,11 +91,13 @@ Future<(bool, DateTime?)> pickDueDate(
   BuildContext context, {
   required DateTime today,
   DateTime? current,
+  String? title,
+  String? noneLabel,
 }) async {
   final l = AppLocalizations.of(context);
   final choice = await showOptionsSheet<_DateChoice>(
     context,
-    title: l.dueDateLabel,
+    title: title ?? l.dueDateLabel,
     options: [
       Option(_DateChoice.today, l.dueToday, icon: Icons.today_outlined),
       Option(
@@ -109,7 +111,11 @@ Future<(bool, DateTime?)> pickDueDate(
         icon: Icons.date_range_outlined,
       ),
       Option(_DateChoice.pick, l.datePick, icon: Icons.event_outlined),
-      Option(_DateChoice.none, l.dateNone, icon: Icons.event_busy_outlined),
+      Option(
+        _DateChoice.none,
+        noneLabel ?? l.dateNone,
+        icon: Icons.event_busy_outlined,
+      ),
     ],
   );
   if (choice == null) return (false, current);

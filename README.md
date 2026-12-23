@@ -24,7 +24,9 @@ RodToDo shows what is due today, what is coming up, and everything else. Tasks l
 - **Three tabs.** Today shows overdue and due tasks with a progress bar. Upcoming groups tasks by day. Lists holds everything else.
 - **Lists and sections.** Six colours, lists inside lists, favourites, and an archive that hides a list without losing it.
 - **Sub-tasks, labels and priorities.** Break a task into steps, connect tasks across lists, and mark them low, medium or high.
-- **Quick add.** Type a title, then pick a date, list, priority and labels from chips. New tasks land in the view you are looking at.
+- **Quick add that reads along.** Type “Call Anna tomorrow at 9 #Work @phone !high” and the app fills in date, time, list, label and priority. Works in English, German and Russian, and every detail also has a chip.
+- **Times, deadlines and repeats.** Every day, every second Monday, the 31st, or three days after you last did it.
+- **Reminders.** Notifications come from the phone itself, without a server.
 - **Swipe and undo.** Swipe right to complete, swipe left to delete. Completing, deleting and clearing finished tasks all offer Undo.
 - **Edit in place.** Changes save as you make them, so the screen needs no Save button.
 - **Your own order.** Press and hold to drag tasks in All tasks, or use Move up and Move down from the menu.
@@ -81,6 +83,7 @@ flowchart LR
 | State | `provider` with `ChangeNotifier` (MVVM) |
 | Storage | `drift` (SQLite) |
 | Settings | `shared_preferences` |
+| Reminders | `flutter_local_notifications` |
 | Translations | ARB files and `gen-l10n` (`lib/l10n`) |
 | Font | Inter, bundled under the SIL Open Font License |
 
@@ -98,7 +101,8 @@ fvm flutter test
 ```
 
 The suite covers:
-- **Storage:** the drift repository against an in-memory database, the upgrade from the first database version, and the JSON format.
+- **Storage:** the drift repository against an in-memory database, the upgrades from older database versions, and the JSON format.
+- **Dates:** repeat rules and typed text in three languages.
 - **View model:** tested with a fake repository.
 - **Widgets:** every user flow, plus accessibility checks (tap targets, labels, contrast) in light and dark, at 200% text size, and in German and Russian.
 

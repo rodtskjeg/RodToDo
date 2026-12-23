@@ -80,6 +80,60 @@ class $TasksTable extends Tasks with TableInfo<$TasksTable, TaskRow> {
     type: DriftSqlType.dateTime,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _dueTimeMeta = const VerificationMeta(
+    'dueTime',
+  );
+  @override
+  late final GeneratedColumn<int> dueTime = GeneratedColumn<int>(
+    'due_time',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _durationMeta = const VerificationMeta(
+    'duration',
+  );
+  @override
+  late final GeneratedColumn<int> duration = GeneratedColumn<int>(
+    'duration',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _deadlineMeta = const VerificationMeta(
+    'deadline',
+  );
+  @override
+  late final GeneratedColumn<DateTime> deadline = GeneratedColumn<DateTime>(
+    'deadline',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _repeatMeta = const VerificationMeta('repeat');
+  @override
+  late final GeneratedColumn<String> repeat = GeneratedColumn<String>(
+    'repeat',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _remindersMeta = const VerificationMeta(
+    'reminders',
+  );
+  @override
+  late final GeneratedColumn<String> reminders = GeneratedColumn<String>(
+    'reminders',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
+  );
   static const VerificationMeta _noteMeta = const VerificationMeta('note');
   @override
   late final GeneratedColumn<String> note = GeneratedColumn<String>(
@@ -138,6 +192,11 @@ class $TasksTable extends Tasks with TableInfo<$TasksTable, TaskRow> {
     createdAt,
     sortOrder,
     dueDate,
+    dueTime,
+    duration,
+    deadline,
+    repeat,
+    reminders,
     note,
     priority,
     listId,
@@ -193,6 +252,36 @@ class $TasksTable extends Tasks with TableInfo<$TasksTable, TaskRow> {
       context.handle(
         _dueDateMeta,
         dueDate.isAcceptableOrUnknown(data['due_date']!, _dueDateMeta),
+      );
+    }
+    if (data.containsKey('due_time')) {
+      context.handle(
+        _dueTimeMeta,
+        dueTime.isAcceptableOrUnknown(data['due_time']!, _dueTimeMeta),
+      );
+    }
+    if (data.containsKey('duration')) {
+      context.handle(
+        _durationMeta,
+        duration.isAcceptableOrUnknown(data['duration']!, _durationMeta),
+      );
+    }
+    if (data.containsKey('deadline')) {
+      context.handle(
+        _deadlineMeta,
+        deadline.isAcceptableOrUnknown(data['deadline']!, _deadlineMeta),
+      );
+    }
+    if (data.containsKey('repeat')) {
+      context.handle(
+        _repeatMeta,
+        repeat.isAcceptableOrUnknown(data['repeat']!, _repeatMeta),
+      );
+    }
+    if (data.containsKey('reminders')) {
+      context.handle(
+        _remindersMeta,
+        reminders.isAcceptableOrUnknown(data['reminders']!, _remindersMeta),
       );
     }
     if (data.containsKey('note')) {
@@ -252,6 +341,26 @@ class $TasksTable extends Tasks with TableInfo<$TasksTable, TaskRow> {
         DriftSqlType.dateTime,
         data['${effectivePrefix}due_date'],
       ),
+      dueTime: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}due_time'],
+      ),
+      duration: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}duration'],
+      ),
+      deadline: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}deadline'],
+      ),
+      repeat: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}repeat'],
+      ),
+      reminders: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}reminders'],
+      )!,
       note: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}note'],
@@ -293,6 +402,17 @@ class TaskRow extends DataClass implements Insertable<TaskRow> {
   final DateTime createdAt;
   final int sortOrder;
   final DateTime? dueDate;
+
+  /// Minutes after midnight.
+  final int? dueTime;
+  final int? duration;
+  final DateTime? deadline;
+
+  /// See `Repeat.encode`.
+  final String? repeat;
+
+  /// Minutes before the due time, separated by commas.
+  final String reminders;
   final String? note;
   final Priority priority;
 
@@ -307,6 +427,11 @@ class TaskRow extends DataClass implements Insertable<TaskRow> {
     required this.createdAt,
     required this.sortOrder,
     this.dueDate,
+    this.dueTime,
+    this.duration,
+    this.deadline,
+    this.repeat,
+    required this.reminders,
     this.note,
     required this.priority,
     this.listId,
@@ -324,6 +449,19 @@ class TaskRow extends DataClass implements Insertable<TaskRow> {
     if (!nullToAbsent || dueDate != null) {
       map['due_date'] = Variable<DateTime>(dueDate);
     }
+    if (!nullToAbsent || dueTime != null) {
+      map['due_time'] = Variable<int>(dueTime);
+    }
+    if (!nullToAbsent || duration != null) {
+      map['duration'] = Variable<int>(duration);
+    }
+    if (!nullToAbsent || deadline != null) {
+      map['deadline'] = Variable<DateTime>(deadline);
+    }
+    if (!nullToAbsent || repeat != null) {
+      map['repeat'] = Variable<String>(repeat);
+    }
+    map['reminders'] = Variable<String>(reminders);
     if (!nullToAbsent || note != null) {
       map['note'] = Variable<String>(note);
     }
@@ -354,6 +492,19 @@ class TaskRow extends DataClass implements Insertable<TaskRow> {
       dueDate: dueDate == null && nullToAbsent
           ? const Value.absent()
           : Value(dueDate),
+      dueTime: dueTime == null && nullToAbsent
+          ? const Value.absent()
+          : Value(dueTime),
+      duration: duration == null && nullToAbsent
+          ? const Value.absent()
+          : Value(duration),
+      deadline: deadline == null && nullToAbsent
+          ? const Value.absent()
+          : Value(deadline),
+      repeat: repeat == null && nullToAbsent
+          ? const Value.absent()
+          : Value(repeat),
+      reminders: Value(reminders),
       note: note == null && nullToAbsent ? const Value.absent() : Value(note),
       priority: Value(priority),
       listId: listId == null && nullToAbsent
@@ -380,6 +531,11 @@ class TaskRow extends DataClass implements Insertable<TaskRow> {
       createdAt: serializer.fromJson<DateTime>(json['createdAt']),
       sortOrder: serializer.fromJson<int>(json['sortOrder']),
       dueDate: serializer.fromJson<DateTime?>(json['dueDate']),
+      dueTime: serializer.fromJson<int?>(json['dueTime']),
+      duration: serializer.fromJson<int?>(json['duration']),
+      deadline: serializer.fromJson<DateTime?>(json['deadline']),
+      repeat: serializer.fromJson<String?>(json['repeat']),
+      reminders: serializer.fromJson<String>(json['reminders']),
       note: serializer.fromJson<String?>(json['note']),
       priority: $TasksTable.$converterpriority.fromJson(
         serializer.fromJson<int>(json['priority']),
@@ -399,6 +555,11 @@ class TaskRow extends DataClass implements Insertable<TaskRow> {
       'createdAt': serializer.toJson<DateTime>(createdAt),
       'sortOrder': serializer.toJson<int>(sortOrder),
       'dueDate': serializer.toJson<DateTime?>(dueDate),
+      'dueTime': serializer.toJson<int?>(dueTime),
+      'duration': serializer.toJson<int?>(duration),
+      'deadline': serializer.toJson<DateTime?>(deadline),
+      'repeat': serializer.toJson<String?>(repeat),
+      'reminders': serializer.toJson<String>(reminders),
       'note': serializer.toJson<String?>(note),
       'priority': serializer.toJson<int>(
         $TasksTable.$converterpriority.toJson(priority),
@@ -416,6 +577,11 @@ class TaskRow extends DataClass implements Insertable<TaskRow> {
     DateTime? createdAt,
     int? sortOrder,
     Value<DateTime?> dueDate = const Value.absent(),
+    Value<int?> dueTime = const Value.absent(),
+    Value<int?> duration = const Value.absent(),
+    Value<DateTime?> deadline = const Value.absent(),
+    Value<String?> repeat = const Value.absent(),
+    String? reminders,
     Value<String?> note = const Value.absent(),
     Priority? priority,
     Value<int?> listId = const Value.absent(),
@@ -428,6 +594,11 @@ class TaskRow extends DataClass implements Insertable<TaskRow> {
     createdAt: createdAt ?? this.createdAt,
     sortOrder: sortOrder ?? this.sortOrder,
     dueDate: dueDate.present ? dueDate.value : this.dueDate,
+    dueTime: dueTime.present ? dueTime.value : this.dueTime,
+    duration: duration.present ? duration.value : this.duration,
+    deadline: deadline.present ? deadline.value : this.deadline,
+    repeat: repeat.present ? repeat.value : this.repeat,
+    reminders: reminders ?? this.reminders,
     note: note.present ? note.value : this.note,
     priority: priority ?? this.priority,
     listId: listId.present ? listId.value : this.listId,
@@ -442,6 +613,11 @@ class TaskRow extends DataClass implements Insertable<TaskRow> {
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
       sortOrder: data.sortOrder.present ? data.sortOrder.value : this.sortOrder,
       dueDate: data.dueDate.present ? data.dueDate.value : this.dueDate,
+      dueTime: data.dueTime.present ? data.dueTime.value : this.dueTime,
+      duration: data.duration.present ? data.duration.value : this.duration,
+      deadline: data.deadline.present ? data.deadline.value : this.deadline,
+      repeat: data.repeat.present ? data.repeat.value : this.repeat,
+      reminders: data.reminders.present ? data.reminders.value : this.reminders,
       note: data.note.present ? data.note.value : this.note,
       priority: data.priority.present ? data.priority.value : this.priority,
       listId: data.listId.present ? data.listId.value : this.listId,
@@ -459,6 +635,11 @@ class TaskRow extends DataClass implements Insertable<TaskRow> {
           ..write('createdAt: $createdAt, ')
           ..write('sortOrder: $sortOrder, ')
           ..write('dueDate: $dueDate, ')
+          ..write('dueTime: $dueTime, ')
+          ..write('duration: $duration, ')
+          ..write('deadline: $deadline, ')
+          ..write('repeat: $repeat, ')
+          ..write('reminders: $reminders, ')
           ..write('note: $note, ')
           ..write('priority: $priority, ')
           ..write('listId: $listId, ')
@@ -476,6 +657,11 @@ class TaskRow extends DataClass implements Insertable<TaskRow> {
     createdAt,
     sortOrder,
     dueDate,
+    dueTime,
+    duration,
+    deadline,
+    repeat,
+    reminders,
     note,
     priority,
     listId,
@@ -492,6 +678,11 @@ class TaskRow extends DataClass implements Insertable<TaskRow> {
           other.createdAt == this.createdAt &&
           other.sortOrder == this.sortOrder &&
           other.dueDate == this.dueDate &&
+          other.dueTime == this.dueTime &&
+          other.duration == this.duration &&
+          other.deadline == this.deadline &&
+          other.repeat == this.repeat &&
+          other.reminders == this.reminders &&
           other.note == this.note &&
           other.priority == this.priority &&
           other.listId == this.listId &&
@@ -506,6 +697,11 @@ class TasksCompanion extends UpdateCompanion<TaskRow> {
   final Value<DateTime> createdAt;
   final Value<int> sortOrder;
   final Value<DateTime?> dueDate;
+  final Value<int?> dueTime;
+  final Value<int?> duration;
+  final Value<DateTime?> deadline;
+  final Value<String?> repeat;
+  final Value<String> reminders;
   final Value<String?> note;
   final Value<Priority> priority;
   final Value<int?> listId;
@@ -518,6 +714,11 @@ class TasksCompanion extends UpdateCompanion<TaskRow> {
     this.createdAt = const Value.absent(),
     this.sortOrder = const Value.absent(),
     this.dueDate = const Value.absent(),
+    this.dueTime = const Value.absent(),
+    this.duration = const Value.absent(),
+    this.deadline = const Value.absent(),
+    this.repeat = const Value.absent(),
+    this.reminders = const Value.absent(),
     this.note = const Value.absent(),
     this.priority = const Value.absent(),
     this.listId = const Value.absent(),
@@ -531,6 +732,11 @@ class TasksCompanion extends UpdateCompanion<TaskRow> {
     required DateTime createdAt,
     required int sortOrder,
     this.dueDate = const Value.absent(),
+    this.dueTime = const Value.absent(),
+    this.duration = const Value.absent(),
+    this.deadline = const Value.absent(),
+    this.repeat = const Value.absent(),
+    this.reminders = const Value.absent(),
     this.note = const Value.absent(),
     this.priority = const Value.absent(),
     this.listId = const Value.absent(),
@@ -546,6 +752,11 @@ class TasksCompanion extends UpdateCompanion<TaskRow> {
     Expression<DateTime>? createdAt,
     Expression<int>? sortOrder,
     Expression<DateTime>? dueDate,
+    Expression<int>? dueTime,
+    Expression<int>? duration,
+    Expression<DateTime>? deadline,
+    Expression<String>? repeat,
+    Expression<String>? reminders,
     Expression<String>? note,
     Expression<int>? priority,
     Expression<int>? listId,
@@ -559,6 +770,11 @@ class TasksCompanion extends UpdateCompanion<TaskRow> {
       if (createdAt != null) 'created_at': createdAt,
       if (sortOrder != null) 'sort_order': sortOrder,
       if (dueDate != null) 'due_date': dueDate,
+      if (dueTime != null) 'due_time': dueTime,
+      if (duration != null) 'duration': duration,
+      if (deadline != null) 'deadline': deadline,
+      if (repeat != null) 'repeat': repeat,
+      if (reminders != null) 'reminders': reminders,
       if (note != null) 'note': note,
       if (priority != null) 'priority': priority,
       if (listId != null) 'list_id': listId,
@@ -574,6 +790,11 @@ class TasksCompanion extends UpdateCompanion<TaskRow> {
     Value<DateTime>? createdAt,
     Value<int>? sortOrder,
     Value<DateTime?>? dueDate,
+    Value<int?>? dueTime,
+    Value<int?>? duration,
+    Value<DateTime?>? deadline,
+    Value<String?>? repeat,
+    Value<String>? reminders,
     Value<String?>? note,
     Value<Priority>? priority,
     Value<int?>? listId,
@@ -587,6 +808,11 @@ class TasksCompanion extends UpdateCompanion<TaskRow> {
       createdAt: createdAt ?? this.createdAt,
       sortOrder: sortOrder ?? this.sortOrder,
       dueDate: dueDate ?? this.dueDate,
+      dueTime: dueTime ?? this.dueTime,
+      duration: duration ?? this.duration,
+      deadline: deadline ?? this.deadline,
+      repeat: repeat ?? this.repeat,
+      reminders: reminders ?? this.reminders,
       note: note ?? this.note,
       priority: priority ?? this.priority,
       listId: listId ?? this.listId,
@@ -615,6 +841,21 @@ class TasksCompanion extends UpdateCompanion<TaskRow> {
     }
     if (dueDate.present) {
       map['due_date'] = Variable<DateTime>(dueDate.value);
+    }
+    if (dueTime.present) {
+      map['due_time'] = Variable<int>(dueTime.value);
+    }
+    if (duration.present) {
+      map['duration'] = Variable<int>(duration.value);
+    }
+    if (deadline.present) {
+      map['deadline'] = Variable<DateTime>(deadline.value);
+    }
+    if (repeat.present) {
+      map['repeat'] = Variable<String>(repeat.value);
+    }
+    if (reminders.present) {
+      map['reminders'] = Variable<String>(reminders.value);
     }
     if (note.present) {
       map['note'] = Variable<String>(note.value);
@@ -645,6 +886,11 @@ class TasksCompanion extends UpdateCompanion<TaskRow> {
           ..write('createdAt: $createdAt, ')
           ..write('sortOrder: $sortOrder, ')
           ..write('dueDate: $dueDate, ')
+          ..write('dueTime: $dueTime, ')
+          ..write('duration: $duration, ')
+          ..write('deadline: $deadline, ')
+          ..write('repeat: $repeat, ')
+          ..write('reminders: $reminders, ')
           ..write('note: $note, ')
           ..write('priority: $priority, ')
           ..write('listId: $listId, ')
@@ -1883,6 +2129,11 @@ typedef $$TasksTableCreateCompanionBuilder =
       required DateTime createdAt,
       required int sortOrder,
       Value<DateTime?> dueDate,
+      Value<int?> dueTime,
+      Value<int?> duration,
+      Value<DateTime?> deadline,
+      Value<String?> repeat,
+      Value<String> reminders,
       Value<String?> note,
       Value<Priority> priority,
       Value<int?> listId,
@@ -1897,6 +2148,11 @@ typedef $$TasksTableUpdateCompanionBuilder =
       Value<DateTime> createdAt,
       Value<int> sortOrder,
       Value<DateTime?> dueDate,
+      Value<int?> dueTime,
+      Value<int?> duration,
+      Value<DateTime?> deadline,
+      Value<String?> repeat,
+      Value<String> reminders,
       Value<String?> note,
       Value<Priority> priority,
       Value<int?> listId,
@@ -1939,6 +2195,31 @@ class $$TasksTableFilterComposer extends Composer<_$AppDatabase, $TasksTable> {
 
   ColumnFilters<DateTime> get dueDate => $composableBuilder(
     column: $table.dueDate,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get dueTime => $composableBuilder(
+    column: $table.dueTime,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get duration => $composableBuilder(
+    column: $table.duration,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get deadline => $composableBuilder(
+    column: $table.deadline,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get repeat => $composableBuilder(
+    column: $table.repeat,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get reminders => $composableBuilder(
+    column: $table.reminders,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -2008,6 +2289,31 @@ class $$TasksTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<int> get dueTime => $composableBuilder(
+    column: $table.dueTime,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get duration => $composableBuilder(
+    column: $table.duration,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get deadline => $composableBuilder(
+    column: $table.deadline,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get repeat => $composableBuilder(
+    column: $table.repeat,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get reminders => $composableBuilder(
+    column: $table.reminders,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<String> get note => $composableBuilder(
     column: $table.note,
     builder: (column) => ColumnOrderings(column),
@@ -2061,6 +2367,21 @@ class $$TasksTableAnnotationComposer
   GeneratedColumn<DateTime> get dueDate =>
       $composableBuilder(column: $table.dueDate, builder: (column) => column);
 
+  GeneratedColumn<int> get dueTime =>
+      $composableBuilder(column: $table.dueTime, builder: (column) => column);
+
+  GeneratedColumn<int> get duration =>
+      $composableBuilder(column: $table.duration, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get deadline =>
+      $composableBuilder(column: $table.deadline, builder: (column) => column);
+
+  GeneratedColumn<String> get repeat =>
+      $composableBuilder(column: $table.repeat, builder: (column) => column);
+
+  GeneratedColumn<String> get reminders =>
+      $composableBuilder(column: $table.reminders, builder: (column) => column);
+
   GeneratedColumn<String> get note =>
       $composableBuilder(column: $table.note, builder: (column) => column);
 
@@ -2111,6 +2432,11 @@ class $$TasksTableTableManager
                 Value<DateTime> createdAt = const Value.absent(),
                 Value<int> sortOrder = const Value.absent(),
                 Value<DateTime?> dueDate = const Value.absent(),
+                Value<int?> dueTime = const Value.absent(),
+                Value<int?> duration = const Value.absent(),
+                Value<DateTime?> deadline = const Value.absent(),
+                Value<String?> repeat = const Value.absent(),
+                Value<String> reminders = const Value.absent(),
                 Value<String?> note = const Value.absent(),
                 Value<Priority> priority = const Value.absent(),
                 Value<int?> listId = const Value.absent(),
@@ -2123,6 +2449,11 @@ class $$TasksTableTableManager
                 createdAt: createdAt,
                 sortOrder: sortOrder,
                 dueDate: dueDate,
+                dueTime: dueTime,
+                duration: duration,
+                deadline: deadline,
+                repeat: repeat,
+                reminders: reminders,
                 note: note,
                 priority: priority,
                 listId: listId,
@@ -2137,6 +2468,11 @@ class $$TasksTableTableManager
                 required DateTime createdAt,
                 required int sortOrder,
                 Value<DateTime?> dueDate = const Value.absent(),
+                Value<int?> dueTime = const Value.absent(),
+                Value<int?> duration = const Value.absent(),
+                Value<DateTime?> deadline = const Value.absent(),
+                Value<String?> repeat = const Value.absent(),
+                Value<String> reminders = const Value.absent(),
                 Value<String?> note = const Value.absent(),
                 Value<Priority> priority = const Value.absent(),
                 Value<int?> listId = const Value.absent(),
@@ -2149,6 +2485,11 @@ class $$TasksTableTableManager
                 createdAt: createdAt,
                 sortOrder: sortOrder,
                 dueDate: dueDate,
+                dueTime: dueTime,
+                duration: duration,
+                deadline: deadline,
+                repeat: repeat,
+                reminders: reminders,
                 note: note,
                 priority: priority,
                 listId: listId,

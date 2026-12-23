@@ -1,6 +1,7 @@
 import 'package:drift/drift.dart';
 
 import '../../domain/organise.dart';
+import '../../domain/repeat.dart';
 import '../../domain/task.dart';
 import '../db/app_database.dart';
 import 'task_repository.dart';
@@ -29,6 +30,11 @@ class DriftTaskRepository implements TaskRepository {
     createdAt: r.createdAt,
     sortOrder: r.sortOrder,
     dueDate: r.dueDate,
+    dueTime: r.dueTime,
+    duration: r.duration,
+    deadline: r.deadline,
+    repeat: Repeat.tryDecode(r.repeat),
+    reminders: {...r.reminders.split(',').map(int.tryParse).nonNulls},
     note: r.note,
     priority: r.priority,
     listId: r.listId,
@@ -44,6 +50,11 @@ class DriftTaskRepository implements TaskRepository {
     createdAt: Value(t.createdAt),
     sortOrder: Value(t.sortOrder),
     dueDate: Value(t.dueDate),
+    dueTime: Value(t.dueTime),
+    duration: Value(t.duration),
+    deadline: Value(t.deadline),
+    repeat: Value(t.repeat?.encode()),
+    reminders: Value((t.reminders.toList()..sort()).join(',')),
     note: Value(t.note),
     priority: Value(t.priority),
     listId: Value(t.listId),
@@ -174,21 +185,15 @@ class DriftTaskRepository implements TaskRepository {
   @override
   Future<Task> add(TaskDraft draft) => _guard(
     () => _db.transaction(() async {
+      // Id 0 is only a placeholder; the database picks the real one.
+      final task = draft.toTask(
+        id: 0,
+        createdAt: DateTime.now(),
+        sortOrder: await _nextOrder(_db.tasks, _db.tasks.sortOrder),
+      );
       final row = await _db
           .into(_db.tasks)
-          .insertReturning(
-            TasksCompanion.insert(
-              title: draft.title,
-              createdAt: DateTime.now(),
-              sortOrder: await _nextOrder(_db.tasks, _db.tasks.sortOrder),
-              dueDate: Value(draft.dueDate),
-              note: Value(draft.note),
-              priority: Value(draft.priority),
-              listId: Value(draft.listId),
-              sectionId: Value(draft.sectionId),
-              parentId: Value(draft.parentId),
-            ),
-          );
+          .insertReturning(_task(task).copyWith(id: const Value.absent()));
       await _setLabels(row.id, draft.labelIds);
       return _toTask(row, draft.labelIds);
     }),

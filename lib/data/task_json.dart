@@ -1,18 +1,20 @@
 import 'dart:convert';
 
 import '../domain/organise.dart';
+import '../domain/repeat.dart';
 import '../domain/task.dart';
 
 /// JSON format for export and import.
 ///
 /// ```json
-/// {"app": "RodToDo", "version": 2, "exportedAt": "...",
+/// {"app": "RodToDo", "version": 3, "exportedAt": "...",
 ///  "lists": [...], "sections": [...], "labels": [...], "tasks": [...]}
 /// ```
 ///
-/// Version 1 files hold only tasks and still import; they land in the Inbox.
+/// Older files still import. Version 1 holds only tasks, which land in the
+/// Inbox; version 2 has no times, repeats, deadlines or reminders.
 abstract final class TaskJson {
-  static const version = 2;
+  static const version = 3;
 
   static String encode(Snapshot data, {required DateTime exportedAt}) {
     return const JsonEncoder.withIndent('  ').convert({
@@ -106,6 +108,16 @@ abstract final class TaskJson {
       '${d.month.toString().padLeft(2, '0')}-'
       '${d.day.toString().padLeft(2, '0')}';
 
+  static DateTime? _parseDay(Object? value) {
+    if (value == null) return null;
+    final d = DateTime.parse(value as String);
+    return DateTime(d.year, d.month, d.day);
+  }
+
+  /// [value] when it is a whole number in range, else null.
+  static int? _within(Object? value, int min, int max) =>
+      value is int && value >= min && value <= max ? value : null;
+
   static TaskList _listFromJson(Map<String, dynamic> j) => TaskList(
     id: j['id'] as int,
     name: _name(j['name']),
@@ -123,6 +135,11 @@ abstract final class TaskJson {
     'createdAt': t.createdAt.toUtc().toIso8601String(),
     'sortOrder': t.sortOrder,
     'dueDate': t.dueDate == null ? null : _day(t.dueDate!),
+    'dueTime': t.dueTime,
+    'duration': t.duration,
+    'deadline': t.deadline == null ? null : _day(t.deadline!),
+    'repeat': t.repeat?.encode(),
+    'reminders': t.reminders.toList()..sort(),
     'note': t.note,
     'priority': t.priority.name,
     'listId': t.listId,
@@ -132,8 +149,6 @@ abstract final class TaskJson {
   };
 
   static Task _taskFromJson(Map<String, dynamic> j) {
-    final due = j['dueDate'] as String?;
-    final dueParsed = due == null ? null : DateTime.parse(due);
     // Version 1 only knew "high" or not.
     final oldHigh = j['highPriority'] as bool? ?? false;
     return Task(
@@ -142,9 +157,15 @@ abstract final class TaskJson {
       done: j['done'] as bool? ?? false,
       createdAt: DateTime.parse(j['createdAt'] as String),
       sortOrder: j['sortOrder'] as int,
-      dueDate: dueParsed == null
-          ? null
-          : DateTime(dueParsed.year, dueParsed.month, dueParsed.day),
+      dueDate: _parseDay(j['dueDate']),
+      dueTime: _within(j['dueTime'], 0, 24 * 60 - 1),
+      duration: _within(j['duration'], 1, 24 * 60),
+      deadline: _parseDay(j['deadline']),
+      repeat: Repeat.tryDecode(j['repeat'] as String?),
+      reminders: {
+        for (final m in j['reminders'] as List? ?? const [])
+          ?_within(m, 0, 7 * 24 * 60),
+      },
       note: j['note'] as String?,
       priority:
           Priority.values.asNameMap()[j['priority']] ??
@@ -153,7 +174,7 @@ abstract final class TaskJson {
       sectionId: j['sectionId'] as int?,
       parentId: j['parentId'] as int?,
       labelIds: {...(j['labelIds'] as List? ?? const []).cast<int>()},
-    );
+    ).tidied;
   }
 
   /// Cuts links that point to nothing or run in circles, so a damaged file

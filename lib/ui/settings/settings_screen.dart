@@ -181,6 +181,20 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   onTap: _pickLanguage,
                 ),
               ]),
+              if (context.config.reminders)
+                section(l.remindersLabel, [
+                  MergeSemantics(
+                    child: ValueRow(
+                      icon: Icons.notifications_outlined,
+                      label: l.autoReminder,
+                      onTap: () => s.setAutoReminder(!s.autoReminder),
+                      trailing: Switch(
+                        value: s.autoReminder,
+                        onChanged: s.setAutoReminder,
+                      ),
+                    ),
+                  ),
+                ]),
               section(l.dataSection, [
                 Builder(
                   builder: (rowContext) => ValueRow(

@@ -717,4 +717,190 @@ class AppLocalizationsRu extends AppLocalizations {
     );
     return 'Открыто: $count · $_temp0';
   }
+
+  @override
+  String get timeLabel => 'Время';
+
+  @override
+  String get timePick => 'Выбрать время…';
+
+  @override
+  String get timeNone => 'Без времени';
+
+  @override
+  String get durationLabel => 'Длительность';
+
+  @override
+  String get durationNone => 'Не указана';
+
+  @override
+  String get deadlineLabel => 'Крайний срок';
+
+  @override
+  String get deadlineNone => 'Без срока';
+
+  @override
+  String deadlineBy(String day) {
+    return 'Срок: $day';
+  }
+
+  @override
+  String get repeatLabel => 'Повтор';
+
+  @override
+  String get repeatNone => 'Не повторять';
+
+  @override
+  String get repeatCustom => 'Своё правило…';
+
+  @override
+  String get repeatEveryDay => 'Каждый день';
+
+  @override
+  String repeatDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Каждые $count дня',
+      many: 'Каждые $count дней',
+      few: 'Каждые $count дня',
+      one: 'Каждый $count день',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get repeatEveryWeek => 'Каждую неделю';
+
+  @override
+  String repeatWeeks(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Каждые $count недели',
+      many: 'Каждые $count недель',
+      few: 'Каждые $count недели',
+      one: 'Каждую $count неделю',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get repeatEveryMonth => 'Каждый месяц';
+
+  @override
+  String repeatMonths(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Каждые $count месяца',
+      many: 'Каждые $count месяцев',
+      few: 'Каждые $count месяца',
+      one: 'Каждый $count месяц',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get repeatEveryYear => 'Каждый год';
+
+  @override
+  String repeatYears(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Каждые $count года',
+      many: 'Каждые $count лет',
+      few: 'Каждые $count года',
+      one: 'Каждый $count год',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get repeatWorkdays => 'С понедельника по пятницу';
+
+  @override
+  String repeatFromDone(String rule) {
+    return '$rule, после выполнения';
+  }
+
+  @override
+  String get repeatFromDoneLabel => 'Считать от выполнения';
+
+  @override
+  String get repeatLess => 'Меньше';
+
+  @override
+  String get repeatMore => 'Больше';
+
+  @override
+  String repeatNext(String title, String day) {
+    return '«$title»: готово. Следующий раз: $day';
+  }
+
+  @override
+  String get unitDay => 'Дни';
+
+  @override
+  String get unitWeek => 'Недели';
+
+  @override
+  String get unitMonth => 'Месяцы';
+
+  @override
+  String get unitYear => 'Годы';
+
+  @override
+  String lengthMinutes(int count) {
+    return '$count мин';
+  }
+
+  @override
+  String lengthHours(int count) {
+    return '$count ч';
+  }
+
+  @override
+  String lengthDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count дня',
+      many: '$count дней',
+      few: '$count дня',
+      one: '$count день',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get remindersLabel => 'Напоминания';
+
+  @override
+  String get remindersNone => 'Нет';
+
+  @override
+  String get reminderAtTime => 'В назначенное время';
+
+  @override
+  String reminderBefore(String length) {
+    return 'За $length';
+  }
+
+  @override
+  String get remindersOff =>
+      'Уведомления для приложения выключены. Их можно включить в настройках телефона.';
+
+  @override
+  String get autoReminder => 'Напоминать в назначенное время';
+
+  @override
+  String get keepAsTyped => 'Оставить текстом';
+
+  @override
+  String get readText => 'Распознать даты';
+
+  @override
+  String get quickAddExample => 'Например, «Позвонить Анне завтра в 9 #Работа»';
 }

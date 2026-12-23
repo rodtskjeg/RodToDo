@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 import '../../data/repositories/task_repository.dart';
 import '../../data/task_json.dart';
 import '../../domain/organise.dart';
+import '../../domain/reminder.dart';
 import '../../domain/task.dart';
 
 part 'organise_actions.dart';
@@ -76,49 +77,46 @@ class TaskListViewModel extends ChangeNotifier {
 
   static DateTime _day(DateTime d) => DateTime(d.year, d.month, d.day);
 
-  /// Open tasks due today or earlier: overdue first, then manual order.
-  List<Task> get todayOpen {
-    final t = today;
-    final list = _visible
-        .where(
-          (x) => !x.done && x.dueDate != null && !_day(x.dueDate!).isAfter(t),
-        )
-        .toList();
-    list.sort((a, b) {
-      final ao = _day(a.dueDate!).isBefore(t),
-          bo = _day(b.dueDate!).isBefore(t);
-      if (ao != bo) return ao ? -1 : 1;
-      if (ao) {
-        final c = a.dueDate!.compareTo(b.dueDate!);
-        if (c != 0) return c;
-      }
-      return a.sortOrder.compareTo(b.sortOrder);
-    });
-    return list;
+  /// The day a task shows up under: due date or deadline, whichever is first.
+  static DateTime? _dayOf(Task t) {
+    final due = t.dueDate, end = t.deadline;
+    if (due == null || end == null) {
+      final d = due ?? end;
+      return d == null ? null : _day(d);
+    }
+    return _day(end.isBefore(due) ? end : due);
   }
 
-  /// Tasks due today that are already done.
-  List<Task> get todayDone => _visible
-      .where((x) => x.done && x.dueDate != null && _day(x.dueDate!) == today)
-      .toList();
+  /// By day; within a day timed tasks come first, then manual order.
+  static int _bySchedule(Task a, Task b) {
+    final day = _dayOf(a)!.compareTo(_dayOf(b)!);
+    if (day != 0) return day;
+    const untimed = 24 * 60;
+    final time = (a.dueTime ?? untimed).compareTo(b.dueTime ?? untimed);
+    return time != 0 ? time : a.sortOrder.compareTo(b.sortOrder);
+  }
 
-  /// Open tasks due after today, grouped by day.
+  /// Open tasks for today or earlier: overdue first.
+  List<Task> get todayOpen =>
+      _visible
+          .where((x) => !x.done && !(_dayOf(x)?.isAfter(today) ?? true))
+          .toList()
+        ..sort(_bySchedule);
+
+  /// Tasks for today that are already done.
+  List<Task> get todayDone =>
+      _visible.where((x) => x.done && _dayOf(x) == today).toList();
+
+  /// Open tasks after today, grouped by day.
   List<DayGroup> get upcoming {
-    final t = today;
     final future =
         _visible
-            .where(
-              (x) =>
-                  !x.done && x.dueDate != null && _day(x.dueDate!).isAfter(t),
-            )
+            .where((x) => !x.done && (_dayOf(x)?.isAfter(today) ?? false))
             .toList()
-          ..sort((a, b) {
-            final c = _day(a.dueDate!).compareTo(_day(b.dueDate!));
-            return c != 0 ? c : a.sortOrder.compareTo(b.sortOrder);
-          });
+          ..sort(_bySchedule);
     final groups = <DayGroup>[];
     for (final task in future) {
-      final d = _day(task.dueDate!);
+      final d = _dayOf(task)!;
       if (groups.isEmpty || groups.last.day != d) {
         groups.add(DayGroup(d, [task]));
       } else {
@@ -127,6 +125,14 @@ class TaskListViewModel extends ChangeNotifier {
     }
     return groups;
   }
+
+  /// Notifications to plan now. Archived lists stay silent.
+  List<Reminder> get reminders => upcomingReminders(_visible, _clock());
+
+  DateTime get now => _clock();
+
+  /// Shows the lists again, for example because a new day began.
+  void refresh() => notifyListeners();
 
   bool get isLoading => _isLoading;
   Object? get loadError => _loadError;
@@ -182,18 +188,7 @@ class TaskListViewModel extends ChangeNotifier {
     final title = draft.title.trim();
     if (title.isEmpty) return false;
     try {
-      final created = await _repo.add(
-        TaskDraft(
-          title: title,
-          dueDate: draft.dueDate,
-          note: draft.note,
-          priority: draft.priority,
-          listId: draft.listId,
-          sectionId: draft.sectionId,
-          parentId: draft.parentId,
-          labelIds: draft.labelIds,
-        ),
-      );
+      final created = await _repo.add(draft.withTitle(title));
       _tasks = [..._tasks, created];
       _seen([created.id]);
       notifyListeners();
@@ -296,8 +291,12 @@ class TaskListViewModel extends ChangeNotifier {
   Future<bool> undo(Changes changes) async => await _commit(changes) != null;
 
   /// Completes a task with its open sub-tasks, or reopens it together with
-  /// its parents. So a done task never has open sub-tasks.
+  /// its parents. So a done task never has open sub-tasks. A repeating task
+  /// moves to its next date instead and starts over with its sub-tasks.
   Future<Changes?> toggle(Task task) {
+    if (!task.done && task.repeat != null && task.dueDate != null) {
+      return _commit(Changes(saveTasks: _nextRound(task)));
+    }
     final affected = task.done
         ? [task, ..._ancestorsOf(task).where((t) => t.done)]
         : [task, ..._descendantsOf(task.id).where((t) => !t.done)];
@@ -308,9 +307,29 @@ class TaskListViewModel extends ChangeNotifier {
     );
   }
 
+  List<Task> _nextRound(Task task) {
+    final due = task.dueDate!;
+    final next = task.repeat!.next(due: due, today: today);
+    final shift = DateTime.utc(
+      next.year,
+      next.month,
+      next.day,
+    ).difference(DateTime.utc(due.year, due.month, due.day)).inDays;
+    final end = task.deadline;
+    return [
+      task.copyWith(
+        dueDate: () => next,
+        deadline: () =>
+            end == null ? null : DateTime(end.year, end.month, end.day + shift),
+      ),
+      for (final t in _descendantsOf(task.id))
+        if (t.done) t.copyWith(done: false),
+    ];
+  }
+
   /// Saves a changed task; reverts it and returns false if storage fails.
   Future<bool> save(Task changed) async =>
-      await _commit(Changes(saveTasks: [changed])) != null;
+      await _commit(Changes(saveTasks: [changed.tidied])) != null;
 
   /// Deletes a task with its sub-tasks.
   Future<Changes?> delete(Task task) => _commit(

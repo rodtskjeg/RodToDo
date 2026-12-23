@@ -700,4 +700,177 @@ class AppLocalizationsDe extends AppLocalizations {
     );
     return '$count offen in $_temp0';
   }
+
+  @override
+  String get timeLabel => 'Uhrzeit';
+
+  @override
+  String get timePick => 'Uhrzeit wählen…';
+
+  @override
+  String get timeNone => 'Keine Uhrzeit';
+
+  @override
+  String get durationLabel => 'Dauer';
+
+  @override
+  String get durationNone => 'Nicht festgelegt';
+
+  @override
+  String get deadlineLabel => 'Frist';
+
+  @override
+  String get deadlineNone => 'Keine Frist';
+
+  @override
+  String deadlineBy(String day) {
+    return 'Frist: $day';
+  }
+
+  @override
+  String get repeatLabel => 'Wiederholen';
+
+  @override
+  String get repeatNone => 'Keine Wiederholung';
+
+  @override
+  String get repeatCustom => 'Eigene Regel…';
+
+  @override
+  String get repeatEveryDay => 'Jeden Tag';
+
+  @override
+  String repeatDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Alle $count Tage',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get repeatEveryWeek => 'Jede Woche';
+
+  @override
+  String repeatWeeks(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Alle $count Wochen',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get repeatEveryMonth => 'Jeden Monat';
+
+  @override
+  String repeatMonths(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Alle $count Monate',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get repeatEveryYear => 'Jedes Jahr';
+
+  @override
+  String repeatYears(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Alle $count Jahre',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get repeatWorkdays => 'Montag bis Freitag';
+
+  @override
+  String repeatFromDone(String rule) {
+    return '$rule, nach Erledigung';
+  }
+
+  @override
+  String get repeatFromDoneLabel => 'Ab Erledigung zählen';
+
+  @override
+  String get repeatLess => 'Weniger';
+
+  @override
+  String get repeatMore => 'Mehr';
+
+  @override
+  String repeatNext(String title, String day) {
+    return '„$title“ erledigt. Nächstes Mal: $day';
+  }
+
+  @override
+  String get unitDay => 'Tage';
+
+  @override
+  String get unitWeek => 'Wochen';
+
+  @override
+  String get unitMonth => 'Monate';
+
+  @override
+  String get unitYear => 'Jahre';
+
+  @override
+  String lengthMinutes(int count) {
+    return '$count Min.';
+  }
+
+  @override
+  String lengthHours(int count) {
+    return '$count Std.';
+  }
+
+  @override
+  String lengthDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Tage',
+      one: '1 Tag',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get remindersLabel => 'Erinnerungen';
+
+  @override
+  String get remindersNone => 'Keine';
+
+  @override
+  String get reminderAtTime => 'Zur Uhrzeit';
+
+  @override
+  String reminderBefore(String length) {
+    return '$length vorher';
+  }
+
+  @override
+  String get remindersOff =>
+      'Mitteilungen sind für diese App ausgeschaltet. Du kannst sie in den Einstellungen des Telefons einschalten.';
+
+  @override
+  String get autoReminder => 'Zur Uhrzeit erinnern';
+
+  @override
+  String get keepAsTyped => 'Als Text lassen';
+
+  @override
+  String get readText => 'Daten erkennen';
+
+  @override
+  String get quickAddExample =>
+      'Zum Beispiel „Anna anrufen morgen um 9 #Arbeit“';
 }

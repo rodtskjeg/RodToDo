@@ -6,13 +6,13 @@ import '../theme/rod_colors.dart';
 class RodChip extends StatelessWidget {
   const RodChip({
     super.key,
-    required this.icon,
+    this.icon,
     required this.label,
     required this.selected,
     required this.onTap,
   });
 
-  final IconData icon;
+  final IconData? icon;
   final String label;
   final bool selected;
   final VoidCallback onTap;
@@ -32,7 +32,7 @@ class RodChip extends StatelessWidget {
           child: AnimatedContainer(
             duration: const Duration(milliseconds: 180),
             constraints: const BoxConstraints(minHeight: 36),
-            padding: const EdgeInsets.fromLTRB(10, 6, 16, 6),
+            padding: EdgeInsets.fromLTRB(icon == null ? 14 : 10, 6, 14, 6),
             decoration: BoxDecoration(
               color: selected ? c.accent : c.glassStrong,
               borderRadius: BorderRadius.circular(999),
@@ -41,8 +41,10 @@ class RodChip extends StatelessWidget {
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Icon(icon, size: 18, color: selected ? c.onAccent : c.icon),
-                const SizedBox(width: RodSpace.xs),
+                if (icon != null) ...[
+                  Icon(icon, size: 18, color: selected ? c.onAccent : c.icon),
+                  const SizedBox(width: RodSpace.xs),
+                ],
                 Flexible(
                   child: Text(
                     label,

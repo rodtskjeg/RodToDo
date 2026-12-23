@@ -507,5 +507,126 @@
         "type": "int"
       }
     }
-  }
+  },
+  "timeLabel": "Time",
+  "timePick": "Pick a time…",
+  "timeNone": "No time",
+  "durationLabel": "Duration",
+  "durationNone": "Not set",
+  "deadlineLabel": "Deadline",
+  "deadlineNone": "No deadline",
+  "deadlineBy": "Deadline: {day}",
+  "@deadlineBy": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "repeatLabel": "Repeat",
+  "repeatNone": "Does not repeat",
+  "repeatCustom": "Custom…",
+  "repeatEveryDay": "Every day",
+  "repeatDays": "{count, plural, other{Every {count} days}}",
+  "@repeatDays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "repeatEveryWeek": "Every week",
+  "repeatWeeks": "{count, plural, other{Every {count} weeks}}",
+  "@repeatWeeks": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "repeatEveryMonth": "Every month",
+  "repeatMonths": "{count, plural, other{Every {count} months}}",
+  "@repeatMonths": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "repeatEveryYear": "Every year",
+  "repeatYears": "{count, plural, other{Every {count} years}}",
+  "@repeatYears": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "repeatWorkdays": "Monday to Friday",
+  "repeatFromDone": "{rule}, after completion",
+  "@repeatFromDone": {
+    "placeholders": {
+      "rule": {
+        "type": "String"
+      }
+    }
+  },
+  "repeatFromDoneLabel": "Count from completion",
+  "repeatLess": "Less",
+  "repeatMore": "More",
+  "repeatNext": "“{title}” done. Next: {day}",
+  "@repeatNext": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      },
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "unitDay": "Days",
+  "unitWeek": "Weeks",
+  "unitMonth": "Months",
+  "unitYear": "Years",
+  "lengthMinutes": "{count} min",
+  "@lengthMinutes": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "lengthHours": "{count} h",
+  "@lengthHours": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "lengthDays": "{count, plural, =1{1 day} other{{count} days}}",
+  "@lengthDays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "remindersLabel": "Reminders",
+  "remindersNone": "None",
+  "reminderAtTime": "At the set time",
+  "reminderBefore": "{length} before",
+  "@reminderBefore": {
+    "placeholders": {
+      "length": {
+        "type": "String"
+      }
+    }
+  },
+  "remindersOff": "Notifications are off for this app. You can turn them on in the phone’s settings.",
+  "autoReminder": "Remind at the set time",
+  "keepAsTyped": "Keep as text",
+  "readText": "Read dates",
+  "quickAddExample": "For example “Call Anna tomorrow at 9 #Work”"
 }

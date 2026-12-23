@@ -1,4 +1,5 @@
 import '../domain/organise.dart';
+import '../domain/repeat.dart';
 import '../domain/task.dart';
 import 'repositories/task_repository.dart';
 
@@ -45,6 +46,9 @@ Future<void> seedDemoData(TaskRepository repo, DateTime today) async {
     TaskDraft(
       title: 'Prepare the project meeting',
       dueDate: day(0),
+      dueTime: 14 * 60,
+      duration: 45,
+      deadline: day(1),
       priority: Priority.medium,
       listId: work.id,
     ),
@@ -56,7 +60,14 @@ Future<void> seedDemoData(TaskRepository repo, DateTime today) async {
       labelIds: {quick.id},
     ),
   );
-  await add(TaskDraft(title: 'Water the plants', dueDate: day(0)), done: true);
+  await add(
+    TaskDraft(
+      title: 'Water the plants',
+      dueDate: day(0),
+      repeat: const Repeat(every: 3, unit: RepeatUnit.day),
+    ),
+    done: true,
+  );
   await add(
     TaskDraft(
       title: 'Pick a date with everyone',

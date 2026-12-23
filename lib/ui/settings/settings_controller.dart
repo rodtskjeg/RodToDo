@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../data/settings_store.dart';
+import '../../domain/view_options.dart';
 
 class SettingsController extends ChangeNotifier {
   SettingsController(this._store);
@@ -32,6 +33,13 @@ class SettingsController extends ChangeNotifier {
 
   Future<void> setAutoReminder(bool on) =>
       _update(_settings.copyWith(autoReminder: on));
+
+  /// How the screen [key] shows its tasks.
+  ViewOptions viewOf(String key) => ViewOptions.decode(_settings.views[key]);
+
+  Future<void> setView(String key, ViewOptions view) => _update(
+    _settings.copyWith(views: {..._settings.views, key: view.encode()}),
+  );
 
   Future<void> _update(AppSettings s) async {
     _settings = s;

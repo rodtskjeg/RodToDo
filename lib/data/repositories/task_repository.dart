@@ -1,5 +1,6 @@
 import '../../domain/organise.dart';
 import '../../domain/task.dart';
+import '../../domain/task_query.dart';
 
 /// Thrown when the task storage cannot be read or written.
 class StorageException implements Exception {
@@ -22,6 +23,8 @@ class Changes {
     this.deleteSections = const {},
     this.deleteLabels = const {},
     this.deleteTasks = const {},
+    this.saveFilters = const [],
+    this.deleteFilters = const {},
   });
 
   final List<TaskList> saveLists;
@@ -29,6 +32,8 @@ class Changes {
   final List<Label> saveLabels;
   final List<Task> saveTasks;
   final Set<int> deleteLists, deleteSections, deleteLabels, deleteTasks;
+  final List<SavedFilter> saveFilters;
+  final Set<int> deleteFilters;
 }
 
 /// Source of truth for tasks. Every method throws [StorageException] on

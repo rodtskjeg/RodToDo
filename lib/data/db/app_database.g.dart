@@ -2100,6 +2100,303 @@ class TaskLabelsCompanion extends UpdateCompanion<TaskLabel> {
   }
 }
 
+class $FiltersTable extends Filters with TableInfo<$FiltersTable, FilterRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $FiltersTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'PRIMARY KEY AUTOINCREMENT',
+    ),
+  );
+  static const VerificationMeta _nameMeta = const VerificationMeta('name');
+  @override
+  late final GeneratedColumn<String> name = GeneratedColumn<String>(
+    'name',
+    aliasedName,
+    false,
+    additionalChecks: GeneratedColumn.checkTextLength(
+      minTextLength: 1,
+      maxTextLength: 100,
+    ),
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _queryMeta = const VerificationMeta('query');
+  @override
+  late final GeneratedColumn<String> query = GeneratedColumn<String>(
+    'query',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _sortOrderMeta = const VerificationMeta(
+    'sortOrder',
+  );
+  @override
+  late final GeneratedColumn<int> sortOrder = GeneratedColumn<int>(
+    'sort_order',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [id, name, query, sortOrder];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'filters';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<FilterRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('name')) {
+      context.handle(
+        _nameMeta,
+        name.isAcceptableOrUnknown(data['name']!, _nameMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_nameMeta);
+    }
+    if (data.containsKey('query')) {
+      context.handle(
+        _queryMeta,
+        query.isAcceptableOrUnknown(data['query']!, _queryMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_queryMeta);
+    }
+    if (data.containsKey('sort_order')) {
+      context.handle(
+        _sortOrderMeta,
+        sortOrder.isAcceptableOrUnknown(data['sort_order']!, _sortOrderMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_sortOrderMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  FilterRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return FilterRow(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      name: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}name'],
+      )!,
+      query: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}query'],
+      )!,
+      sortOrder: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}sort_order'],
+      )!,
+    );
+  }
+
+  @override
+  $FiltersTable createAlias(String alias) {
+    return $FiltersTable(attachedDatabase, alias);
+  }
+}
+
+class FilterRow extends DataClass implements Insertable<FilterRow> {
+  final int id;
+  final String name;
+
+  /// See `TaskQuery.encode`.
+  final String query;
+  final int sortOrder;
+  const FilterRow({
+    required this.id,
+    required this.name,
+    required this.query,
+    required this.sortOrder,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['name'] = Variable<String>(name);
+    map['query'] = Variable<String>(query);
+    map['sort_order'] = Variable<int>(sortOrder);
+    return map;
+  }
+
+  FiltersCompanion toCompanion(bool nullToAbsent) {
+    return FiltersCompanion(
+      id: Value(id),
+      name: Value(name),
+      query: Value(query),
+      sortOrder: Value(sortOrder),
+    );
+  }
+
+  factory FilterRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return FilterRow(
+      id: serializer.fromJson<int>(json['id']),
+      name: serializer.fromJson<String>(json['name']),
+      query: serializer.fromJson<String>(json['query']),
+      sortOrder: serializer.fromJson<int>(json['sortOrder']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'name': serializer.toJson<String>(name),
+      'query': serializer.toJson<String>(query),
+      'sortOrder': serializer.toJson<int>(sortOrder),
+    };
+  }
+
+  FilterRow copyWith({int? id, String? name, String? query, int? sortOrder}) =>
+      FilterRow(
+        id: id ?? this.id,
+        name: name ?? this.name,
+        query: query ?? this.query,
+        sortOrder: sortOrder ?? this.sortOrder,
+      );
+  FilterRow copyWithCompanion(FiltersCompanion data) {
+    return FilterRow(
+      id: data.id.present ? data.id.value : this.id,
+      name: data.name.present ? data.name.value : this.name,
+      query: data.query.present ? data.query.value : this.query,
+      sortOrder: data.sortOrder.present ? data.sortOrder.value : this.sortOrder,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('FilterRow(')
+          ..write('id: $id, ')
+          ..write('name: $name, ')
+          ..write('query: $query, ')
+          ..write('sortOrder: $sortOrder')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(id, name, query, sortOrder);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is FilterRow &&
+          other.id == this.id &&
+          other.name == this.name &&
+          other.query == this.query &&
+          other.sortOrder == this.sortOrder);
+}
+
+class FiltersCompanion extends UpdateCompanion<FilterRow> {
+  final Value<int> id;
+  final Value<String> name;
+  final Value<String> query;
+  final Value<int> sortOrder;
+  const FiltersCompanion({
+    this.id = const Value.absent(),
+    this.name = const Value.absent(),
+    this.query = const Value.absent(),
+    this.sortOrder = const Value.absent(),
+  });
+  FiltersCompanion.insert({
+    this.id = const Value.absent(),
+    required String name,
+    required String query,
+    required int sortOrder,
+  }) : name = Value(name),
+       query = Value(query),
+       sortOrder = Value(sortOrder);
+  static Insertable<FilterRow> custom({
+    Expression<int>? id,
+    Expression<String>? name,
+    Expression<String>? query,
+    Expression<int>? sortOrder,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (name != null) 'name': name,
+      if (query != null) 'query': query,
+      if (sortOrder != null) 'sort_order': sortOrder,
+    });
+  }
+
+  FiltersCompanion copyWith({
+    Value<int>? id,
+    Value<String>? name,
+    Value<String>? query,
+    Value<int>? sortOrder,
+  }) {
+    return FiltersCompanion(
+      id: id ?? this.id,
+      name: name ?? this.name,
+      query: query ?? this.query,
+      sortOrder: sortOrder ?? this.sortOrder,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (name.present) {
+      map['name'] = Variable<String>(name.value);
+    }
+    if (query.present) {
+      map['query'] = Variable<String>(query.value);
+    }
+    if (sortOrder.present) {
+      map['sort_order'] = Variable<int>(sortOrder.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('FiltersCompanion(')
+          ..write('id: $id, ')
+          ..write('name: $name, ')
+          ..write('query: $query, ')
+          ..write('sortOrder: $sortOrder')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -2108,6 +2405,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $SectionsTable sections = $SectionsTable(this);
   late final $LabelsTable labels = $LabelsTable(this);
   late final $TaskLabelsTable taskLabels = $TaskLabelsTable(this);
+  late final $FiltersTable filters = $FiltersTable(this);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -2118,6 +2416,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     sections,
     labels,
     taskLabels,
+    filters,
   ];
 }
 
@@ -3237,6 +3536,184 @@ typedef $$TaskLabelsTableProcessedTableManager =
       TaskLabel,
       PrefetchHooks Function()
     >;
+typedef $$FiltersTableCreateCompanionBuilder =
+    FiltersCompanion Function({
+      Value<int> id,
+      required String name,
+      required String query,
+      required int sortOrder,
+    });
+typedef $$FiltersTableUpdateCompanionBuilder =
+    FiltersCompanion Function({
+      Value<int> id,
+      Value<String> name,
+      Value<String> query,
+      Value<int> sortOrder,
+    });
+
+class $$FiltersTableFilterComposer
+    extends Composer<_$AppDatabase, $FiltersTable> {
+  $$FiltersTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get query => $composableBuilder(
+    column: $table.query,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get sortOrder => $composableBuilder(
+    column: $table.sortOrder,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$FiltersTableOrderingComposer
+    extends Composer<_$AppDatabase, $FiltersTable> {
+  $$FiltersTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get query => $composableBuilder(
+    column: $table.query,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get sortOrder => $composableBuilder(
+    column: $table.sortOrder,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$FiltersTableAnnotationComposer
+    extends Composer<_$AppDatabase, $FiltersTable> {
+  $$FiltersTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get name =>
+      $composableBuilder(column: $table.name, builder: (column) => column);
+
+  GeneratedColumn<String> get query =>
+      $composableBuilder(column: $table.query, builder: (column) => column);
+
+  GeneratedColumn<int> get sortOrder =>
+      $composableBuilder(column: $table.sortOrder, builder: (column) => column);
+}
+
+class $$FiltersTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $FiltersTable,
+          FilterRow,
+          $$FiltersTableFilterComposer,
+          $$FiltersTableOrderingComposer,
+          $$FiltersTableAnnotationComposer,
+          $$FiltersTableCreateCompanionBuilder,
+          $$FiltersTableUpdateCompanionBuilder,
+          (FilterRow, BaseReferences<_$AppDatabase, $FiltersTable, FilterRow>),
+          FilterRow,
+          PrefetchHooks Function()
+        > {
+  $$FiltersTableTableManager(_$AppDatabase db, $FiltersTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$FiltersTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$FiltersTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$FiltersTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<String> name = const Value.absent(),
+                Value<String> query = const Value.absent(),
+                Value<int> sortOrder = const Value.absent(),
+              }) => FiltersCompanion(
+                id: id,
+                name: name,
+                query: query,
+                sortOrder: sortOrder,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required String name,
+                required String query,
+                required int sortOrder,
+              }) => FiltersCompanion.insert(
+                id: id,
+                name: name,
+                query: query,
+                sortOrder: sortOrder,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$FiltersTable, FilterRow>(table),
+                  BaseReferences<_$AppDatabase, $FiltersTable, FilterRow>(
+                    db,
+                    table,
+                    e,
+                  ),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$FiltersTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $FiltersTable,
+      FilterRow,
+      $$FiltersTableFilterComposer,
+      $$FiltersTableOrderingComposer,
+      $$FiltersTableAnnotationComposer,
+      $$FiltersTableCreateCompanionBuilder,
+      $$FiltersTableUpdateCompanionBuilder,
+      (FilterRow, BaseReferences<_$AppDatabase, $FiltersTable, FilterRow>),
+      FilterRow,
+      PrefetchHooks Function()
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -3251,4 +3728,6 @@ class $AppDatabaseManager {
       $$LabelsTableTableManager(_db, _db.labels);
   $$TaskLabelsTableTableManager get taskLabels =>
       $$TaskLabelsTableTableManager(_db, _db.taskLabels);
+  $$FiltersTableTableManager get filters =>
+      $$FiltersTableTableManager(_db, _db.filters);
 }

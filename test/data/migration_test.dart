@@ -71,7 +71,7 @@ void main() {
       expect(count.data['n'], 0, reason: table);
     }
   });
-  test('schema 2 upgrades to 3 and keeps everything', () async {
+  test('schema 2 upgrades to the newest and keeps everything', () async {
     final db = AppDatabase(
       NativeDatabase.memory(
         setup: (raw) {
@@ -102,5 +102,6 @@ void main() {
     );
     expect(t.reminders, isEmpty);
     expect(data.lists.single.name, 'Party');
+    expect(data.filters, isEmpty);
   });
 }

@@ -7,6 +7,7 @@ class AppSettings {
     this.themeMode = ThemeMode.system,
     this.languageCode,
     this.autoReminder = true,
+    this.views = const {},
   });
 
   final ThemeMode themeMode;
@@ -15,14 +16,19 @@ class AppSettings {
   /// Adds a reminder when a task gets a time.
   final bool autoReminder;
 
+  /// Sorting and layout per screen, see `ViewOptions.encode`.
+  final Map<String, String> views;
+
   AppSettings copyWith({
     ThemeMode? themeMode,
     String? Function()? languageCode,
     bool? autoReminder,
+    Map<String, String>? views,
   }) => AppSettings(
     themeMode: themeMode ?? this.themeMode,
     languageCode: languageCode != null ? languageCode() : this.languageCode,
     autoReminder: autoReminder ?? this.autoReminder,
+    views: views ?? this.views,
   );
 }
 
@@ -33,7 +39,7 @@ abstract interface class SettingsStore {
 
 class PrefsSettingsStore implements SettingsStore {
   static const _theme = 'themeMode', _lang = 'languageCode';
-  static const _auto = 'autoReminder';
+  static const _auto = 'autoReminder', _views = 'views';
 
   @override
   Future<AppSettings> load() async {
@@ -43,6 +49,10 @@ class PrefsSettingsStore implements SettingsStore {
       themeMode: theme ?? ThemeMode.system,
       languageCode: p.getString(_lang),
       autoReminder: p.getBool(_auto) ?? true,
+      views: {
+        for (final entry in p.getStringList(_views) ?? const <String>[])
+          if (entry.split('=') case [final key, final view]) key: view,
+      },
     );
   }
 
@@ -51,6 +61,9 @@ class PrefsSettingsStore implements SettingsStore {
     final p = await SharedPreferences.getInstance();
     await p.setString(_theme, s.themeMode.name);
     await p.setBool(_auto, s.autoReminder);
+    await p.setStringList(_views, [
+      for (final e in s.views.entries) '${e.key}=${e.value}',
+    ]);
     if (s.languageCode == null) {
       await p.remove(_lang);
     } else {

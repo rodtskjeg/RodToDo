@@ -72,7 +72,17 @@ class TaskLabels extends Table {
   Set<Column> get primaryKey => {taskId, labelId};
 }
 
-@DriftDatabase(tables: [Tasks, Lists, Sections, Labels, TaskLabels])
+@DataClassName('FilterRow')
+class Filters extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  TextColumn get name => text().withLength(min: 1, max: 100)();
+
+  /// See `TaskQuery.encode`.
+  TextColumn get query => text()();
+  IntColumn get sortOrder => integer()();
+}
+
+@DriftDatabase(tables: [Tasks, Lists, Sections, Labels, TaskLabels, Filters])
 class AppDatabase extends _$AppDatabase {
   /// Opens the on-device database, or [executor] in tests.
   AppDatabase([QueryExecutor? executor])
@@ -87,7 +97,7 @@ class AppDatabase extends _$AppDatabase {
   ];
 
   @override
-  int get schemaVersion => 3;
+  int get schemaVersion => 4;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -122,6 +132,7 @@ class AppDatabase extends _$AppDatabase {
           await m.addColumn(tasks, column);
         }
       }
+      if (from < 4) await m.createTable(filters);
     },
   );
 }

@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 
 import 'task.dart';
+import 'task_query.dart';
 
 /// Colour of a list. Stored by name, so the order can change safely.
 enum ListColor { blue, violet, mint, amber, rose, slate }
@@ -140,10 +141,12 @@ class Snapshot {
     this.sections = const [],
     this.labels = const [],
     this.tasks = const [],
+    this.filters = const [],
   });
 
   final List<TaskList> lists;
   final List<Section> sections;
   final List<Label> labels;
   final List<Task> tasks;
+  final List<SavedFilter> filters;
 }

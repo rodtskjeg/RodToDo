@@ -255,18 +255,17 @@ extension OrganiseActions on TaskListViewModel {
 
   /// Moves a task with its sub-tasks. A sub-task that leaves its place
   /// becomes a task of its own.
-  Future<Changes?> moveTask(Task task, {int? listId, int? sectionId}) {
+  Future<Changes?> moveTask(Task task, {int? listId, int? sectionId}) =>
+      _commit(Changes(saveTasks: _moved(task, listId, sectionId)));
+
+  List<Task> _moved(Task task, int? listId, int? sectionId) {
     final stays = task.listId == listId && task.sectionId == sectionId;
     Task moved(Task t) =>
         t.copyWith(listId: () => listId, sectionId: () => sectionId);
-    return _commit(
-      Changes(
-        saveTasks: [
-          moved(task).copyWith(parentId: () => stays ? task.parentId : null),
-          for (final t in _descendantsOf(task.id)) moved(t),
-        ],
-      ),
-    );
+    return [
+      moved(task).copyWith(parentId: () => stays ? task.parentId : null),
+      for (final t in _descendantsOf(task.id)) moved(t),
+    ];
   }
 
   // ---- sub-tasks ---------------------------------------------------------

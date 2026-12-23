@@ -3,18 +3,21 @@ import 'dart:convert';
 import '../domain/organise.dart';
 import '../domain/repeat.dart';
 import '../domain/task.dart';
+import '../domain/task_query.dart';
 
 /// JSON format for export and import.
 ///
 /// ```json
-/// {"app": "RodToDo", "version": 3, "exportedAt": "...",
-///  "lists": [...], "sections": [...], "labels": [...], "tasks": [...]}
+/// {"app": "RodToDo", "version": 4, "exportedAt": "...",
+///  "lists": [...], "sections": [...], "labels": [...], "filters": [...],
+///  "tasks": [...]}
 /// ```
 ///
 /// Older files still import. Version 1 holds only tasks, which land in the
-/// Inbox; version 2 has no times, repeats, deadlines or reminders.
+/// Inbox; version 2 has no times, repeats, deadlines or reminders;
+/// version 3 has no saved filters.
 abstract final class TaskJson {
-  static const version = 3;
+  static const version = 4;
 
   static String encode(Snapshot data, {required DateTime exportedAt}) {
     return const JsonEncoder.withIndent('  ').convert({
@@ -45,6 +48,15 @@ abstract final class TaskJson {
       ],
       'labels': [
         for (final l in data.labels) {'id': l.id, 'name': l.name},
+      ],
+      'filters': [
+        for (final f in data.filters)
+          {
+            'id': f.id,
+            'name': f.name,
+            'query': f.query.toJson(),
+            'sortOrder': f.sortOrder,
+          },
       ],
       'tasks': [for (final t in data.tasks) _taskToJson(t)],
     });
@@ -88,6 +100,15 @@ abstract final class TaskJson {
           labels: read(
             'labels',
             (j) => Label(id: j['id'] as int, name: _name(j['name'])),
+          ),
+          filters: read(
+            'filters',
+            (j) => SavedFilter(
+              id: j['id'] as int,
+              name: _name(j['name']),
+              query: TaskQuery.fromJson(j['query']),
+              sortOrder: j['sortOrder'] as int,
+            ),
           ),
           tasks: read('tasks', _taskFromJson),
         ),
@@ -213,6 +234,7 @@ abstract final class TaskJson {
       lists: lists,
       sections: sections,
       labels: data.labels,
+      filters: data.filters,
       tasks: tasks,
     );
   }

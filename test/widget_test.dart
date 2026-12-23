@@ -57,14 +57,17 @@ void main() {
   }
 
   group('list', () {
-    testWidgets('shows the app name and an empty state', (tester) async {
+    testWidgets('opens on Today with an empty state', (tester) async {
       await start(tester);
       expect(find.text('RodToDo'), findsOneWidget);
-      expect(find.text('Nothing here yet'), findsOneWidget);
+      expect(find.text('Nothing due today'), findsOneWidget);
     });
 
-    testWidgets('splits open and completed tasks', (tester) async {
+    testWidgets('All splits open and completed tasks', (tester) async {
       await start(tester, tasks: sample);
+      await tester.tap(find.text('All'));
+      await tester.pumpAndSettle();
+      expect(find.text('All tasks'), findsOneWidget);
       expect(find.text('COMPLETED · 1'), findsOneWidget);
       expect(find.text('1 of 3 done'), findsOneWidget);
     });
@@ -75,7 +78,6 @@ void main() {
       await start(tester, tasks: sample);
       expect(find.text('Overdue · Yesterday'), findsOneWidget);
       expect(find.text('High'), findsOneWidget);
-      expect(find.text('Today'), findsOneWidget);
     });
   });
 
@@ -154,7 +156,7 @@ void main() {
 
       await tester.tap(find.text('Try again'));
       await tester.pumpAndSettle();
-      expect(find.text('Nothing here yet'), findsOneWidget);
+      expect(find.text('Nothing due today'), findsOneWidget);
     });
   });
 
@@ -162,8 +164,9 @@ void main() {
     for (final dark in [false, true]) {
       testWidgets('meets tap target, label and contrast guidelines '
           '(${dark ? 'dark' : 'light'})', (tester) async {
-        tester.platformDispatcher.platformBrightnessTestValue =
-            dark ? Brightness.dark : Brightness.light;
+        tester.platformDispatcher.platformBrightnessTestValue = dark
+            ? Brightness.dark
+            : Brightness.light;
         addTearDown(tester.platformDispatcher.clearPlatformBrightnessTestValue);
         final handle = tester.ensureSemantics();
         await start(tester, tasks: sample);
@@ -203,15 +206,22 @@ void main() {
   group('languages', () {
     testWidgets('German strings fit', (tester) async {
       await start(tester, tasks: sample, locale: const Locale('de'));
-      expect(find.text('Alle Aufgaben'), findsOneWidget);
       expect(find.text('Überfällig · Gestern'), findsOneWidget);
+      await tester.tap(find.text('Alle'));
+      await tester.pumpAndSettle();
+      expect(find.text('Alle Aufgaben'), findsOneWidget);
+      await tester.tap(find.text('Demnächst'));
+      await tester.pumpAndSettle();
+      expect(find.text('Nichts geplant'), findsWidgets);
       expect(tester.takeException(), isNull);
     });
 
     testWidgets('Russian strings render with plural forms', (tester) async {
       await start(tester, tasks: sample, locale: const Locale('ru'));
-      expect(find.text('Все задачи'), findsOneWidget);
       expect(find.textContaining('2 открыты'), findsOneWidget);
+      await tester.tap(find.text('Все'));
+      await tester.pumpAndSettle();
+      expect(find.text('Все задачи'), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
   });

@@ -124,4 +124,222 @@ class AppLocalizationsEn extends AppLocalizations {
   String markOpen(String title) {
     return 'Mark “$title” as not done';
   }
+
+  @override
+  String get viewToday => 'Today';
+
+  @override
+  String get viewUpcoming => 'Upcoming';
+
+  @override
+  String get viewAll => 'All';
+
+  @override
+  String get todayTitle => 'Today';
+
+  @override
+  String get upcomingTitle => 'Upcoming';
+
+  @override
+  String upcomingSubtitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count tasks planned',
+      one: '1 task planned',
+      zero: 'Nothing planned',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String allSubtitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count open',
+      one: '1 open',
+      zero: 'Nothing open',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get emptyTodayTitle => 'Nothing due today';
+
+  @override
+  String get emptyTodayBody => 'Add a task below, or enjoy the free time.';
+
+  @override
+  String get emptyUpcomingTitle => 'Nothing planned';
+
+  @override
+  String get emptyUpcomingBody => 'Tasks with a future due date show up here.';
+
+  @override
+  String get clearCompleted => 'Clear';
+
+  @override
+  String completedCleared(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count completed tasks cleared',
+      one: '1 completed task cleared',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get chipDate => 'Date';
+
+  @override
+  String get chipPriority => 'Priority';
+
+  @override
+  String get dateNone => 'No date';
+
+  @override
+  String get dateNextWeek => 'Next week';
+
+  @override
+  String get datePick => 'Pick a date…';
+
+  @override
+  String get menuEdit => 'Edit';
+
+  @override
+  String get menuSetDue => 'Set due date';
+
+  @override
+  String get menuMoveUp => 'Move up';
+
+  @override
+  String get menuMoveDown => 'Move down';
+
+  @override
+  String get editTaskTitle => 'Edit task';
+
+  @override
+  String get titleLabel => 'Title';
+
+  @override
+  String get noteLabel => 'Note';
+
+  @override
+  String get notePlaceholder => 'Add a note';
+
+  @override
+  String get dueDateLabel => 'Due date';
+
+  @override
+  String get priorityLabel => 'Priority';
+
+  @override
+  String get priorityNormal => 'Normal';
+
+  @override
+  String get markAsDone => 'Mark as done';
+
+  @override
+  String get markAsOpen => 'Mark as not done';
+
+  @override
+  String createdNote(String date) {
+    return 'Created $date · changes save automatically';
+  }
+
+  @override
+  String get titleRequired => 'Give the task a title';
+
+  @override
+  String get deleteTask => 'Delete task';
+
+  @override
+  String get settingsTitle => 'Settings';
+
+  @override
+  String get settingsTooltip => 'Settings';
+
+  @override
+  String get appearanceSection => 'Appearance';
+
+  @override
+  String get themeLabel => 'Theme';
+
+  @override
+  String get themeSystem => 'System';
+
+  @override
+  String get themeLight => 'Light';
+
+  @override
+  String get themeDark => 'Dark';
+
+  @override
+  String get languageLabel => 'Language';
+
+  @override
+  String get languageSystem => 'System';
+
+  @override
+  String get dataSection => 'Your data';
+
+  @override
+  String get exportLabel => 'Export tasks';
+
+  @override
+  String get importLabel => 'Import tasks';
+
+  @override
+  String get jsonFile => 'JSON file';
+
+  @override
+  String get aboutSection => 'About';
+
+  @override
+  String get versionLabel => 'Version';
+
+  @override
+  String get licensesLabel => 'Licenses';
+
+  @override
+  String get privacyNote =>
+      'RodToDo keeps your tasks on this device only. No account, no tracking.';
+
+  @override
+  String get importConfirmTitle => 'Replace your tasks?';
+
+  @override
+  String importConfirmBody(int current, int count) {
+    return 'This replaces your $current tasks with $count tasks from the file.';
+  }
+
+  @override
+  String get replace => 'Replace';
+
+  @override
+  String get cancel => 'Cancel';
+
+  @override
+  String importDone(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count tasks imported',
+      one: '1 task imported',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get importFailed => 'This file is not a RodToDo export.';
+
+  @override
+  String get exportSubject => 'RodToDo tasks';
+
+  @override
+  String taskMenuLabel(String title) {
+    return 'Actions for “$title”';
+  }
 }

@@ -91,10 +91,9 @@ class _Action extends StatelessWidget {
       alignment: alignment,
       child: Row(
         mainAxisSize: MainAxisSize.min,
-        children:
-            alignment == Alignment.centerLeft
-                ? children
-                : children.reversed.toList(),
+        children: alignment == Alignment.centerLeft
+            ? children
+            : children.reversed.toList(),
       ),
     );
   }

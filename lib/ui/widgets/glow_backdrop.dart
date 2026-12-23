@@ -41,18 +41,17 @@ class _GlowPainter extends CustomPainter {
       final (x, y, r) = _spots[i];
       final center = Offset(x * sx, y * sy);
       final radius = (r + 64) * scale;
-      final paint =
-          Paint()
-            ..shader = RadialGradient(
-              // Peak 80 %: keeps secondary text above 4.5:1 on the brightest
-              // spot of the glow in both themes.
-              colors: [
-                glows[i].withValues(alpha: 0.8),
-                glows[i].withValues(alpha: 0.8),
-                glows[i].withValues(alpha: 0),
-              ],
-              stops: const [0, 0.35, 1],
-            ).createShader(Rect.fromCircle(center: center, radius: radius));
+      final paint = Paint()
+        ..shader = RadialGradient(
+          // Peak 80 %: keeps secondary text above 4.5:1 on the brightest
+          // spot of the glow in both themes.
+          colors: [
+            glows[i].withValues(alpha: 0.8),
+            glows[i].withValues(alpha: 0.8),
+            glows[i].withValues(alpha: 0),
+          ],
+          stops: const [0, 0.35, 1],
+        ).createShader(Rect.fromCircle(center: center, radius: radius));
       canvas.drawCircle(center, radius, paint);
     }
   }

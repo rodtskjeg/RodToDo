@@ -3,7 +3,10 @@ import 'package:provider/provider.dart';
 
 import '../../domain/task.dart';
 import '../../l10n/app_localizations.dart';
+import '../core/dates.dart';
 import '../theme/rod_colors.dart';
+import '../widgets/options_sheet.dart';
+import '../widgets/rod_chip.dart';
 import 'task_list_view_model.dart';
 
 Future<void> showQuickAddSheet(BuildContext context) {
@@ -13,11 +16,8 @@ Future<void> showQuickAddSheet(BuildContext context) {
     isScrollControlled: true,
     useSafeArea: true,
     barrierColor: context.rod.scrim,
-    builder:
-        (_) => ChangeNotifierProvider.value(
-          value: vm,
-          child: const QuickAddSheet(),
-        ),
+    builder: (_) =>
+        ChangeNotifierProvider.value(value: vm, child: const QuickAddSheet()),
   );
 }
 
@@ -32,6 +32,31 @@ class QuickAddSheet extends StatefulWidget {
 class _QuickAddSheetState extends State<QuickAddSheet> {
   final _controller = TextEditingController();
   bool _saving = false;
+  DateTime? _due;
+  bool _high = false;
+
+  @override
+  void initState() {
+    super.initState();
+    // New tasks land in the list the user is looking at.
+    final vm = context.read<TaskListViewModel>();
+    final t = vm.today;
+    _due = switch (vm.view) {
+      TaskView.today => t,
+      TaskView.upcoming => DateTime(t.year, t.month, t.day + 1),
+      TaskView.all => null,
+    };
+  }
+
+  Future<void> _pickDate() async {
+    final vm = context.read<TaskListViewModel>();
+    final (changed, date) = await pickDueDate(
+      context,
+      today: vm.today,
+      current: _due,
+    );
+    if (changed && mounted) setState(() => _due = date);
+  }
 
   @override
   void dispose() {
@@ -43,7 +68,7 @@ class _QuickAddSheetState extends State<QuickAddSheet> {
     if (_saving) return;
     setState(() => _saving = true);
     final added = await context.read<TaskListViewModel>().add(
-      TaskDraft(title: _controller.text),
+      TaskDraft(title: _controller.text, dueDate: _due, highPriority: _high),
     );
     if (!mounted) return;
     setState(() => _saving = false);
@@ -115,7 +140,31 @@ class _QuickAddSheetState extends State<QuickAddSheet> {
                   onSubmitted: (_) => _submit(),
                   decoration: InputDecoration(hintText: l.addTaskPlaceholder),
                 ),
-                const SizedBox(height: RodSpace.lg),
+                const SizedBox(height: RodSpace.sm),
+                Wrap(
+                  spacing: RodSpace.sm,
+                  children: [
+                    RodChip(
+                      icon: Icons.event_outlined,
+                      label: _due == null
+                          ? l.chipDate
+                          : dayLabel(
+                              context,
+                              _due!,
+                              context.read<TaskListViewModel>().today,
+                            ),
+                      selected: _due != null,
+                      onTap: _pickDate,
+                    ),
+                    RodChip(
+                      icon: Icons.flag_outlined,
+                      label: _high ? l.highPriority : l.chipPriority,
+                      selected: _high,
+                      onTap: () => setState(() => _high = !_high),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: RodSpace.sm),
                 FilledButton(
                   onPressed: _saving ? null : _submit,
                   child: Text(l.addTaskAction),

@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:to_do_app/data/task_json.dart';
 import 'package:to_do_app/domain/organise.dart';
+import 'package:to_do_app/domain/repeat.dart';
 import 'package:to_do_app/domain/task.dart';
 
 void main() {
@@ -140,5 +141,38 @@ void main() {
     expect(t.parentId, isNull);
     expect(t.labelIds, {3});
     expect(data.tasks[1].parentId, isNull);
+  });
+
+  test('times, repeats, deadlines and reminders round-trip', () {
+    final t = Task(
+      id: 1,
+      title: 'x',
+      createdAt: DateTime.utc(2026, 12),
+      sortOrder: 0,
+      dueDate: DateTime(2026, 12, 24),
+      dueTime: 540,
+      duration: 30,
+      deadline: DateTime(2026, 12, 31),
+      repeat: Repeat.workdays,
+      reminders: const {0, 60},
+    );
+    final json = TaskJson.encode(
+      Snapshot(tasks: [t]),
+      exportedAt: DateTime(2026, 12, 23),
+    );
+    final back = TaskJson.decode(json).tasks.single;
+    expect((back.dueTime, back.duration, back.repeat), (540, 30, t.repeat));
+    expect((back.deadline, back.reminders.length), (t.deadline, 2));
+  });
+
+  test('values out of range are dropped, the task stays', () {
+    final t = TaskJson.decode(
+      '{"app":"RodToDo","version":3,"tasks":[{"id":1,"title":"x",'
+      '"createdAt":"2026-12-01T00:00:00Z","sortOrder":0,'
+      '"dueDate":"2026-12-24","dueTime":5000,"repeat":"0d",'
+      '"reminders":[-5,10]}]}',
+    ).tasks.single;
+    expect((t.dueTime, t.repeat, t.reminders.length), (null, null, 0));
+    expect(t.dueDate, DateTime(2026, 12, 24));
   });
 }

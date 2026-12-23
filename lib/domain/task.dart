@@ -1,5 +1,7 @@
 import 'package:flutter/foundation.dart';
 
+import 'repeat.dart';
+
 /// How important a task is. Stored by index: add new values at the end only.
 enum Priority { none, low, medium, high }
 
@@ -13,6 +15,11 @@ class Task {
     required this.sortOrder,
     this.done = false,
     this.dueDate,
+    this.dueTime,
+    this.duration,
+    this.deadline,
+    this.repeat,
+    this.reminders = const {},
     this.note,
     this.priority = Priority.none,
     this.listId,
@@ -32,6 +39,19 @@ class Task {
 
   /// Calendar day the task is due, without time of day.
   final DateTime? dueDate;
+
+  /// Minutes after midnight on [dueDate].
+  final int? dueTime;
+
+  /// Planned length in minutes, from [dueTime].
+  final int? duration;
+
+  /// Calendar day the task must be finished by, apart from [dueDate].
+  final DateTime? deadline;
+  final Repeat? repeat;
+
+  /// Minutes before [dueTime] at which to notify.
+  final Set<int> reminders;
   final String? note;
   final Priority priority;
 
@@ -43,12 +63,47 @@ class Task {
   final int? parentId;
   final Set<int> labelIds;
 
+  /// Due date and time, or null when no time is set.
+  DateTime? get dueAt => dueDate == null || dueTime == null
+      ? null
+      : DateTime(dueDate!.year, dueDate!.month, dueDate!.day, 0, dueTime!);
+
+  /// Drops what makes no sense alone: a repeat or time without a date, a
+  /// duration or reminder without a time.
+  Task get tidied {
+    final hasTime = dueDate != null && dueTime != null;
+    return copyWith(
+      dueTime: () => hasTime ? dueTime : null,
+      duration: () => hasTime ? duration : null,
+      repeat: () => dueDate == null ? null : repeat,
+      reminders: hasTime ? reminders : const {},
+    );
+  }
+
+  /// This task on another day; "every month" follows the new day.
+  Task withDue(DateTime? day) => copyWith(
+    dueDate: () => day,
+    repeat: () => day == null ? null : repeat?.startingOn(day),
+  ).tidied;
+
+  /// This task with another rule. Moves the date to one that fits the rule.
+  Task withRepeat(Repeat? rule, DateTime today) {
+    if (rule == null) return copyWith(repeat: () => null);
+    final day = rule.firstFrom(dueDate ?? today);
+    return copyWith(dueDate: () => day, repeat: () => rule.startingOn(day));
+  }
+
   Task copyWith({
     int? id,
     String? title,
     bool? done,
     int? sortOrder,
     DateTime? Function()? dueDate,
+    int? Function()? dueTime,
+    int? Function()? duration,
+    DateTime? Function()? deadline,
+    Repeat? Function()? repeat,
+    Set<int>? reminders,
     String? Function()? note,
     Priority? priority,
     int? Function()? listId,
@@ -63,6 +118,11 @@ class Task {
       createdAt: createdAt,
       sortOrder: sortOrder ?? this.sortOrder,
       dueDate: dueDate != null ? dueDate() : this.dueDate,
+      dueTime: dueTime != null ? dueTime() : this.dueTime,
+      duration: duration != null ? duration() : this.duration,
+      deadline: deadline != null ? deadline() : this.deadline,
+      repeat: repeat != null ? repeat() : this.repeat,
+      reminders: reminders ?? this.reminders,
       note: note != null ? note() : this.note,
       priority: priority ?? this.priority,
       listId: listId != null ? listId() : this.listId,
@@ -81,6 +141,11 @@ class Task {
       other.createdAt == createdAt &&
       other.sortOrder == sortOrder &&
       other.dueDate == dueDate &&
+      other.dueTime == dueTime &&
+      other.duration == duration &&
+      other.deadline == deadline &&
+      other.repeat == repeat &&
+      setEquals(other.reminders, reminders) &&
       other.note == note &&
       other.priority == priority &&
       other.listId == listId &&
@@ -96,6 +161,11 @@ class Task {
     createdAt,
     sortOrder,
     dueDate,
+    dueTime,
+    duration,
+    deadline,
+    repeat,
+    Object.hashAllUnordered(reminders),
     note,
     priority,
     listId,
@@ -114,6 +184,11 @@ class TaskDraft {
   const TaskDraft({
     required this.title,
     this.dueDate,
+    this.dueTime,
+    this.duration,
+    this.deadline,
+    this.repeat,
+    this.reminders = const {},
     this.note,
     this.priority = Priority.none,
     this.listId,
@@ -124,10 +199,58 @@ class TaskDraft {
 
   final String title;
   final DateTime? dueDate;
+  final int? dueTime;
+  final int? duration;
+  final DateTime? deadline;
+  final Repeat? repeat;
+  final Set<int> reminders;
   final String? note;
   final Priority priority;
   final int? listId;
   final int? sectionId;
   final int? parentId;
   final Set<int> labelIds;
+
+  TaskDraft withTitle(String title) => _copy(title: title);
+  TaskDraft withLabels(Set<int> ids) => _copy(labelIds: ids);
+
+  TaskDraft _copy({String? title, Set<int>? labelIds}) => TaskDraft(
+    title: title ?? this.title,
+    dueDate: dueDate,
+    dueTime: dueTime,
+    duration: duration,
+    deadline: deadline,
+    repeat: repeat,
+    reminders: reminders,
+    note: note,
+    priority: priority,
+    listId: listId,
+    sectionId: sectionId,
+    parentId: parentId,
+    labelIds: labelIds ?? this.labelIds,
+  );
+
+  /// The task to store for this draft.
+  Task toTask({
+    required int id,
+    required DateTime createdAt,
+    required int sortOrder,
+  }) => Task(
+    id: id,
+    title: title,
+    createdAt: createdAt,
+    sortOrder: sortOrder,
+    dueDate: dueDate,
+    dueTime: dueTime,
+    duration: duration,
+    deadline: deadline,
+    repeat: repeat,
+    reminders: reminders,
+    note: note,
+    priority: priority,
+    listId: listId,
+    sectionId: sectionId,
+    parentId: parentId,
+    labelIds: labelIds,
+  ).tidied;
 }

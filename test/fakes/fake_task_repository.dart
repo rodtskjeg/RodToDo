@@ -124,18 +124,10 @@ class FakeTaskRepository implements TaskRepository {
   Future<Task> add(TaskDraft draft) async {
     _maybeFail();
     final order = _tasks.fold(-1, (m, t) => t.sortOrder > m ? t.sortOrder : m);
-    final t = Task(
+    final t = draft.toTask(
       id: _next(_tasks.map((t) => t.id)),
-      title: draft.title,
       createdAt: now,
       sortOrder: order + 1,
-      dueDate: draft.dueDate,
-      note: draft.note,
-      priority: draft.priority,
-      listId: draft.listId,
-      sectionId: draft.sectionId,
-      parentId: draft.parentId,
-      labelIds: draft.labelIds,
     );
     _tasks.add(t);
     return t;

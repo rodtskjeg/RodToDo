@@ -1,16 +1,112 @@
-# to_do_app
+<div align="center">
 
-A simple and clean Flutter-based to-do list application that helps you stay organized and productive.
+<img src="docs/images/icon.png" alt="RodToDo icon" width="80" height="80">
 
-✨ Features
-✅ Create new tasks quickly and easily
+# RodToDo
 
-☑️ Mark tasks as complete using checkboxes
+A small offline to-do app for iPhone and Android, built with Flutter.
 
-🗑️ Delete tasks you no longer need
+[![CI](https://github.com/rodtskjeg/to-do-app-flutter/actions/workflows/ci.yml/badge.svg)](https://github.com/rodtskjeg/to-do-app-flutter/actions/workflows/ci.yml)
+![Flutter 3.50](https://img.shields.io/badge/Flutter-3.50-02569B?logo=flutter&logoColor=white)
+![Platforms](https://img.shields.io/badge/platforms-iOS%20%7C%20Android-555)
+[![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 
-📦 Local data storage using Hive – your tasks stay saved even after restarting the app
+[Features](#features) · [Screenshots](#screenshots) · [Getting started](#getting-started) · [How it's built](#how-its-built) · [Tests](#tests)
 
-🎨 Responsive and user-friendly UI
+<img src="docs/images/cover.jpg" alt="RodToDo in light and dark mode" width="100%">
 
-This project is perfect as a starting point to learn state management, Hive database integration, and basic Flutter UI building.
+</div>
+
+RodToDo shows what is due today, what is coming up, and everything else. Tasks live in a SQLite database on your phone; RodToDo has no account and sends nothing to a server. The matte-glass design puts soft colour behind frosted cards, in a light and a dark theme. You can use it in English, German or Russian.
+
+## Features
+
+- **Three views.** Today shows overdue and due tasks with a progress bar. Upcoming groups tasks by day. All is the full list.
+- **Quick add.** Type a title, then pick a date and a priority from chips. New tasks land in the view you are looking at.
+- **Swipe and undo.** Swipe right to complete, swipe left to delete. Completing, deleting and clearing finished tasks all offer Undo.
+- **Edit in place.** Title, note, due date and priority save as you type, so the screen needs no Save button.
+- **Your own order.** Press and hold to drag tasks in the All view, or use Move up and Move down from the menu.
+- **Export and import.** Share your tasks as a JSON file and restore them on another phone.
+- **Accessible.** 48 px tap targets, screen reader actions for every row, WCAG contrast in both themes, and layouts that hold at 200% text size.
+
+## Screenshots
+
+<img src="docs/images/screens-light.jpg" alt="Today, Upcoming, Edit task and Settings in light mode" width="100%">
+<img src="docs/images/screens-dark.jpg" alt="Today, Upcoming, Edit task and Settings in dark mode" width="100%">
+
+We designed the app in Figma first: foundations, components, 24 screens in light and dark, and the app icon.
+
+## Getting started
+
+You need [FVM](https://fvm.app) and Xcode or Android Studio. The project pins Flutter 3.50.4 in `.fvmrc`.
+
+```bash
+git clone https://github.com/rodtskjeg/to-do-app-flutter.git
+cd to-do-app-flutter
+fvm install
+fvm flutter pub get
+fvm flutter run
+```
+
+To start with sample tasks, add `--dart-define=DEMO=true`:
+
+```bash
+fvm flutter run --dart-define=DEMO=true
+```
+
+> [!TIP]
+> With `DEMO=true` you can also pass `--dart-define=SCREEN=upcoming` (or `all`, `edit`, `settings`, `menu`) to open that screen at start. We took the screenshots above this way on the iOS simulator.
+
+## How it's built
+
+```mermaid
+flowchart LR
+  UI["Screens and widgets<br/>lib/ui"] --> VM["TaskListViewModel<br/>ChangeNotifier"]
+  VM --> Repo["TaskRepository<br/>interface"]
+  Repo --> Drift["DriftTaskRepository<br/>SQLite via drift"]
+  UI --> Settings["SettingsController<br/>shared_preferences"]
+```
+
+| Layer | What it does | Where |
+|---|---|---|
+| Domain | `Task` and `TaskDraft`, plain immutable classes | `lib/domain` |
+| Data | SQLite tables with drift, the repository, the JSON export format, settings storage | `lib/data` |
+| View model | Views, ordering, undo, import and export. Reports storage errors without crashing | `lib/ui/tasks` |
+| UI | Material widgets themed with `RodColors`, a `ThemeExtension` that holds the Figma tokens | `lib/ui` |
+
+| Part | Choice |
+|---|---|
+| State | `provider` with `ChangeNotifier` (MVVM) |
+| Storage | `drift` (SQLite) |
+| Settings | `shared_preferences` |
+| Translations | ARB files and `gen-l10n` (`lib/l10n`) |
+| Font | Inter, bundled under the SIL Open Font License |
+
+After you change the database schema, regenerate the drift code:
+
+```bash
+fvm dart run build_runner build
+```
+
+## Tests
+
+```bash
+fvm flutter analyze
+fvm flutter test
+```
+
+The suite has 55 tests:
+- **Storage:** the drift repository against an in-memory database, and the JSON format.
+- **View model:** tested with a fake repository.
+- **Widgets:** every user flow, plus accessibility checks (tap targets, labels, contrast) in light and dark, at 200% text size, and in German and Russian.
+
+CI runs format, analyze and tests on every pull request.
+
+> [!NOTE]
+> RodToDo targets iOS 15+ and Android 7+ (API 24). There is no web or desktop build.
+
+## Roadmap
+
+- Multiple lists (the Figma file already shows them)
+- Reminders with local notifications
+- Home-screen widget for Today

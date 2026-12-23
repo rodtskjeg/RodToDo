@@ -13,6 +13,7 @@ import 'all_tasks_screen.dart';
 import 'archive_screen.dart';
 import 'list_editor_sheet.dart';
 import 'list_screen.dart';
+import 'templates_screen.dart';
 
 /// Content of the Lists tab: built-in views, the user's lists, the archive.
 class ListsView extends StatelessWidget {
@@ -97,6 +98,12 @@ class ListsView extends StatelessWidget {
                 name: l.labelsTitle,
                 count: vm.labels.length,
                 onTap: () => open(const LabelsScreen()),
+              ),
+            if (context.config.templates || vm.templates.isNotEmpty)
+              ListRow(
+                icon: Icons.dashboard_customize_outlined,
+                name: l.templatesTitle,
+                onTap: () => open(const TemplatesScreen()),
               ),
             ListRow(
               icon: Icons.archive_outlined,

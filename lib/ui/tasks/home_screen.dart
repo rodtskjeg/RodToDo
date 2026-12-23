@@ -13,6 +13,8 @@ import '../find/calendar_screen.dart';
 import '../find/search_screen.dart';
 import '../lists/all_tasks_screen.dart';
 import '../lists/list_screen.dart';
+import '../lists/templates_screen.dart';
+import '../progress/progress_screen.dart';
 import '../lists/lists_view.dart';
 import '../settings/settings_controller.dart';
 import '../settings/settings_screen.dart';
@@ -105,6 +107,10 @@ class _HomeScreenState extends State<HomeScreen> with TaskActions<HomeScreen> {
           );
         case 'search':
           _open(const SearchScreen());
+        case 'progress':
+          _open(const ProgressScreen());
+        case 'templates':
+          _open(const TemplatesScreen());
         case 'calendar':
           _open(const CalendarScreen());
         case 'board':
@@ -145,6 +151,13 @@ class _HomeScreenState extends State<HomeScreen> with TaskActions<HomeScreen> {
             open.length,
           ),
           progress: (done.length, open.length + done.length),
+          action: context.config.progress
+              ? IconButton(
+                  tooltip: l10n.progressTitle,
+                  icon: Icon(Icons.insights_rounded, color: context.rod.icon),
+                  onPressed: () => _open(const ProgressScreen()),
+                )
+              : null,
         ),
       ),
       _switcherSliver(vm),

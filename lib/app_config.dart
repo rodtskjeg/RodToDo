@@ -13,6 +13,11 @@ class AppConfig {
     this.subtasks = true,
     this.reminders = true,
     this.smartInput = true,
+    this.comments = true,
+    this.templates = true,
+    this.progress = true,
+    this.homeWidget = true,
+    this.appGroup = 'group.io.github.rodtskjeg.rodtodo',
   });
 
   /// Shown in the app. The name under the icon is set in the native files.
@@ -29,6 +34,18 @@ class AppConfig {
 
   /// Reads dates and markers such as "tomorrow at 9 #Work" while typing.
   final bool smartInput;
+
+  final bool comments, templates;
+
+  /// The daily goal and history.
+  final bool progress;
+
+  /// Keeps the home-screen widget up to date.
+  final bool homeWidget;
+
+  /// Shared storage of the app and its iOS widget. Must match the entitlement
+  /// files and `TodayWidget.swift` in `ios`.
+  final String appGroup;
 }
 
 extension AppConfigX on BuildContext {

@@ -697,5 +697,85 @@
         "type": "int"
       }
     }
-  }
+  },
+  "accentLabel": "Colour",
+  "accentDefault": "Standard",
+  "colourTeal": "Teal",
+  "swipesSection": "Swipes",
+  "swipeRightLabel": "Swipe right",
+  "swipeLeftLabel": "Swipe left",
+  "swipeNothing": "Nothing",
+  "backupsLabel": "Backups",
+  "backupsDaily": "Daily, on this phone",
+  "noBackups": "There are no backups yet.",
+  "backupFailed": "Nothing was replaced, because your current tasks could not be backed up first.",
+  "progressTitle": "Progress",
+  "doneToday": "{count} done today",
+  "@doneToday": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "streakDays": "{count, plural, =0{Reach your goal to start a streak} =1{1 day in a row} other{{count} days in a row}}",
+  "@streakDays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "last7Days": "Last 7 days",
+  "goalLabel": "Daily goal",
+  "goalOff": "No goal",
+  "goalLine": "Line: goal of {count} a day",
+  "@goalLine": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "historyTitle": "History",
+  "clearHistory": "Clear",
+  "historyCleared": "History cleared",
+  "historyEmptyTitle": "Nothing completed yet",
+  "historyEmptyBody": "Completed tasks appear here, even after you delete them.",
+  "commentsTitle": "Comments and files",
+  "commentLabel": "Comment",
+  "addComment": "Add comment",
+  "attachFile": "Attach file",
+  "attachFailed": "The file could not be attached.",
+  "fileMissing": "This file is not on this phone.",
+  "deleteComment": "Delete comment",
+  "commentDeleted": "Comment deleted",
+  "templatesTitle": "Templates",
+  "templatesSubtitle": "Tap one to make a new list from it.",
+  "ownTemplates": "Your templates",
+  "builtInTemplates": "Ready to use",
+  "saveAsTemplate": "Save as template",
+  "templateSaved": "Template “{name}” saved",
+  "@templateSaved": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "deleteTemplate": "Delete template “{name}”",
+  "@deleteTemplate": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "templateTrip": "Trip",
+  "templateTripTasks": "# Before\n- Book the journey\n- Book a place to stay\n- Check passport and papers\n# Pack\n- Clothes\n- Chargers\n- Medicine\n# Last day\n- Empty the fridge\n- Turn off lights and heating",
+  "templateEvent": "Event",
+  "templateEventTasks": "# Plan\n- Choose a date\n- Write the guest list\n- Send invitations\n# Place and food\n- Find a place\n- Order food and drinks\n# On the day\n- Set up the room\n- Welcome the guests",
+  "templateReview": "Weekly review",
+  "templateReviewTasks": "- Empty the Inbox\n- Look at what is overdue\n- Check the next seven days\n- Choose three goals for the week",
+  "widgetEmpty": "Nothing left for today"
 }

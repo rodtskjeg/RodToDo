@@ -20,7 +20,15 @@ import '../widgets/status_views.dart';
 import 'board_view.dart';
 import 'list_editor_sheet.dart';
 
-enum _ListAction { edit, addSection, favourite, duplicate, archive, delete }
+enum _ListAction {
+  edit,
+  addSection,
+  favourite,
+  duplicate,
+  template,
+  archive,
+  delete,
+}
 
 enum _SectionAction { addTask, rename, moveUp, moveDown, delete }
 
@@ -57,6 +65,17 @@ class _ListScreenState extends State<ListScreen> with TaskActions<ListScreen> {
       case _ListAction.duplicate:
         final copy = await vm.duplicateList(list, l10n.copyName(list.name));
         if (copy != null && mounted) snack(l10n.duplicated(list.name));
+      case _ListAction.template:
+        final name = await showNameSheet(
+          context,
+          title: l10n.saveAsTemplate,
+          initial: list.name,
+        );
+        if (name == null) return;
+        final template = await vm.saveAsTemplate(list, name);
+        if (template != null && mounted) {
+          snack(l10n.templateSaved(template.name));
+        }
       case _ListAction.archive:
         if (list.archived) {
           final undo = await vm.restoreList(list);
@@ -214,6 +233,13 @@ class _ListScreenState extends State<ListScreen> with TaskActions<ListScreen> {
         Icons.copy_rounded,
         l10n.duplicate,
       ),
+      if (context.config.templates)
+        rodMenuItem(
+          context,
+          _ListAction.template,
+          Icons.dashboard_customize_outlined,
+          l10n.saveAsTemplate,
+        ),
       rodMenuItem(
         context,
         _ListAction.archive,

@@ -1012,4 +1012,162 @@ class AppLocalizationsDe extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get accentLabel => 'Farbe';
+
+  @override
+  String get accentDefault => 'Standard';
+
+  @override
+  String get colourTeal => 'Petrol';
+
+  @override
+  String get swipesSection => 'Wischgesten';
+
+  @override
+  String get swipeRightLabel => 'Nach rechts';
+
+  @override
+  String get swipeLeftLabel => 'Nach links';
+
+  @override
+  String get swipeNothing => 'Nichts';
+
+  @override
+  String get backupsLabel => 'Sicherungen';
+
+  @override
+  String get backupsDaily => 'Täglich, auf diesem Telefon';
+
+  @override
+  String get noBackups => 'Es gibt noch keine Sicherungen.';
+
+  @override
+  String get backupFailed =>
+      'Nichts wurde ersetzt, weil deine aktuellen Aufgaben vorher nicht gesichert werden konnten.';
+
+  @override
+  String get progressTitle => 'Fortschritt';
+
+  @override
+  String doneToday(int count) {
+    return '$count heute erledigt';
+  }
+
+  @override
+  String streakDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Tage in Folge',
+      one: '1 Tag in Folge',
+      zero: 'Erreiche dein Ziel, um eine Serie zu starten',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get last7Days => 'Letzte 7 Tage';
+
+  @override
+  String get goalLabel => 'Tagesziel';
+
+  @override
+  String get goalOff => 'Kein Ziel';
+
+  @override
+  String goalLine(int count) {
+    return 'Linie: Ziel von $count pro Tag';
+  }
+
+  @override
+  String get historyTitle => 'Verlauf';
+
+  @override
+  String get clearHistory => 'Leeren';
+
+  @override
+  String get historyCleared => 'Verlauf geleert';
+
+  @override
+  String get historyEmptyTitle => 'Noch nichts erledigt';
+
+  @override
+  String get historyEmptyBody =>
+      'Erledigte Aufgaben erscheinen hier, auch wenn du sie später löschst.';
+
+  @override
+  String get commentsTitle => 'Kommentare und Dateien';
+
+  @override
+  String get commentLabel => 'Kommentar';
+
+  @override
+  String get addComment => 'Kommentar hinzufügen';
+
+  @override
+  String get attachFile => 'Datei anhängen';
+
+  @override
+  String get attachFailed => 'Die Datei konnte nicht angehängt werden.';
+
+  @override
+  String get fileMissing => 'Diese Datei ist nicht auf diesem Telefon.';
+
+  @override
+  String get deleteComment => 'Kommentar löschen';
+
+  @override
+  String get commentDeleted => 'Kommentar gelöscht';
+
+  @override
+  String get templatesTitle => 'Vorlagen';
+
+  @override
+  String get templatesSubtitle =>
+      'Tippe auf eine, um daraus eine neue Liste zu machen.';
+
+  @override
+  String get ownTemplates => 'Deine Vorlagen';
+
+  @override
+  String get builtInTemplates => 'Fertige Vorlagen';
+
+  @override
+  String get saveAsTemplate => 'Als Vorlage speichern';
+
+  @override
+  String templateSaved(String name) {
+    return 'Vorlage „$name“ gespeichert';
+  }
+
+  @override
+  String deleteTemplate(String name) {
+    return 'Vorlage „$name“ löschen';
+  }
+
+  @override
+  String get templateTrip => 'Reise';
+
+  @override
+  String get templateTripTasks =>
+      '# Vorher\n- Fahrt buchen\n- Unterkunft buchen\n- Ausweis und Papiere prüfen\n# Packen\n- Kleidung\n- Ladegeräte\n- Medikamente\n# Letzter Tag\n- Kühlschrank leeren\n- Licht und Heizung ausschalten';
+
+  @override
+  String get templateEvent => 'Feier';
+
+  @override
+  String get templateEventTasks =>
+      '# Planen\n- Termin festlegen\n- Gästeliste schreiben\n- Einladungen verschicken\n# Ort und Essen\n- Ort finden\n- Essen und Getränke bestellen\n# Am Tag selbst\n- Raum vorbereiten\n- Gäste begrüßen';
+
+  @override
+  String get templateReview => 'Wochenrückblick';
+
+  @override
+  String get templateReviewTasks =>
+      '- Eingang leeren\n- Überfälliges ansehen\n- Die nächsten sieben Tage prüfen\n- Drei Ziele für die Woche wählen';
+
+  @override
+  String get widgetEmpty => 'Für heute ist alles erledigt';
 }

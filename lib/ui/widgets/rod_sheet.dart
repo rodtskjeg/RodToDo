@@ -87,23 +87,33 @@ Future<String?> showNameSheet(
   required String title,
   String initial = '',
   int maxLength = 100,
+  int maxLines = 1,
+  String? label,
   String? Function(String name)? check,
 }) => showRodSheet<String>(
   context,
   title: title,
-  builder: (_) =>
-      _NameForm(initial: initial, maxLength: maxLength, check: check),
+  builder: (_) => _NameForm(
+    initial: initial,
+    maxLength: maxLength,
+    maxLines: maxLines,
+    label: label,
+    check: check,
+  ),
 );
 
 class _NameForm extends StatefulWidget {
   const _NameForm({
     required this.initial,
     required this.maxLength,
+    required this.maxLines,
+    required this.label,
     required this.check,
   });
 
   final String initial;
-  final int maxLength;
+  final int maxLength, maxLines;
+  final String? label;
   final String? Function(String name)? check;
 
   @override
@@ -138,13 +148,17 @@ class _NameFormState extends State<_NameForm> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        FieldLabel(l.nameLabel),
+        FieldLabel(widget.label ?? l.nameLabel),
         TextField(
           controller: _name,
           autofocus: true,
           maxLength: widget.maxLength,
+          minLines: 1,
+          maxLines: widget.maxLines,
           textCapitalization: TextCapitalization.sentences,
-          textInputAction: TextInputAction.done,
+          textInputAction: widget.maxLines == 1
+              ? TextInputAction.done
+              : TextInputAction.newline,
           onSubmitted: (_) => _submit(),
           decoration: InputDecoration(errorText: _error, counterText: ''),
         ),

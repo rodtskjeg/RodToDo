@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:file_picker/file_picker.dart';
+import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:path/path.dart' as p;
@@ -10,8 +11,12 @@ import 'package:provider/provider.dart';
 import 'package:share_plus/share_plus.dart';
 
 import '../../app_config.dart';
+import '../../data/app_files.dart';
+import '../../data/settings_store.dart' show SwipeAction;
 import '../../l10n/app_localizations.dart';
+import '../tasks/task_actions.dart' show swipeName;
 import '../tasks/task_list_view_model.dart';
+import '../theme/accents.dart';
 import '../theme/rod_colors.dart';
 import '../widgets/detail_bar.dart';
 import '../widgets/glow_backdrop.dart';
@@ -80,6 +85,69 @@ class _SettingsScreenState extends State<SettingsScreen> {
     if (choice != null) {
       await s.setLanguage(choice.value.isEmpty ? null : choice.value);
     }
+  }
+
+  Future<void> _pickAccent() async {
+    final l = AppLocalizations.of(context);
+    final s = context.read<SettingsController>();
+    final light = Theme.of(context).brightness == Brightness.light;
+    final config = context.config;
+    final choice = await showOptionsSheet<String>(
+      context,
+      title: l.accentLabel,
+      selected: s.accent ?? '',
+      options: [
+        Option(
+          '',
+          l.accentDefault,
+          dot: light ? config.lightAccent : config.darkAccent,
+        ),
+        for (final MapEntry(key: name, value: (inLight, inDark))
+            in accents.entries)
+          Option(name, accentName(l, name), dot: light ? inLight : inDark),
+      ],
+    );
+    if (choice != null) {
+      await s.setAccent(choice.value.isEmpty ? null : choice.value);
+    }
+  }
+
+  Future<void> _pickSwipe({required bool right}) async {
+    final l = AppLocalizations.of(context);
+    final s = context.read<SettingsController>();
+    final choice = await showOptionsSheet<SwipeAction>(
+      context,
+      title: right ? l.swipeRightLabel : l.swipeLeftLabel,
+      selected: right ? s.swipeRight : s.swipeLeft,
+      options: [for (final a in SwipeAction.values) Option(a, swipeName(l, a))],
+    );
+    if (choice == null) return;
+    await (right
+        ? s.setSwipes(right: choice.value)
+        : s.setSwipes(left: choice.value));
+  }
+
+  Future<void> _restore(AppFiles files) async {
+    final l = AppLocalizations.of(context);
+    final vm = context.read<TaskListViewModel>();
+    final format = DateFormat.yMMMd(
+      Localizations.localeOf(context).toLanguageTag(),
+    ).add_Hm();
+    final all = await files.backups();
+    if (!mounted) return;
+    if (all.isEmpty) return _snack(l.noBackups);
+    final choice = await showOptionsSheet<File>(
+      context,
+      title: l.backupsLabel,
+      options: [
+        for (final f in all)
+          if (AppFiles.timeOf(f) case final at?)
+            Option(f, format.format(at), icon: Icons.history_rounded),
+      ],
+    );
+    if (choice == null) return;
+    final json = await choice.value.readAsString();
+    if (mounted) await confirmAndImport(context, vm, json);
   }
 
   Future<void> _export(Rect origin) async {
@@ -175,10 +243,30 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   onTap: _pickTheme,
                 ),
                 ValueRow(
+                  icon: Icons.palette_outlined,
+                  label: l.accentLabel,
+                  value: accentName(l, s.accent),
+                  onTap: _pickAccent,
+                ),
+                ValueRow(
                   icon: Icons.language_rounded,
                   label: l.languageLabel,
                   value: _languages[s.languageCode] ?? l.languageSystem,
                   onTap: _pickLanguage,
+                ),
+              ]),
+              section(l.swipesSection, [
+                ValueRow(
+                  icon: Icons.swipe_right_outlined,
+                  label: l.swipeRightLabel,
+                  value: swipeName(l, s.swipeRight),
+                  onTap: () => _pickSwipe(right: true),
+                ),
+                ValueRow(
+                  icon: Icons.swipe_left_outlined,
+                  label: l.swipeLeftLabel,
+                  value: swipeName(l, s.swipeLeft),
+                  onTap: () => _pickSwipe(right: false),
                 ),
               ]),
               if (context.config.reminders)
@@ -216,6 +304,13 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   value: l.jsonFile,
                   onTap: _import,
                 ),
+                if (context.read<AppFiles?>() case final files?)
+                  ValueRow(
+                    icon: Icons.history_rounded,
+                    label: l.backupsLabel,
+                    value: l.backupsDaily,
+                    onTap: () => _restore(files),
+                  ),
               ]),
               section(l.aboutSection, [
                 ValueRow(
@@ -253,6 +348,16 @@ class _SettingsScreenState extends State<SettingsScreen> {
   }
 }
 
+/// Null is the app's own colour.
+String accentName(AppLocalizations l, String? name) => switch (name) {
+  'violet' => l.colourViolet,
+  'rose' => l.colourRose,
+  'amber' => l.colourAmber,
+  'teal' => l.colourTeal,
+  'slate' => l.colourSlate,
+  _ => l.accentDefault,
+};
+
 /// Parses [json], asks before replacing the current tasks, then imports.
 /// Separate from the file picker so it can be tested.
 Future<void> confirmAndImport(
@@ -262,6 +367,7 @@ Future<void> confirmAndImport(
 ) async {
   final l = AppLocalizations.of(context);
   final app = context.config.name;
+  final files = context.read<AppFiles?>();
   final messenger = ScaffoldMessenger.of(context);
   void snack(String text) => messenger
     ..hideCurrentSnackBar()
@@ -292,6 +398,13 @@ Future<void> confirmAndImport(
     ),
   );
   if (ok != true) return;
+  try {
+    // A way back if this was the wrong file.
+    await files?.backUp(vm.exportJson(), vm.now);
+  } catch (_) {
+    snack(l.backupFailed);
+    return;
+  }
   try {
     if (await vm.importJson(json)) snack(l.importDone(vm.tasks.length));
   } on FormatException {

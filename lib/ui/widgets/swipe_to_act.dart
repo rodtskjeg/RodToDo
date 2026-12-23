@@ -1,90 +1,101 @@
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../l10n/app_localizations.dart';
 import '../theme/rod_colors.dart';
 
-/// Swipe right to complete (or reopen), swipe left to delete. The same
-/// actions are reachable without gestures (checkbox, long-press menu).
+/// What a swipe shows and does.
+class Swipe {
+  const Swipe({
+    required this.icon,
+    required this.label,
+    required this.onAct,
+    this.deletes = false,
+  });
+
+  final IconData icon;
+  final String label;
+  final VoidCallback onAct;
+
+  /// The row slides out and is gone.
+  final bool deletes;
+}
+
+/// Swipe a row to the right or left. The same actions are reachable without
+/// gestures (checkbox, long-press menu).
 class SwipeToAct extends StatelessWidget {
   const SwipeToAct({
     super.key,
     required this.itemKey,
-    required this.done,
-    required this.onToggle,
-    required this.onDelete,
+    required this.right,
+    required this.left,
     required this.child,
   });
 
   final Key itemKey;
-  final bool done;
-  final VoidCallback onToggle;
-  final VoidCallback onDelete;
+
+  /// Null turns that direction off.
+  final Swipe? right, left;
   final Widget child;
 
   @override
   Widget build(BuildContext context) {
-    final c = context.rod;
-    final l = AppLocalizations.of(context);
+    final right = this.right, left = this.left;
+    if (right == null && left == null) return child;
     return Dismissible(
       key: itemKey,
+      direction: right == null
+          ? DismissDirection.endToStart
+          : left == null
+          ? DismissDirection.startToEnd
+          : DismissDirection.horizontal,
       dismissThresholds: const {
         DismissDirection.startToEnd: 0.4,
         DismissDirection.endToStart: 0.4,
       },
-      background: _Action(
-        color: c.accent,
-        foreground: c.onAccent,
-        icon: done ? Icons.undo_rounded : Icons.check_rounded,
-        label: done ? l.swipeReopen : l.swipeComplete,
-        alignment: Alignment.centerLeft,
-      ),
-      secondaryBackground: _Action(
-        color: c.danger,
-        foreground: c.onAccent,
-        icon: Icons.delete_outline_rounded,
-        label: l.swipeDelete,
-        alignment: Alignment.centerRight,
-      ),
+      // A second background needs a first one, even when it never shows.
+      background: right == null
+          ? const SizedBox()
+          : _Action(swipe: right, alignment: Alignment.centerLeft),
+      secondaryBackground: left == null
+          ? null
+          : _Action(swipe: left, alignment: Alignment.centerRight),
       confirmDismiss: (direction) async {
-        if (direction == DismissDirection.startToEnd) {
-          HapticFeedback.lightImpact();
-          onToggle();
-          return false; // The row stays; it moves to its new section.
+        final swipe = direction == DismissDirection.startToEnd ? right! : left!;
+        if (swipe.deletes) {
+          HapticFeedback.mediumImpact();
+          return true;
         }
-        HapticFeedback.mediumImpact();
-        return true;
+        HapticFeedback.lightImpact();
+        swipe.onAct();
+        return false; // The row stays, or moves to its new place.
       },
-      onDismissed: (_) => onDelete(),
+      onDismissed: (direction) =>
+          (direction == DismissDirection.startToEnd ? right! : left!).onAct(),
       child: child,
     );
   }
 }
 
 class _Action extends StatelessWidget {
-  const _Action({
-    required this.color,
-    required this.foreground,
-    required this.icon,
-    required this.label,
-    required this.alignment,
-  });
+  const _Action({required this.swipe, required this.alignment});
 
-  final Color color, foreground;
-  final IconData icon;
-  final String label;
+  final Swipe swipe;
   final Alignment alignment;
 
   @override
   Widget build(BuildContext context) {
+    final foreground = context.rod.onAccent;
     final children = [
-      Icon(icon, color: foreground, size: 20),
+      Icon(swipe.icon, color: foreground, size: 20),
       const SizedBox(width: RodSpace.sm),
-      Text(label, style: context.text.labelLarge!.copyWith(color: foreground)),
+      Text(
+        swipe.label,
+        style: context.text.labelLarge!.copyWith(color: foreground),
+      ),
     ];
     return Container(
       decoration: BoxDecoration(
-        color: color,
+        color: swipe.deletes ? context.rod.danger : context.rod.accent,
         borderRadius: BorderRadius.circular(RodRadius.xl),
       ),
       padding: const EdgeInsets.symmetric(horizontal: RodSpace.xxl),

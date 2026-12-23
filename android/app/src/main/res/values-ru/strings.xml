@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_name">Сегодня</string>
+    <string name="widget_description">Ваши задачи на сегодня</string>
+    <string name="widget_overdue">Просрочено</string>
+</resources>

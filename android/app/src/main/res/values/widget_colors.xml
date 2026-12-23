@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Home-screen widget; the same values as in rod_colors.dart. -->
+<resources>
+    <color name="widget_background">#EEF2F7</color>
+    <color name="widget_text">#1B2230</color>
+    <color name="widget_muted">#4A5263</color>
+    <color name="widget_accent">#2F5BEA</color>
+    <color name="widget_danger">#B42318</color>
+</resources>

@@ -23,19 +23,21 @@ class DialogBox extends StatelessWidget {
       backgroundColor: Colors.yellow,
 
       title: Text(title),
-      content: SizedBox(
-        height: 120,
+      content: SingleChildScrollView(
         child: Column(
+          mainAxisSize: MainAxisSize.min,
           children: [
             Padding(
               padding: const EdgeInsets.only(bottom: 15.0),
               child: TextField(
                 controller: controller,
+                autofocus: true,
+                onSubmitted: (_) => onSave(),
                 decoration: InputDecoration(
                   hintText: hintText,
                   filled: true,
                   fillColor: Colors.white,
-                  
+
                   border: OutlineInputBorder(
                     borderSide: BorderSide(color: Colors.black, width: 2.0),
                     borderRadius: BorderRadius.circular(15),

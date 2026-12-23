@@ -1,4 +1,4 @@
-package com.example.to_do_app
+package io.github.rodtskjeg.rodtodo
 
 import io.flutter.embedding.android.FlutterActivity
 

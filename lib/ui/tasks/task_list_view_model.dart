@@ -9,9 +9,17 @@ enum TaskError { saveFailed }
 /// Holds the task list for the UI and saves every change through the
 /// [TaskRepository]. Changes show at once; a failed save is reverted.
 class TaskListViewModel extends ChangeNotifier {
-  TaskListViewModel(this._repo);
+  TaskListViewModel(this._repo, {DateTime Function()? clock})
+    : _clock = clock ?? DateTime.now;
 
   final TaskRepository _repo;
+  final DateTime Function() _clock;
+
+  /// Today's date without time of day.
+  DateTime get today {
+    final n = _clock();
+    return DateTime(n.year, n.month, n.day);
+  }
 
   List<Task> _tasks = const [];
   bool _isLoading = true;
@@ -19,6 +27,8 @@ class TaskListViewModel extends ChangeNotifier {
   TaskError? _pendingError;
 
   List<Task> get tasks => _tasks;
+  List<Task> get openTasks => _tasks.where((t) => !t.done).toList();
+  List<Task> get completedTasks => _tasks.where((t) => t.done).toList();
   bool get isLoading => _isLoading;
   Object? get loadError => _loadError;
 
@@ -64,10 +74,11 @@ class TaskListViewModel extends ChangeNotifier {
     }
   }
 
-  Future<void> toggle(Task task) => save(task.copyWith(done: !task.done));
+  /// Returns false when saving failed (the change is then reverted).
+  Future<bool> toggle(Task task) => save(task.copyWith(done: !task.done));
 
-  /// Saves a changed task; reverts it if storage fails.
-  Future<void> save(Task changed) async {
+  /// Saves a changed task; reverts it and returns false if storage fails.
+  Future<bool> save(Task changed) async {
     final before = _tasks;
     _tasks = [
       for (final t in _tasks)
@@ -76,9 +87,11 @@ class TaskListViewModel extends ChangeNotifier {
     notifyListeners();
     try {
       await _repo.update(changed);
+      return true;
     } on StorageException {
       _tasks = before;
       _fail();
+      return false;
     }
   }
 

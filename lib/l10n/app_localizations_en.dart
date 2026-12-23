@@ -9,9 +9,6 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
-  String get appTitle => 'RodToDo';
-
-  @override
   String get allTasksTitle => 'All tasks';
 
   @override
@@ -49,9 +46,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get addTaskAction => 'Add task';
 
   @override
-  String get quickAddHint => 'Enter also saves.';
-
-  @override
   String get emptyTitle => 'Nothing here yet';
 
   @override
@@ -86,8 +80,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get loadErrorTitle => 'Couldn’t open your tasks';
 
   @override
-  String get loadErrorBody =>
-      'RodToDo couldn’t read its storage on this device. Your tasks have not been deleted.';
+  String loadErrorBody(String app) {
+    return '$app couldn’t read its storage on this device. Your tasks have not been deleted.';
+  }
 
   @override
   String get tryAgain => 'Try again';
@@ -130,9 +125,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get viewUpcoming => 'Upcoming';
-
-  @override
-  String get viewAll => 'All';
 
   @override
   String get todayTitle => 'Today';
@@ -236,9 +228,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get priorityLabel => 'Priority';
 
   @override
-  String get priorityNormal => 'Normal';
-
-  @override
   String get markAsDone => 'Mark as done';
 
   @override
@@ -304,15 +293,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get licensesLabel => 'Licenses';
 
   @override
-  String get privacyNote =>
-      'RodToDo keeps your tasks on this device only. No account, no tracking.';
+  String privacyNote(String app) {
+    return '$app keeps your tasks on this device only. No account, no tracking.';
+  }
 
   @override
   String get importConfirmTitle => 'Replace your tasks?';
 
   @override
   String importConfirmBody(int current, int count) {
-    return 'This replaces your $current tasks with $count tasks from the file.';
+    return 'This replaces your $current tasks and all lists with $count tasks from the file.';
   }
 
   @override
@@ -333,13 +323,375 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get importFailed => 'This file is not a RodToDo export.';
+  String importFailed(String app) {
+    return 'This file is not a $app export.';
+  }
 
   @override
-  String get exportSubject => 'RodToDo tasks';
+  String exportSubject(String app) {
+    return '$app tasks';
+  }
 
   @override
   String taskMenuLabel(String title) {
     return 'Actions for “$title”';
+  }
+
+  @override
+  String get viewLists => 'Lists';
+
+  @override
+  String get listsTitle => 'Lists';
+
+  @override
+  String listsSubtitle(int open, int lists) {
+    String _temp0 = intl.Intl.pluralLogic(
+      lists,
+      locale: localeName,
+      other: '$lists lists',
+      one: '1 list',
+      zero: 'no lists yet',
+    );
+    return '$open open · $_temp0';
+  }
+
+  @override
+  String get inbox => 'Inbox';
+
+  @override
+  String get myListsSection => 'My lists';
+
+  @override
+  String get moreSection => 'More';
+
+  @override
+  String get labelsTitle => 'Labels';
+
+  @override
+  String get archiveTitle => 'Archive';
+
+  @override
+  String get newList => 'New list';
+
+  @override
+  String get editList => 'Edit list';
+
+  @override
+  String get createList => 'Create list';
+
+  @override
+  String get saveAction => 'Save';
+
+  @override
+  String get nameLabel => 'Name';
+
+  @override
+  String get nameRequired => 'Give it a name';
+
+  @override
+  String colourLabel(String name) {
+    return 'Colour · $name';
+  }
+
+  @override
+  String get colourBlue => 'Blue';
+
+  @override
+  String get colourViolet => 'Violet';
+
+  @override
+  String get colourMint => 'Mint';
+
+  @override
+  String get colourAmber => 'Amber';
+
+  @override
+  String get colourRose => 'Rose';
+
+  @override
+  String get colourSlate => 'Slate';
+
+  @override
+  String get insideLabel => 'Inside';
+
+  @override
+  String get insideNone => 'No other list';
+
+  @override
+  String get favouriteLabel => 'Show in favourites';
+
+  @override
+  String get favouriteOn => 'Favourite';
+
+  @override
+  String listInside(String name, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count open',
+      zero: 'nothing open',
+    );
+    return 'In $name · $_temp0';
+  }
+
+  @override
+  String get listActions => 'List actions';
+
+  @override
+  String addToList(String name) {
+    return 'Add to $name…';
+  }
+
+  @override
+  String get emptyListTitle => 'This list is empty';
+
+  @override
+  String get emptyListBody => 'Add a task below, or start with a section.';
+
+  @override
+  String get emptyInboxBody => 'Tasks without a list land here.';
+
+  @override
+  String get addFavourite => 'Add to favourites';
+
+  @override
+  String get removeFavourite => 'Remove from favourites';
+
+  @override
+  String get duplicate => 'Duplicate';
+
+  @override
+  String copyName(String name) {
+    return '$name (copy)';
+  }
+
+  @override
+  String duplicated(String name) {
+    return '“$name” duplicated';
+  }
+
+  @override
+  String get archiveAction => 'Archive';
+
+  @override
+  String archived(String name) {
+    return '“$name” archived';
+  }
+
+  @override
+  String get restoreAction => 'Restore';
+
+  @override
+  String restored(String name) {
+    return '“$name” restored';
+  }
+
+  @override
+  String archiveSubtitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count lists, hidden everywhere else',
+      one: '1 list, hidden everywhere else',
+      zero: 'Nothing archived',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get emptyArchiveTitle => 'The archive is empty';
+
+  @override
+  String get emptyArchiveBody =>
+      'Archive a list to hide it without losing its tasks.';
+
+  @override
+  String taskCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count tasks',
+      one: '1 task',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String sectionCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count sections',
+      one: '1 section',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get deleteList => 'Delete list';
+
+  @override
+  String deleteNamedTitle(String name) {
+    return 'Delete “$name”?';
+  }
+
+  @override
+  String deleteListBody(String sections, String tasks) {
+    return 'This also deletes what is in it: $sections, $tasks. To keep them, archive the list instead.';
+  }
+
+  @override
+  String get archiveInstead => 'Archive instead';
+
+  @override
+  String get addSection => 'Add section';
+
+  @override
+  String get renameSection => 'Rename section';
+
+  @override
+  String get deleteSection => 'Delete section';
+
+  @override
+  String deleteSectionBody(String tasks) {
+    return 'This also deletes its tasks: $tasks.';
+  }
+
+  @override
+  String sectionActions(String name) {
+    return 'Actions for “$name”';
+  }
+
+  @override
+  String foldSection(String name) {
+    return 'Fold “$name”';
+  }
+
+  @override
+  String unfoldSection(String name) {
+    return 'Unfold “$name”';
+  }
+
+  @override
+  String deletedNamed(String name) {
+    return '“$name” deleted';
+  }
+
+  @override
+  String get deleteAction => 'Delete';
+
+  @override
+  String get priorityNone => 'None';
+
+  @override
+  String get priorityLow => 'Low';
+
+  @override
+  String get priorityMedium => 'Medium';
+
+  @override
+  String get menuSetPriority => 'Set priority';
+
+  @override
+  String get menuMoveToList => 'Move to list';
+
+  @override
+  String movedTo(String name) {
+    return 'Moved to $name';
+  }
+
+  @override
+  String get listLabel => 'List';
+
+  @override
+  String get sectionLabel => 'Section';
+
+  @override
+  String get noSection => 'No section';
+
+  @override
+  String get labelsNone => 'None';
+
+  @override
+  String subtasksSection(int done, int total) {
+    return 'Sub-tasks · $done of $total';
+  }
+
+  @override
+  String get subtasksEmpty => 'Sub-tasks';
+
+  @override
+  String subtaskProgress(int done, int total) {
+    return '$done of $total';
+  }
+
+  @override
+  String get addSubtask => 'Add sub-task';
+
+  @override
+  String get newLabel => 'New label';
+
+  @override
+  String get renameLabel => 'Rename label';
+
+  @override
+  String get deleteLabel => 'Delete label';
+
+  @override
+  String get labelTaken => 'This label already exists';
+
+  @override
+  String get labelActions => 'Label actions';
+
+  @override
+  String get findOrCreate => 'Find or create';
+
+  @override
+  String createNamed(String name) {
+    return 'Create “$name”';
+  }
+
+  @override
+  String get doneAction => 'Done';
+
+  @override
+  String labelsSubtitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count labels',
+      one: '1 label',
+      zero: 'No labels yet',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get emptyLabelsTitle => 'No labels yet';
+
+  @override
+  String get emptyLabelsBody =>
+      'Labels group tasks across lists, like “phone” or “quick”.';
+
+  @override
+  String get emptyLabelTitle => 'Nothing open here';
+
+  @override
+  String get emptyLabelBody => 'Open tasks with this label show up here.';
+
+  @override
+  String addWithLabel(String name) {
+    return 'Add with label $name…';
+  }
+
+  @override
+  String labelSubtitle(int count, int lists) {
+    String _temp0 = intl.Intl.pluralLogic(
+      lists,
+      locale: localeName,
+      other: '$lists lists',
+      one: '1 list',
+    );
+    return '$count open in $_temp0';
   }
 }

@@ -97,12 +97,6 @@ abstract class AppLocalizations {
     Locale('ru'),
   ];
 
-  /// No description provided for @appTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'RodToDo'**
-  String get appTitle;
-
   /// No description provided for @allTasksTitle.
   ///
   /// In en, this message translates to:
@@ -150,12 +144,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Add task'**
   String get addTaskAction;
-
-  /// No description provided for @quickAddHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Enter also saves.'**
-  String get quickAddHint;
 
   /// No description provided for @emptyTitle.
   ///
@@ -220,8 +208,8 @@ abstract class AppLocalizations {
   /// No description provided for @loadErrorBody.
   ///
   /// In en, this message translates to:
-  /// **'RodToDo couldn’t read its storage on this device. Your tasks have not been deleted.'**
-  String get loadErrorBody;
+  /// **'{app} couldn’t read its storage on this device. Your tasks have not been deleted.'**
+  String loadErrorBody(String app);
 
   /// No description provided for @tryAgain.
   ///
@@ -294,12 +282,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Upcoming'**
   String get viewUpcoming;
-
-  /// No description provided for @viewAll.
-  ///
-  /// In en, this message translates to:
-  /// **'All'**
-  String get viewAll;
 
   /// No description provided for @todayTitle.
   ///
@@ -451,12 +433,6 @@ abstract class AppLocalizations {
   /// **'Priority'**
   String get priorityLabel;
 
-  /// No description provided for @priorityNormal.
-  ///
-  /// In en, this message translates to:
-  /// **'Normal'**
-  String get priorityNormal;
-
   /// No description provided for @markAsDone.
   ///
   /// In en, this message translates to:
@@ -586,8 +562,8 @@ abstract class AppLocalizations {
   /// No description provided for @privacyNote.
   ///
   /// In en, this message translates to:
-  /// **'RodToDo keeps your tasks on this device only. No account, no tracking.'**
-  String get privacyNote;
+  /// **'{app} keeps your tasks on this device only. No account, no tracking.'**
+  String privacyNote(String app);
 
   /// No description provided for @importConfirmTitle.
   ///
@@ -598,7 +574,7 @@ abstract class AppLocalizations {
   /// No description provided for @importConfirmBody.
   ///
   /// In en, this message translates to:
-  /// **'This replaces your {current} tasks with {count} tasks from the file.'**
+  /// **'This replaces your {current} tasks and all lists with {count} tasks from the file.'**
   String importConfirmBody(int current, int count);
 
   /// No description provided for @replace.
@@ -622,20 +598,542 @@ abstract class AppLocalizations {
   /// No description provided for @importFailed.
   ///
   /// In en, this message translates to:
-  /// **'This file is not a RodToDo export.'**
-  String get importFailed;
+  /// **'This file is not a {app} export.'**
+  String importFailed(String app);
 
   /// No description provided for @exportSubject.
   ///
   /// In en, this message translates to:
-  /// **'RodToDo tasks'**
-  String get exportSubject;
+  /// **'{app} tasks'**
+  String exportSubject(String app);
 
   /// No description provided for @taskMenuLabel.
   ///
   /// In en, this message translates to:
   /// **'Actions for “{title}”'**
   String taskMenuLabel(String title);
+
+  /// No description provided for @viewLists.
+  ///
+  /// In en, this message translates to:
+  /// **'Lists'**
+  String get viewLists;
+
+  /// No description provided for @listsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Lists'**
+  String get listsTitle;
+
+  /// No description provided for @listsSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'{open} open · {lists, plural, =0{no lists yet} =1{1 list} other{{lists} lists}}'**
+  String listsSubtitle(int open, int lists);
+
+  /// No description provided for @inbox.
+  ///
+  /// In en, this message translates to:
+  /// **'Inbox'**
+  String get inbox;
+
+  /// No description provided for @myListsSection.
+  ///
+  /// In en, this message translates to:
+  /// **'My lists'**
+  String get myListsSection;
+
+  /// No description provided for @moreSection.
+  ///
+  /// In en, this message translates to:
+  /// **'More'**
+  String get moreSection;
+
+  /// No description provided for @labelsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Labels'**
+  String get labelsTitle;
+
+  /// No description provided for @archiveTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Archive'**
+  String get archiveTitle;
+
+  /// No description provided for @newList.
+  ///
+  /// In en, this message translates to:
+  /// **'New list'**
+  String get newList;
+
+  /// No description provided for @editList.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit list'**
+  String get editList;
+
+  /// No description provided for @createList.
+  ///
+  /// In en, this message translates to:
+  /// **'Create list'**
+  String get createList;
+
+  /// No description provided for @saveAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get saveAction;
+
+  /// No description provided for @nameLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get nameLabel;
+
+  /// No description provided for @nameRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Give it a name'**
+  String get nameRequired;
+
+  /// No description provided for @colourLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Colour · {name}'**
+  String colourLabel(String name);
+
+  /// No description provided for @colourBlue.
+  ///
+  /// In en, this message translates to:
+  /// **'Blue'**
+  String get colourBlue;
+
+  /// No description provided for @colourViolet.
+  ///
+  /// In en, this message translates to:
+  /// **'Violet'**
+  String get colourViolet;
+
+  /// No description provided for @colourMint.
+  ///
+  /// In en, this message translates to:
+  /// **'Mint'**
+  String get colourMint;
+
+  /// No description provided for @colourAmber.
+  ///
+  /// In en, this message translates to:
+  /// **'Amber'**
+  String get colourAmber;
+
+  /// No description provided for @colourRose.
+  ///
+  /// In en, this message translates to:
+  /// **'Rose'**
+  String get colourRose;
+
+  /// No description provided for @colourSlate.
+  ///
+  /// In en, this message translates to:
+  /// **'Slate'**
+  String get colourSlate;
+
+  /// No description provided for @insideLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Inside'**
+  String get insideLabel;
+
+  /// No description provided for @insideNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No other list'**
+  String get insideNone;
+
+  /// No description provided for @favouriteLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Show in favourites'**
+  String get favouriteLabel;
+
+  /// No description provided for @favouriteOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Favourite'**
+  String get favouriteOn;
+
+  /// No description provided for @listInside.
+  ///
+  /// In en, this message translates to:
+  /// **'In {name} · {count, plural, =0{nothing open} other{{count} open}}'**
+  String listInside(String name, int count);
+
+  /// No description provided for @listActions.
+  ///
+  /// In en, this message translates to:
+  /// **'List actions'**
+  String get listActions;
+
+  /// No description provided for @addToList.
+  ///
+  /// In en, this message translates to:
+  /// **'Add to {name}…'**
+  String addToList(String name);
+
+  /// No description provided for @emptyListTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'This list is empty'**
+  String get emptyListTitle;
+
+  /// No description provided for @emptyListBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a task below, or start with a section.'**
+  String get emptyListBody;
+
+  /// No description provided for @emptyInboxBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Tasks without a list land here.'**
+  String get emptyInboxBody;
+
+  /// No description provided for @addFavourite.
+  ///
+  /// In en, this message translates to:
+  /// **'Add to favourites'**
+  String get addFavourite;
+
+  /// No description provided for @removeFavourite.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove from favourites'**
+  String get removeFavourite;
+
+  /// No description provided for @duplicate.
+  ///
+  /// In en, this message translates to:
+  /// **'Duplicate'**
+  String get duplicate;
+
+  /// No description provided for @copyName.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} (copy)'**
+  String copyName(String name);
+
+  /// No description provided for @duplicated.
+  ///
+  /// In en, this message translates to:
+  /// **'“{name}” duplicated'**
+  String duplicated(String name);
+
+  /// No description provided for @archiveAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Archive'**
+  String get archiveAction;
+
+  /// No description provided for @archived.
+  ///
+  /// In en, this message translates to:
+  /// **'“{name}” archived'**
+  String archived(String name);
+
+  /// No description provided for @restoreAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore'**
+  String get restoreAction;
+
+  /// No description provided for @restored.
+  ///
+  /// In en, this message translates to:
+  /// **'“{name}” restored'**
+  String restored(String name);
+
+  /// No description provided for @archiveSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{Nothing archived} =1{1 list, hidden everywhere else} other{{count} lists, hidden everywhere else}}'**
+  String archiveSubtitle(int count);
+
+  /// No description provided for @emptyArchiveTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'The archive is empty'**
+  String get emptyArchiveTitle;
+
+  /// No description provided for @emptyArchiveBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Archive a list to hide it without losing its tasks.'**
+  String get emptyArchiveBody;
+
+  /// No description provided for @taskCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 task} other{{count} tasks}}'**
+  String taskCount(int count);
+
+  /// No description provided for @sectionCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 section} other{{count} sections}}'**
+  String sectionCount(int count);
+
+  /// No description provided for @deleteList.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete list'**
+  String get deleteList;
+
+  /// No description provided for @deleteNamedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete “{name}”?'**
+  String deleteNamedTitle(String name);
+
+  /// No description provided for @deleteListBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This also deletes what is in it: {sections}, {tasks}. To keep them, archive the list instead.'**
+  String deleteListBody(String sections, String tasks);
+
+  /// No description provided for @archiveInstead.
+  ///
+  /// In en, this message translates to:
+  /// **'Archive instead'**
+  String get archiveInstead;
+
+  /// No description provided for @addSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Add section'**
+  String get addSection;
+
+  /// No description provided for @renameSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Rename section'**
+  String get renameSection;
+
+  /// No description provided for @deleteSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete section'**
+  String get deleteSection;
+
+  /// No description provided for @deleteSectionBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This also deletes its tasks: {tasks}.'**
+  String deleteSectionBody(String tasks);
+
+  /// No description provided for @sectionActions.
+  ///
+  /// In en, this message translates to:
+  /// **'Actions for “{name}”'**
+  String sectionActions(String name);
+
+  /// No description provided for @foldSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Fold “{name}”'**
+  String foldSection(String name);
+
+  /// No description provided for @unfoldSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Unfold “{name}”'**
+  String unfoldSection(String name);
+
+  /// No description provided for @deletedNamed.
+  ///
+  /// In en, this message translates to:
+  /// **'“{name}” deleted'**
+  String deletedNamed(String name);
+
+  /// No description provided for @deleteAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get deleteAction;
+
+  /// No description provided for @priorityNone.
+  ///
+  /// In en, this message translates to:
+  /// **'None'**
+  String get priorityNone;
+
+  /// No description provided for @priorityLow.
+  ///
+  /// In en, this message translates to:
+  /// **'Low'**
+  String get priorityLow;
+
+  /// No description provided for @priorityMedium.
+  ///
+  /// In en, this message translates to:
+  /// **'Medium'**
+  String get priorityMedium;
+
+  /// No description provided for @menuSetPriority.
+  ///
+  /// In en, this message translates to:
+  /// **'Set priority'**
+  String get menuSetPriority;
+
+  /// No description provided for @menuMoveToList.
+  ///
+  /// In en, this message translates to:
+  /// **'Move to list'**
+  String get menuMoveToList;
+
+  /// No description provided for @movedTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Moved to {name}'**
+  String movedTo(String name);
+
+  /// No description provided for @listLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'List'**
+  String get listLabel;
+
+  /// No description provided for @sectionLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Section'**
+  String get sectionLabel;
+
+  /// No description provided for @noSection.
+  ///
+  /// In en, this message translates to:
+  /// **'No section'**
+  String get noSection;
+
+  /// No description provided for @labelsNone.
+  ///
+  /// In en, this message translates to:
+  /// **'None'**
+  String get labelsNone;
+
+  /// No description provided for @subtasksSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Sub-tasks · {done} of {total}'**
+  String subtasksSection(int done, int total);
+
+  /// No description provided for @subtasksEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Sub-tasks'**
+  String get subtasksEmpty;
+
+  /// No description provided for @subtaskProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'{done} of {total}'**
+  String subtaskProgress(int done, int total);
+
+  /// No description provided for @addSubtask.
+  ///
+  /// In en, this message translates to:
+  /// **'Add sub-task'**
+  String get addSubtask;
+
+  /// No description provided for @newLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'New label'**
+  String get newLabel;
+
+  /// No description provided for @renameLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Rename label'**
+  String get renameLabel;
+
+  /// No description provided for @deleteLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete label'**
+  String get deleteLabel;
+
+  /// No description provided for @labelTaken.
+  ///
+  /// In en, this message translates to:
+  /// **'This label already exists'**
+  String get labelTaken;
+
+  /// No description provided for @labelActions.
+  ///
+  /// In en, this message translates to:
+  /// **'Label actions'**
+  String get labelActions;
+
+  /// No description provided for @findOrCreate.
+  ///
+  /// In en, this message translates to:
+  /// **'Find or create'**
+  String get findOrCreate;
+
+  /// No description provided for @createNamed.
+  ///
+  /// In en, this message translates to:
+  /// **'Create “{name}”'**
+  String createNamed(String name);
+
+  /// No description provided for @doneAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get doneAction;
+
+  /// No description provided for @labelsSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{No labels yet} =1{1 label} other{{count} labels}}'**
+  String labelsSubtitle(int count);
+
+  /// No description provided for @emptyLabelsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No labels yet'**
+  String get emptyLabelsTitle;
+
+  /// No description provided for @emptyLabelsBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Labels group tasks across lists, like “phone” or “quick”.'**
+  String get emptyLabelsBody;
+
+  /// No description provided for @emptyLabelTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing open here'**
+  String get emptyLabelTitle;
+
+  /// No description provided for @emptyLabelBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Open tasks with this label show up here.'**
+  String get emptyLabelBody;
+
+  /// No description provided for @addWithLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Add with label {name}…'**
+  String addWithLabel(String name);
+
+  /// No description provided for @labelSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} open in {lists, plural, =1{1 list} other{{lists} lists}}'**
+  String labelSubtitle(int count, int lists);
 }
 
 class _AppLocalizationsDelegate

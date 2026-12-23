@@ -4,14 +4,14 @@
 
 # RodToDo
 
-A small offline to-do app for iPhone and Android, built with Flutter.
+A small offline to-do app for iPhone and Android, built with Flutter. Free to use as a template for your own.
 
 [![CI](https://github.com/rodtskjeg/to-do-app-flutter/actions/workflows/ci.yml/badge.svg)](https://github.com/rodtskjeg/to-do-app-flutter/actions/workflows/ci.yml)
 ![Flutter 3.50](https://img.shields.io/badge/Flutter-3.50-02569B?logo=flutter&logoColor=white)
 ![Platforms](https://img.shields.io/badge/platforms-iOS%20%7C%20Android-555)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 
-[Features](#features) · [Screenshots](#screenshots) · [Getting started](#getting-started) · [How it's built](#how-its-built) · [Tests](#tests)
+[Features](#features) · [Screenshots](#screenshots) · [Getting started](#getting-started) · [Make it your own](docs/CUSTOMISE.md) · [How it's built](#how-its-built) · [Tests](#tests)
 
 <img src="docs/images/cover.jpg" alt="RodToDo in light and dark mode" width="100%">
 
@@ -21,12 +21,14 @@ RodToDo shows what is due today, what is coming up, and everything else. Tasks l
 
 ## Features
 
-- **Three views.** Today shows overdue and due tasks with a progress bar. Upcoming groups tasks by day. All is the full list.
-- **Quick add.** Type a title, then pick a date and a priority from chips. New tasks land in the view you are looking at.
+- **Three tabs.** Today shows overdue and due tasks with a progress bar. Upcoming groups tasks by day. Lists holds everything else.
+- **Lists and sections.** Six colours, lists inside lists, favourites, and an archive that hides a list without losing it.
+- **Sub-tasks, labels and priorities.** Break a task into steps, connect tasks across lists, and mark them low, medium or high.
+- **Quick add.** Type a title, then pick a date, list, priority and labels from chips. New tasks land in the view you are looking at.
 - **Swipe and undo.** Swipe right to complete, swipe left to delete. Completing, deleting and clearing finished tasks all offer Undo.
-- **Edit in place.** Title, note, due date and priority save as you type, so the screen needs no Save button.
-- **Your own order.** Press and hold to drag tasks in the All view, or use Move up and Move down from the menu.
-- **Export and import.** Share your tasks as a JSON file and restore them on another phone.
+- **Edit in place.** Changes save as you make them, so the screen needs no Save button.
+- **Your own order.** Press and hold to drag tasks in All tasks, or use Move up and Move down from the menu.
+- **Export and import.** Share everything as a JSON file and restore them on another phone.
 - **Accessible.** 48 px tap targets, screen reader actions for every row, WCAG contrast in both themes, and layouts that hold at 200% text size.
 
 ## Screenshots
@@ -55,7 +57,7 @@ fvm flutter run --dart-define=DEMO=true
 ```
 
 > [!TIP]
-> With `DEMO=true` you can also pass `--dart-define=SCREEN=upcoming` (or `all`, `edit`, `settings`, `menu`) to open that screen at start. We took the screenshots above this way on the iOS simulator.
+> With `DEMO=true` you can also pass `--dart-define=SCREEN=upcoming` (or `lists`, `list`, `all`, `edit`, `settings`, `menu`) to open that screen at start. We took the screenshots above this way on the iOS simulator.
 
 ## How it's built
 
@@ -69,7 +71,7 @@ flowchart LR
 
 | Layer | What it does | Where |
 |---|---|---|
-| Domain | `Task` and `TaskDraft`, plain immutable classes | `lib/domain` |
+| Domain | `Task`, `TaskList`, `Section` and `Label`, plain immutable classes | `lib/domain` |
 | Data | SQLite tables with drift, the repository, the JSON export format, settings storage | `lib/data` |
 | View model | Views, ordering, undo, import and export. Reports storage errors without crashing | `lib/ui/tasks` |
 | UI | Material widgets themed with `RodColors`, a `ThemeExtension` that holds the Figma tokens | `lib/ui` |
@@ -95,8 +97,8 @@ fvm flutter analyze
 fvm flutter test
 ```
 
-The suite has 55 tests:
-- **Storage:** the drift repository against an in-memory database, and the JSON format.
+The suite covers:
+- **Storage:** the drift repository against an in-memory database, the upgrade from the first database version, and the JSON format.
 - **View model:** tested with a fake repository.
 - **Widgets:** every user flow, plus accessibility checks (tap targets, labels, contrast) in light and dark, at 200% text size, and in German and Russian.
 
@@ -107,6 +109,6 @@ CI runs format, analyze and tests on every pull request.
 
 ## Roadmap
 
-- Multiple lists (the Figma file already shows them)
-- Reminders with local notifications
-- Home-screen widget for Today
+- Times, recurring tasks and reminders
+- Search, saved filters, board and calendar
+- Goals, templates and home-screen widgets

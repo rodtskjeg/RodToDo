@@ -1,0 +1,31 @@
+import 'package:flutter/widgets.dart';
+import 'package:provider/provider.dart';
+
+/// What you change first when you make this app your own.
+/// See docs/CUSTOMISE.md.
+class AppConfig {
+  const AppConfig({
+    this.name = 'RodToDo',
+    this.lightAccent = const Color(0xFF2F5BEA),
+    this.darkAccent = const Color(0xFF7FD6B5),
+    this.labels = true,
+    this.sections = true,
+    this.subtasks = true,
+  });
+
+  /// Shown in the app. The name under the icon is set in the native files.
+  final String name;
+
+  /// Buttons, selected chips and check marks. Text on top turns dark or white
+  /// by itself. Links use the accent too, so keep it readable on the
+  /// background (4.5:1).
+  final Color lightAccent, darkAccent;
+
+  /// Feature switches. Off hides the buttons that create these things;
+  /// existing data stays visible and is never deleted.
+  final bool labels, sections, subtasks;
+}
+
+extension AppConfigX on BuildContext {
+  AppConfig get config => read<AppConfig>();
+}

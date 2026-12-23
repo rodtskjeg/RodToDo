@@ -4,8 +4,10 @@ import 'rod_colors.dart';
 
 /// Builds the light (Frost) and dark (Graphite) themes from the Figma tokens.
 abstract final class AppTheme {
-  static ThemeData get light => _build(RodColors.light, Brightness.light);
-  static ThemeData get dark => _build(RodColors.dark, Brightness.dark);
+  static ThemeData light(Color accent) =>
+      _build(RodColors.light.withAccent(accent), Brightness.light);
+  static ThemeData dark(Color accent) =>
+      _build(RodColors.dark.withAccent(accent), Brightness.dark);
 
   static TextStyle _t(
     double size,

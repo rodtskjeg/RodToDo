@@ -1,5 +1,6 @@
 import 'package:drift/drift.dart';
 
+import '../../domain/organise.dart';
 import '../../domain/task.dart';
 import '../db/app_database.dart';
 import 'task_repository.dart';
@@ -19,7 +20,9 @@ class DriftTaskRepository implements TaskRepository {
     }
   }
 
-  static Task _toTask(TaskRow r) => Task(
+  // ---- mapping -----------------------------------------------------------
+
+  static Task _toTask(TaskRow r, Set<int> labelIds) => Task(
     id: r.id,
     title: r.title,
     done: r.done,
@@ -27,10 +30,14 @@ class DriftTaskRepository implements TaskRepository {
     sortOrder: r.sortOrder,
     dueDate: r.dueDate,
     note: r.note,
-    highPriority: r.highPriority,
+    priority: r.priority,
+    listId: r.listId,
+    sectionId: r.sectionId,
+    parentId: r.parentId,
+    labelIds: labelIds,
   );
 
-  static TasksCompanion _toCompanion(Task t) => TasksCompanion(
+  static TasksCompanion _task(Task t) => TasksCompanion(
     id: Value(t.id),
     title: Value(t.title),
     done: Value(t.done),
@@ -38,85 +45,271 @@ class DriftTaskRepository implements TaskRepository {
     sortOrder: Value(t.sortOrder),
     dueDate: Value(t.dueDate),
     note: Value(t.note),
-    highPriority: Value(t.highPriority),
+    priority: Value(t.priority),
+    listId: Value(t.listId),
+    sectionId: Value(t.sectionId),
+    parentId: Value(t.parentId),
   );
+
+  static TaskList _toList(ListRow r) => TaskList(
+    id: r.id,
+    name: r.name,
+    color: r.color,
+    parentId: r.parentId,
+    favourite: r.favourite,
+    archived: r.archived,
+    sortOrder: r.sortOrder,
+  );
+
+  static ListsCompanion _list(TaskList l) => ListsCompanion(
+    id: Value(l.id),
+    name: Value(l.name),
+    color: Value(l.color),
+    parentId: Value(l.parentId),
+    favourite: Value(l.favourite),
+    archived: Value(l.archived),
+    sortOrder: Value(l.sortOrder),
+  );
+
+  static Section _toSection(SectionRow r) => Section(
+    id: r.id,
+    listId: r.listId,
+    name: r.name,
+    folded: r.folded,
+    sortOrder: r.sortOrder,
+  );
+
+  static SectionsCompanion _section(Section s) => SectionsCompanion(
+    id: Value(s.id),
+    listId: Value(s.listId),
+    name: Value(s.name),
+    folded: Value(s.folded),
+    sortOrder: Value(s.sortOrder),
+  );
+
+  static LabelsCompanion _label(Label l) =>
+      LabelsCompanion(id: Value(l.id), name: Value(l.name));
+
+  // ---- shared steps ------------------------------------------------------
+
+  Future<List<Task>> _withLabels(List<TaskRow> rows) async {
+    final labels = <int, Set<int>>{};
+    for (final link in await _db.select(_db.taskLabels).get()) {
+      labels.putIfAbsent(link.taskId, () => {}).add(link.labelId);
+    }
+    return [for (final r in rows) _toTask(r, labels[r.id] ?? const {})];
+  }
+
+  Future<int> _nextOrder(
+    TableInfo<Table, dynamic> table,
+    GeneratedColumn<int> order,
+  ) async {
+    final max = order.max();
+    final row = await (_db.selectOnly(table)..addColumns([max])).getSingle();
+    return (row.read(max) ?? -1) + 1;
+  }
+
+  Future<void> _setLabels(int taskId, Set<int> labelIds) async {
+    await (_db.delete(
+      _db.taskLabels,
+    )..where((x) => x.taskId.equals(taskId))).go();
+    for (final id in labelIds) {
+      await _db
+          .into(_db.taskLabels)
+          .insert(TaskLabelsCompanion.insert(taskId: taskId, labelId: id));
+    }
+  }
+
+  Future<void> _saveTask(Task t) async {
+    await _db.into(_db.tasks).insertOnConflictUpdate(_task(t));
+    await _setLabels(t.id, t.labelIds);
+  }
+
+  Future<void> _deleteTasks(Iterable<int> ids) async {
+    await (_db.delete(_db.taskLabels)..where((x) => x.taskId.isIn(ids))).go();
+    await (_db.delete(_db.tasks)..where((x) => x.id.isIn(ids))).go();
+  }
+
+  // ---- reading -----------------------------------------------------------
 
   @override
   Future<List<Task>> fetchAll() => _guard(() async {
     final query = _db.select(_db.tasks)
-      ..orderBy([(t) => OrderingTerm.asc(t.sortOrder)]);
-    return (await query.get()).map(_toTask).toList();
+      ..orderBy([
+        (t) => OrderingTerm.asc(t.sortOrder),
+        (t) => OrderingTerm.asc(t.id),
+      ]);
+    return _withLabels(await query.get());
   });
 
   @override
-  Future<Task> add(TaskDraft draft) => _guard(() async {
-    final maxOrder = _db.tasks.sortOrder.max();
-    final row = await (_db.selectOnly(
-      _db.tasks,
-    )..addColumns([maxOrder])).getSingle();
-    final next = (row.read(maxOrder) ?? -1) + 1;
-    final id = await _db
-        .into(_db.tasks)
-        .insert(
-          TasksCompanion.insert(
-            title: draft.title,
-            createdAt: DateTime.now(),
-            sortOrder: next,
-            dueDate: Value(draft.dueDate),
-            note: Value(draft.note),
-            highPriority: Value(draft.highPriority),
-          ),
-        );
-    final inserted = await (_db.select(
-      _db.tasks,
-    )..where((t) => t.id.equals(id))).getSingle();
-    return _toTask(inserted);
-  });
-
-  @override
-  Future<void> update(Task task) => _guard(() async {
-    await _db.update(_db.tasks).replace(_toCompanion(task));
-  });
-
-  @override
-  Future<void> delete(int id) => _guard(() async {
-    await (_db.delete(_db.tasks)..where((t) => t.id.equals(id))).go();
-  });
-
-  @override
-  Future<void> restore(Task task) => _guard(() async {
-    await _db.into(_db.tasks).insertOnConflictUpdate(_toCompanion(task));
-  });
-
-  @override
-  Future<void> reorder(List<int> ids) => _guard(() async {
-    await _db.transaction(() async {
-      for (var i = 0; i < ids.length; i++) {
-        await (_db.update(_db.tasks)..where((t) => t.id.equals(ids[i]))).write(
-          TasksCompanion(sortOrder: Value(i)),
-        );
-      }
-    });
-  });
-
-  @override
-  Future<List<Task>> deleteCompleted() => _guard(() async {
-    return _db.transaction(() async {
-      final done = await (_db.select(
-        _db.tasks,
-      )..where((t) => t.done.equals(true))).get();
-      await (_db.delete(_db.tasks)..where((t) => t.done.equals(true))).go();
-      return done.map(_toTask).toList();
-    });
-  });
-
-  @override
-  Future<void> replaceAll(List<Task> tasks) => _guard(() async {
-    await _db.transaction(() async {
-      await _db.delete(_db.tasks).go();
-      await _db.batch(
-        (b) => b.insertAll(_db.tasks, tasks.map(_toCompanion).toList()),
+  Future<Snapshot> fetchSnapshot() => _guard(
+    () => _db.transaction(() async {
+      final lists =
+          await (_db.select(_db.lists)..orderBy([
+                (x) => OrderingTerm.asc(x.sortOrder),
+                (x) => OrderingTerm.asc(x.id),
+              ]))
+              .get();
+      final sections =
+          await (_db.select(_db.sections)..orderBy([
+                (x) => OrderingTerm.asc(x.sortOrder),
+                (x) => OrderingTerm.asc(x.id),
+              ]))
+              .get();
+      final labels = await (_db.select(
+        _db.labels,
+      )..orderBy([(x) => OrderingTerm.asc(x.id)])).get();
+      return Snapshot(
+        lists: lists.map(_toList).toList(),
+        sections: sections.map(_toSection).toList(),
+        labels: [for (final l in labels) Label(id: l.id, name: l.name)],
+        tasks: await fetchAll(),
       );
-    });
+    }),
+  );
+
+  // ---- adding ------------------------------------------------------------
+
+  @override
+  Future<Task> add(TaskDraft draft) => _guard(
+    () => _db.transaction(() async {
+      final row = await _db
+          .into(_db.tasks)
+          .insertReturning(
+            TasksCompanion.insert(
+              title: draft.title,
+              createdAt: DateTime.now(),
+              sortOrder: await _nextOrder(_db.tasks, _db.tasks.sortOrder),
+              dueDate: Value(draft.dueDate),
+              note: Value(draft.note),
+              priority: Value(draft.priority),
+              listId: Value(draft.listId),
+              sectionId: Value(draft.sectionId),
+              parentId: Value(draft.parentId),
+            ),
+          );
+      await _setLabels(row.id, draft.labelIds);
+      return _toTask(row, draft.labelIds);
+    }),
+  );
+
+  @override
+  Future<TaskList> addList({
+    required String name,
+    required ListColor color,
+    int? parentId,
+    bool favourite = false,
+  }) => _guard(
+    () => _db.transaction(() async {
+      final row = await _db
+          .into(_db.lists)
+          .insertReturning(
+            ListsCompanion.insert(
+              name: name,
+              color: color,
+              parentId: Value(parentId),
+              favourite: Value(favourite),
+              sortOrder: await _nextOrder(_db.lists, _db.lists.sortOrder),
+            ),
+          );
+      return _toList(row);
+    }),
+  );
+
+  @override
+  Future<Section> addSection({required int listId, required String name}) =>
+      _guard(
+        () => _db.transaction(() async {
+          final row = await _db
+              .into(_db.sections)
+              .insertReturning(
+                SectionsCompanion.insert(
+                  listId: listId,
+                  name: name,
+                  sortOrder: await _nextOrder(
+                    _db.sections,
+                    _db.sections.sortOrder,
+                  ),
+                ),
+              );
+          return _toSection(row);
+        }),
+      );
+
+  @override
+  Future<Label> addLabel(String name) => _guard(() async {
+    final row = await _db
+        .into(_db.labels)
+        .insertReturning(LabelsCompanion.insert(name: name));
+    return Label(id: row.id, name: row.name);
   });
+
+  // ---- changing ----------------------------------------------------------
+
+  @override
+  Future<void> apply(Changes changes) => _guard(
+    () => _db.transaction(() async {
+      await _deleteTasks(changes.deleteTasks);
+      await (_db.delete(
+        _db.taskLabels,
+      )..where((x) => x.labelId.isIn(changes.deleteLabels))).go();
+      await (_db.delete(
+        _db.labels,
+      )..where((x) => x.id.isIn(changes.deleteLabels))).go();
+      await (_db.delete(
+        _db.sections,
+      )..where((x) => x.id.isIn(changes.deleteSections))).go();
+      await (_db.delete(
+        _db.lists,
+      )..where((x) => x.id.isIn(changes.deleteLists))).go();
+      for (final l in changes.saveLists) {
+        await _db.into(_db.lists).insertOnConflictUpdate(_list(l));
+      }
+      for (final s in changes.saveSections) {
+        await _db.into(_db.sections).insertOnConflictUpdate(_section(s));
+      }
+      for (final l in changes.saveLabels) {
+        await _db.into(_db.labels).insertOnConflictUpdate(_label(l));
+      }
+      for (final t in changes.saveTasks) {
+        await _saveTask(t);
+      }
+    }),
+  );
+
+  @override
+  Future<void> update(Task task) => apply(Changes(saveTasks: [task]));
+
+  @override
+  Future<void> delete(int id) => apply(Changes(deleteTasks: {id}));
+
+  @override
+  Future<void> restore(Task task) => apply(Changes(saveTasks: [task]));
+
+  @override
+  Future<void> replaceAll(Snapshot data) => _guard(
+    () => _db.transaction(() async {
+      for (final table in [
+        _db.taskLabels,
+        _db.tasks,
+        _db.labels,
+        _db.sections,
+        _db.lists,
+      ]) {
+        await _db.delete(table as TableInfo<Table, dynamic>).go();
+      }
+      await _db.batch((b) {
+        b.insertAll(_db.lists, data.lists.map(_list).toList());
+        b.insertAll(_db.sections, data.sections.map(_section).toList());
+        b.insertAll(_db.labels, data.labels.map(_label).toList());
+        b.insertAll(_db.tasks, data.tasks.map(_task).toList());
+        b.insertAll(_db.taskLabels, [
+          for (final t in data.tasks)
+            for (final id in t.labelIds)
+              TaskLabelsCompanion.insert(taskId: t.id, labelId: id),
+        ]);
+      });
+    }),
+  );
 }

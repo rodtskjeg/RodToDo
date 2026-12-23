@@ -1,5 +1,8 @@
 import 'package:flutter/foundation.dart';
 
+/// How important a task is. Stored by index: add new values at the end only.
+enum Priority { none, low, medium, high }
+
 /// A single to-do item. Immutable; use [copyWith] to change it.
 @immutable
 class Task {
@@ -11,8 +14,15 @@ class Task {
     this.done = false,
     this.dueDate,
     this.note,
-    this.highPriority = false,
+    this.priority = Priority.none,
+    this.listId,
+    this.sectionId,
+    this.parentId,
+    this.labelIds = const {},
   });
+
+  /// Levels of sub-tasks allowed below a task.
+  static const maxSubtaskLevels = 4;
 
   final int id;
   final String title;
@@ -23,25 +33,42 @@ class Task {
   /// Calendar day the task is due, without time of day.
   final DateTime? dueDate;
   final String? note;
-  final bool highPriority;
+  final Priority priority;
+
+  /// Null means the Inbox.
+  final int? listId;
+  final int? sectionId;
+
+  /// The task this one is a sub-task of.
+  final int? parentId;
+  final Set<int> labelIds;
 
   Task copyWith({
+    int? id,
     String? title,
     bool? done,
     int? sortOrder,
     DateTime? Function()? dueDate,
     String? Function()? note,
-    bool? highPriority,
+    Priority? priority,
+    int? Function()? listId,
+    int? Function()? sectionId,
+    int? Function()? parentId,
+    Set<int>? labelIds,
   }) {
     return Task(
-      id: id,
+      id: id ?? this.id,
       title: title ?? this.title,
       done: done ?? this.done,
       createdAt: createdAt,
       sortOrder: sortOrder ?? this.sortOrder,
       dueDate: dueDate != null ? dueDate() : this.dueDate,
       note: note != null ? note() : this.note,
-      highPriority: highPriority ?? this.highPriority,
+      priority: priority ?? this.priority,
+      listId: listId != null ? listId() : this.listId,
+      sectionId: sectionId != null ? sectionId() : this.sectionId,
+      parentId: parentId != null ? parentId() : this.parentId,
+      labelIds: labelIds ?? this.labelIds,
     );
   }
 
@@ -55,7 +82,11 @@ class Task {
       other.sortOrder == sortOrder &&
       other.dueDate == dueDate &&
       other.note == note &&
-      other.highPriority == highPriority;
+      other.priority == priority &&
+      other.listId == listId &&
+      other.sectionId == sectionId &&
+      other.parentId == parentId &&
+      setEquals(other.labelIds, labelIds);
 
   @override
   int get hashCode => Object.hash(
@@ -66,7 +97,11 @@ class Task {
     sortOrder,
     dueDate,
     note,
-    highPriority,
+    priority,
+    listId,
+    sectionId,
+    parentId,
+    Object.hashAllUnordered(labelIds),
   );
 
   @override
@@ -80,11 +115,19 @@ class TaskDraft {
     required this.title,
     this.dueDate,
     this.note,
-    this.highPriority = false,
+    this.priority = Priority.none,
+    this.listId,
+    this.sectionId,
+    this.parentId,
+    this.labelIds = const {},
   });
 
   final String title;
   final DateTime? dueDate;
   final String? note;
-  final bool highPriority;
+  final Priority priority;
+  final int? listId;
+  final int? sectionId;
+  final int? parentId;
+  final Set<int> labelIds;
 }

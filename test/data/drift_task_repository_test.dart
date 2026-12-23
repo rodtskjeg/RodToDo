@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:to_do_app/data/db/app_database.dart';
 import 'package:to_do_app/data/repositories/drift_task_repository.dart';
 import 'package:to_do_app/data/repositories/task_repository.dart';
+import 'package:to_do_app/domain/organise.dart';
 import 'package:to_do_app/domain/task.dart';
 
 void main() {
@@ -21,14 +22,19 @@ void main() {
     final due = DateTime(2026, 12, 24);
     await repo.add(const TaskDraft(title: 'first'));
     await repo.add(
-      TaskDraft(title: 'second', dueDate: due, note: 'n', highPriority: true),
+      TaskDraft(
+        title: 'second',
+        dueDate: due,
+        note: 'n',
+        priority: Priority.high,
+      ),
     );
 
     final all = await repo.fetchAll();
     expect(all.map((t) => t.title), ['first', 'second']);
     expect(all[1].dueDate, due);
     expect(all[1].note, 'n');
-    expect(all[1].highPriority, isTrue);
+    expect(all[1].priority, Priority.high);
     expect(all[0].sortOrder, lessThan(all[1].sortOrder));
   });
 
@@ -44,29 +50,15 @@ void main() {
     expect((await repo.fetchAll()).single.id, t.id);
   });
 
-  test('reorder saves the new order', () async {
-    final a = await repo.add(const TaskDraft(title: 'a'));
-    final b = await repo.add(const TaskDraft(title: 'b'));
-    final c = await repo.add(const TaskDraft(title: 'c'));
-    await repo.reorder([c.id, a.id, b.id]);
-    expect((await repo.fetchAll()).map((t) => t.title), ['c', 'a', 'b']);
-  });
-
-  test('deleteCompleted removes and returns only done tasks', () async {
-    final a = await repo.add(const TaskDraft(title: 'a'));
-    await repo.add(const TaskDraft(title: 'b'));
-    await repo.update(a.copyWith(done: true));
-
-    final removed = await repo.deleteCompleted();
-    expect(removed.single.title, 'a');
-    expect((await repo.fetchAll()).single.title, 'b');
-  });
-
   test('replaceAll swaps the whole list', () async {
     await repo.add(const TaskDraft(title: 'old'));
-    await repo.replaceAll([
-      Task(id: 7, title: 'new', createdAt: DateTime(2026), sortOrder: 0),
-    ]);
+    await repo.replaceAll(
+      Snapshot(
+        tasks: [
+          Task(id: 7, title: 'new', createdAt: DateTime(2026), sortOrder: 0),
+        ],
+      ),
+    );
     final all = await repo.fetchAll();
     expect(all.single.id, 7);
     expect(all.single.title, 'new');
@@ -78,5 +70,86 @@ void main() {
       repo.add(const TaskDraft(title: '')),
       throwsA(isA<StorageException>()),
     );
+  });
+
+  group('organise', () {
+    test('lists, sections and labels round-trip', () async {
+      final home = await repo.addList(name: 'Home', color: ListColor.mint);
+      final attic = await repo.addList(
+        name: 'Attic',
+        color: ListColor.rose,
+        parentId: home.id,
+        favourite: true,
+      );
+      final section = await repo.addSection(listId: attic.id, name: 'Boxes');
+      final heavy = await repo.addLabel('heavy');
+      final task = await repo.add(
+        TaskDraft(
+          title: 'Carry the box',
+          priority: Priority.medium,
+          listId: attic.id,
+          sectionId: section.id,
+          labelIds: {heavy.id},
+        ),
+      );
+      final sub = await repo.add(
+        TaskDraft(title: 'Find gloves', parentId: task.id),
+      );
+
+      final data = await repo.fetchSnapshot();
+      expect(data.lists, [home, attic]);
+      expect(data.sections, [section]);
+      expect(data.labels, [heavy]);
+      expect(data.tasks, [task, sub]);
+      expect(data.tasks.first.labelIds, {heavy.id});
+      expect(attic.sortOrder, greaterThan(home.sortOrder));
+    });
+
+    test('update and restore keep the labels', () async {
+      final a = await repo.addLabel('a'), b = await repo.addLabel('b');
+      final t = await repo.add(TaskDraft(title: 't', labelIds: {a.id, b.id}));
+      await repo.update(t.copyWith(labelIds: {b.id}));
+      expect((await repo.fetchAll()).single.labelIds, {b.id});
+      await repo.delete(t.id);
+      await repo.restore(t);
+      expect((await repo.fetchAll()).single.labelIds, {a.id, b.id});
+    });
+
+    test('apply saves and deletes together', () async {
+      final list = await repo.addList(name: 'Old', color: ListColor.blue);
+      final gone = await repo.add(const TaskDraft(title: 'gone'));
+      final kept = await repo.add(const TaskDraft(title: 'kept'));
+      await repo.apply(
+        Changes(
+          saveLists: [list.copyWith(name: 'New')],
+          saveTasks: [kept.copyWith(listId: () => list.id)],
+          deleteTasks: {gone.id},
+        ),
+      );
+      final data = await repo.fetchSnapshot();
+      expect(data.lists.single.name, 'New');
+      expect(data.tasks.single.title, 'kept');
+      expect(data.tasks.single.listId, list.id);
+    });
+
+    test('a failing apply changes nothing', () async {
+      final t = await repo.add(const TaskDraft(title: 'safe'));
+      final list = await repo.addList(name: 'Safe', color: ListColor.blue);
+      await expectLater(
+        repo.apply(
+          Changes(
+            deleteLists: {list.id},
+            saveTasks: [
+              t.copyWith(title: 'changed'),
+              t.copyWith(id: 99, title: ''), // breaks the length rule
+            ],
+          ),
+        ),
+        throwsA(isA<StorageException>()),
+      );
+      final data = await repo.fetchSnapshot();
+      expect(data.tasks, [t]);
+      expect(data.lists, [list]);
+    });
   });
 }

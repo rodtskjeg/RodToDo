@@ -19,7 +19,7 @@ Task task(
   title: title,
   done: done,
   dueDate: due,
-  highPriority: high,
+  priority: high ? Priority.high : Priority.none,
   createdAt: DateTime(2026, 12, 1),
   sortOrder: id,
 );
@@ -65,9 +65,11 @@ void main() {
 
     testWidgets('All splits open and completed tasks', (tester) async {
       await start(tester, tasks: sample);
-      await tester.tap(find.text('All'));
+      await tester.tap(find.text('Lists'));
       await tester.pumpAndSettle();
-      expect(find.text('All tasks'), findsOneWidget);
+      await tester.tap(find.text('All tasks'));
+      await tester.pumpAndSettle();
+      expect(find.text('All tasks'), findsWidgets);
       expect(find.text('COMPLETED · 1'), findsOneWidget);
       expect(find.text('1 of 3 done'), findsOneWidget);
     });
@@ -207,7 +209,7 @@ void main() {
     testWidgets('German strings fit', (tester) async {
       await start(tester, tasks: sample, locale: const Locale('de'));
       expect(find.text('Überfällig · Gestern'), findsOneWidget);
-      await tester.tap(find.text('Alle'));
+      await tester.tap(find.text('Listen'));
       await tester.pumpAndSettle();
       expect(find.text('Alle Aufgaben'), findsOneWidget);
       await tester.tap(find.text('Demnächst'));
@@ -219,7 +221,7 @@ void main() {
     testWidgets('Russian strings render with plural forms', (tester) async {
       await start(tester, tasks: sample, locale: const Locale('ru'));
       expect(find.textContaining('2 открыты'), findsOneWidget);
-      await tester.tap(find.text('Все'));
+      await tester.tap(find.text('Списки'));
       await tester.pumpAndSettle();
       expect(find.text('Все задачи'), findsOneWidget);
       expect(tester.takeException(), isNull);

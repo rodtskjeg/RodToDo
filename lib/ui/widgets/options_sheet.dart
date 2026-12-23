@@ -4,10 +4,16 @@ import '../../l10n/app_localizations.dart';
 import '../theme/rod_colors.dart';
 
 class Option<T> {
-  const Option(this.value, this.label, {this.icon});
+  const Option(this.value, this.label, {this.icon, this.dot, this.depth = 0});
   final T value;
   final String label;
   final IconData? icon;
+
+  /// Colour dot shown instead of an icon, for lists.
+  final Color? dot;
+
+  /// Indents sub-lists.
+  final int depth;
 }
 
 /// A bottom sheet with a short list of choices. Returns the chosen option,
@@ -21,6 +27,7 @@ Future<Option<T>?> showOptionsSheet<T>(
   final c = context.rod;
   return showModalBottomSheet<Option<T>>(
     context: context,
+    isScrollControlled: true,
     useSafeArea: true,
     barrierColor: c.scrim,
     builder: (context) => Material(
@@ -33,7 +40,7 @@ Future<Option<T>?> showOptionsSheet<T>(
       ),
       child: SafeArea(
         top: false,
-        child: Padding(
+        child: SingleChildScrollView(
           padding: const EdgeInsets.fromLTRB(8, 18, 8, 8),
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -45,7 +52,18 @@ Future<Option<T>?> showOptionsSheet<T>(
               ),
               for (final o in options)
                 ListTile(
-                  leading: o.icon == null ? null : Icon(o.icon, color: c.icon),
+                  contentPadding: EdgeInsets.only(
+                    left: 16 + o.depth * 28,
+                    right: 16,
+                  ),
+                  leading: o.dot != null
+                      ? SizedBox(
+                          width: 24,
+                          child: Icon(Icons.circle, size: 12, color: o.dot),
+                        )
+                      : o.icon == null
+                      ? null
+                      : Icon(o.icon, color: c.icon),
                   title: Text(o.label, style: context.text.bodyLarge),
                   trailing: o.value == selected && selected != null
                       ? Icon(Icons.check_rounded, color: c.accent)

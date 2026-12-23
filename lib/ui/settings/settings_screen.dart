@@ -9,6 +9,7 @@ import 'package:path_provider/path_provider.dart';
 import 'package:provider/provider.dart';
 import 'package:share_plus/share_plus.dart';
 
+import '../../app_config.dart';
 import '../../l10n/app_localizations.dart';
 import '../tasks/task_list_view_model.dart';
 import '../theme/rod_colors.dart';
@@ -83,6 +84,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
   Future<void> _export(Rect origin) async {
     final l = AppLocalizations.of(context);
+    final app = context.config.name;
     final json = context.read<TaskListViewModel>().exportJson();
     final dir = await getTemporaryDirectory();
     final now = DateTime.now();
@@ -93,7 +95,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
     await SharePlus.instance.share(
       ShareParams(
         files: [XFile(file.path, mimeType: 'application/json')],
-        subject: l.exportSubject,
+        subject: l.exportSubject(app),
         sharePositionOrigin: origin,
       ),
     );
@@ -101,6 +103,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
   Future<void> _import() async {
     final l = AppLocalizations.of(context);
+    final app = context.config.name;
     final vm = context.read<TaskListViewModel>();
     final files = await FilePicker.pickFiles(
       type: FileType.custom,
@@ -111,7 +114,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
     try {
       text = utf8.decode(await files.single.readAsBytes());
     } catch (_) {
-      _snack(l.importFailed);
+      _snack(l.importFailed(app));
       return;
     }
     if (!mounted) return;
@@ -212,13 +215,13 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   value: 'MIT',
                   onTap: () => showLicensePage(
                     context: context,
-                    applicationName: l.appTitle,
+                    applicationName: context.config.name,
                     applicationVersion: _version,
                   ),
                 ),
               ]),
               Text(
-                l.privacyNote,
+                l.privacyNote(context.config.name),
                 textAlign: TextAlign.center,
                 style: context.text.bodySmall!.copyWith(color: c.textSecondary),
               ),
@@ -244,6 +247,7 @@ Future<void> confirmAndImport(
   String json,
 ) async {
   final l = AppLocalizations.of(context);
+  final app = context.config.name;
   final messenger = ScaffoldMessenger.of(context);
   void snack(String text) => messenger
     ..hideCurrentSnackBar()
@@ -253,7 +257,7 @@ Future<void> confirmAndImport(
   try {
     parsed = (jsonDecode(json) as Map)['tasks'] as List;
   } catch (_) {
-    snack(l.importFailed);
+    snack(l.importFailed(app));
     return;
   }
   final ok = await showDialog<bool>(
@@ -277,6 +281,6 @@ Future<void> confirmAndImport(
   try {
     if (await vm.importJson(json)) snack(l.importDone(vm.tasks.length));
   } on FormatException {
-    snack(l.importFailed);
+    snack(l.importFailed(app));
   }
 }

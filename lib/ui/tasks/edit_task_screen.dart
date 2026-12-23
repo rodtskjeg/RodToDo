@@ -18,6 +18,7 @@ import '../widgets/page_header.dart';
 import '../widgets/options_sheet.dart';
 import '../widgets/rod_checkbox.dart';
 import '../widgets/rod_sheet.dart';
+import 'comments_section.dart';
 import 'pickers.dart';
 import 'schedule_pickers.dart';
 import 'task_actions.dart';
@@ -368,6 +369,9 @@ class _EditTaskScreenState extends State<EditTaskScreen>
                   ],
                 ),
                 ..._subtasks(task),
+                if (context.config.comments ||
+                    vm.commentsOf(task.id).isNotEmpty)
+                  CommentsSection(task: task, snack: snack),
                 const SizedBox(height: RodSpace.lg),
                 OutlinedButton.icon(
                   onPressed: () {

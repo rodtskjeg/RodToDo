@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import '../domain/extras.dart';
 import '../domain/organise.dart';
 import '../domain/repeat.dart';
 import '../domain/task.dart';
@@ -8,16 +9,19 @@ import '../domain/task_query.dart';
 /// JSON format for export and import.
 ///
 /// ```json
-/// {"app": "RodToDo", "version": 4, "exportedAt": "...",
+/// {"app": "RodToDo", "version": 5, "exportedAt": "...",
 ///  "lists": [...], "sections": [...], "labels": [...], "filters": [...],
+///  "completions": [...], "comments": [...], "templates": [...],
 ///  "tasks": [...]}
 /// ```
 ///
 /// Older files still import. Version 1 holds only tasks, which land in the
 /// Inbox; version 2 has no times, repeats, deadlines or reminders;
-/// version 3 has no saved filters.
+/// version 3 has no saved filters; version 4 has
+/// no history, comments or templates. Attached files are not in the export,
+/// only their names.
 abstract final class TaskJson {
-  static const version = 4;
+  static const version = 5;
 
   static String encode(Snapshot data, {required DateTime exportedAt}) {
     return const JsonEncoder.withIndent('  ').convert({
@@ -57,6 +61,30 @@ abstract final class TaskJson {
             'query': f.query.toJson(),
             'sortOrder': f.sortOrder,
           },
+      ],
+      'completions': [
+        for (final c in data.completions)
+          {
+            'id': c.id,
+            'taskId': c.taskId,
+            'title': c.title,
+            'at': c.at.toUtc().toIso8601String(),
+          },
+      ],
+      'comments': [
+        for (final c in data.comments)
+          {
+            'id': c.id,
+            'taskId': c.taskId,
+            'createdAt': c.createdAt.toUtc().toIso8601String(),
+            'text': c.text,
+            'file': c.file,
+            'fileName': c.fileName,
+          },
+      ],
+      'templates': [
+        for (final t in data.templates)
+          {'id': t.id, 'name': t.name, 'content': t.content},
       ],
       'tasks': [for (final t in data.tasks) _taskToJson(t)],
     });
@@ -108,6 +136,34 @@ abstract final class TaskJson {
               name: _name(j['name']),
               query: TaskQuery.fromJson(j['query']),
               sortOrder: j['sortOrder'] as int,
+            ),
+          ),
+          completions: read(
+            'completions',
+            (j) => Completion(
+              id: j['id'] as int,
+              taskId: j['taskId'] as int,
+              title: _name(j['title']),
+              at: DateTime.parse(j['at'] as String),
+            ),
+          ),
+          comments: read(
+            'comments',
+            (j) => Comment(
+              id: j['id'] as int,
+              taskId: j['taskId'] as int,
+              createdAt: DateTime.parse(j['createdAt'] as String),
+              text: j['text'] as String? ?? '',
+              file: j['file'] as String?,
+              fileName: j['fileName'] as String?,
+            ),
+          ),
+          templates: read(
+            'templates',
+            (j) => ListTemplate(
+              id: j['id'] as int,
+              name: _name(j['name']),
+              content: j['content'] as String,
             ),
           ),
           tasks: read('tasks', _taskFromJson),
@@ -235,6 +291,12 @@ abstract final class TaskJson {
       sections: sections,
       labels: data.labels,
       filters: data.filters,
+      completions: data.completions,
+      comments: [
+        for (final c in data.comments)
+          if (taskParents.containsKey(c.taskId)) c,
+      ],
+      templates: data.templates,
       tasks: tasks,
     );
   }

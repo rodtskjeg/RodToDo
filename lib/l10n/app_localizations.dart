@@ -1626,6 +1626,276 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count, plural, =1{1 task changed} other{{count} tasks changed}}'**
   String tasksChanged(int count);
+
+  /// No description provided for @accentLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Colour'**
+  String get accentLabel;
+
+  /// No description provided for @accentDefault.
+  ///
+  /// In en, this message translates to:
+  /// **'Standard'**
+  String get accentDefault;
+
+  /// No description provided for @colourTeal.
+  ///
+  /// In en, this message translates to:
+  /// **'Teal'**
+  String get colourTeal;
+
+  /// No description provided for @swipesSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Swipes'**
+  String get swipesSection;
+
+  /// No description provided for @swipeRightLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Swipe right'**
+  String get swipeRightLabel;
+
+  /// No description provided for @swipeLeftLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Swipe left'**
+  String get swipeLeftLabel;
+
+  /// No description provided for @swipeNothing.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing'**
+  String get swipeNothing;
+
+  /// No description provided for @backupsLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Backups'**
+  String get backupsLabel;
+
+  /// No description provided for @backupsDaily.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily, on this phone'**
+  String get backupsDaily;
+
+  /// No description provided for @noBackups.
+  ///
+  /// In en, this message translates to:
+  /// **'There are no backups yet.'**
+  String get noBackups;
+
+  /// No description provided for @backupFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing was replaced, because your current tasks could not be backed up first.'**
+  String get backupFailed;
+
+  /// No description provided for @progressTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Progress'**
+  String get progressTitle;
+
+  /// No description provided for @doneToday.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} done today'**
+  String doneToday(int count);
+
+  /// No description provided for @streakDays.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{Reach your goal to start a streak} =1{1 day in a row} other{{count} days in a row}}'**
+  String streakDays(int count);
+
+  /// No description provided for @last7Days.
+  ///
+  /// In en, this message translates to:
+  /// **'Last 7 days'**
+  String get last7Days;
+
+  /// No description provided for @goalLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily goal'**
+  String get goalLabel;
+
+  /// No description provided for @goalOff.
+  ///
+  /// In en, this message translates to:
+  /// **'No goal'**
+  String get goalOff;
+
+  /// No description provided for @goalLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Line: goal of {count} a day'**
+  String goalLine(int count);
+
+  /// No description provided for @historyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'History'**
+  String get historyTitle;
+
+  /// No description provided for @clearHistory.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear'**
+  String get clearHistory;
+
+  /// No description provided for @historyCleared.
+  ///
+  /// In en, this message translates to:
+  /// **'History cleared'**
+  String get historyCleared;
+
+  /// No description provided for @historyEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing completed yet'**
+  String get historyEmptyTitle;
+
+  /// No description provided for @historyEmptyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Completed tasks appear here, even after you delete them.'**
+  String get historyEmptyBody;
+
+  /// No description provided for @commentsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Comments and files'**
+  String get commentsTitle;
+
+  /// No description provided for @commentLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Comment'**
+  String get commentLabel;
+
+  /// No description provided for @addComment.
+  ///
+  /// In en, this message translates to:
+  /// **'Add comment'**
+  String get addComment;
+
+  /// No description provided for @attachFile.
+  ///
+  /// In en, this message translates to:
+  /// **'Attach file'**
+  String get attachFile;
+
+  /// No description provided for @attachFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The file could not be attached.'**
+  String get attachFailed;
+
+  /// No description provided for @fileMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'This file is not on this phone.'**
+  String get fileMissing;
+
+  /// No description provided for @deleteComment.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete comment'**
+  String get deleteComment;
+
+  /// No description provided for @commentDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Comment deleted'**
+  String get commentDeleted;
+
+  /// No description provided for @templatesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Templates'**
+  String get templatesTitle;
+
+  /// No description provided for @templatesSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap one to make a new list from it.'**
+  String get templatesSubtitle;
+
+  /// No description provided for @ownTemplates.
+  ///
+  /// In en, this message translates to:
+  /// **'Your templates'**
+  String get ownTemplates;
+
+  /// No description provided for @builtInTemplates.
+  ///
+  /// In en, this message translates to:
+  /// **'Ready to use'**
+  String get builtInTemplates;
+
+  /// No description provided for @saveAsTemplate.
+  ///
+  /// In en, this message translates to:
+  /// **'Save as template'**
+  String get saveAsTemplate;
+
+  /// No description provided for @templateSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Template “{name}” saved'**
+  String templateSaved(String name);
+
+  /// No description provided for @deleteTemplate.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete template “{name}”'**
+  String deleteTemplate(String name);
+
+  /// No description provided for @templateTrip.
+  ///
+  /// In en, this message translates to:
+  /// **'Trip'**
+  String get templateTrip;
+
+  /// No description provided for @templateTripTasks.
+  ///
+  /// In en, this message translates to:
+  /// **'# Before\n- Book the journey\n- Book a place to stay\n- Check passport and papers\n# Pack\n- Clothes\n- Chargers\n- Medicine\n# Last day\n- Empty the fridge\n- Turn off lights and heating'**
+  String get templateTripTasks;
+
+  /// No description provided for @templateEvent.
+  ///
+  /// In en, this message translates to:
+  /// **'Event'**
+  String get templateEvent;
+
+  /// No description provided for @templateEventTasks.
+  ///
+  /// In en, this message translates to:
+  /// **'# Plan\n- Choose a date\n- Write the guest list\n- Send invitations\n# Place and food\n- Find a place\n- Order food and drinks\n# On the day\n- Set up the room\n- Welcome the guests'**
+  String get templateEventTasks;
+
+  /// No description provided for @templateReview.
+  ///
+  /// In en, this message translates to:
+  /// **'Weekly review'**
+  String get templateReview;
+
+  /// No description provided for @templateReviewTasks.
+  ///
+  /// In en, this message translates to:
+  /// **'- Empty the Inbox\n- Look at what is overdue\n- Check the next seven days\n- Choose three goals for the week'**
+  String get templateReviewTasks;
+
+  /// No description provided for @widgetEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing left for today'**
+  String get widgetEmpty;
 }
 
 class _AppLocalizationsDelegate

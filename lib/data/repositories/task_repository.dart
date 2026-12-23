@@ -1,3 +1,4 @@
+import '../../domain/extras.dart';
 import '../../domain/organise.dart';
 import '../../domain/task.dart';
 import '../../domain/task_query.dart';
@@ -25,7 +26,33 @@ class Changes {
     this.deleteTasks = const {},
     this.saveFilters = const [],
     this.deleteFilters = const {},
+    this.saveCompletions = const [],
+    this.deleteCompletions = const {},
+    this.saveComments = const [],
+    this.deleteComments = const {},
+    this.saveTemplates = const [],
+    this.deleteTemplates = const {},
   });
+
+  /// The same changes that also delete the comments [ids].
+  Changes withoutComments(Set<int> ids) => Changes(
+    saveLists: saveLists,
+    saveSections: saveSections,
+    saveLabels: saveLabels,
+    saveTasks: saveTasks,
+    deleteLists: deleteLists,
+    deleteSections: deleteSections,
+    deleteLabels: deleteLabels,
+    deleteTasks: deleteTasks,
+    saveFilters: saveFilters,
+    deleteFilters: deleteFilters,
+    saveCompletions: saveCompletions,
+    deleteCompletions: deleteCompletions,
+    saveComments: saveComments,
+    deleteComments: {...deleteComments, ...ids},
+    saveTemplates: saveTemplates,
+    deleteTemplates: deleteTemplates,
+  );
 
   final List<TaskList> saveLists;
   final List<Section> saveSections;
@@ -34,6 +61,10 @@ class Changes {
   final Set<int> deleteLists, deleteSections, deleteLabels, deleteTasks;
   final List<SavedFilter> saveFilters;
   final Set<int> deleteFilters;
+  final List<Completion> saveCompletions;
+  final List<Comment> saveComments;
+  final List<ListTemplate> saveTemplates;
+  final Set<int> deleteCompletions, deleteComments, deleteTemplates;
 }
 
 /// Source of truth for tasks. Every method throws [StorageException] on

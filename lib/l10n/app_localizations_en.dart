@@ -1004,4 +1004,161 @@ class AppLocalizationsEn extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get accentLabel => 'Colour';
+
+  @override
+  String get accentDefault => 'Standard';
+
+  @override
+  String get colourTeal => 'Teal';
+
+  @override
+  String get swipesSection => 'Swipes';
+
+  @override
+  String get swipeRightLabel => 'Swipe right';
+
+  @override
+  String get swipeLeftLabel => 'Swipe left';
+
+  @override
+  String get swipeNothing => 'Nothing';
+
+  @override
+  String get backupsLabel => 'Backups';
+
+  @override
+  String get backupsDaily => 'Daily, on this phone';
+
+  @override
+  String get noBackups => 'There are no backups yet.';
+
+  @override
+  String get backupFailed =>
+      'Nothing was replaced, because your current tasks could not be backed up first.';
+
+  @override
+  String get progressTitle => 'Progress';
+
+  @override
+  String doneToday(int count) {
+    return '$count done today';
+  }
+
+  @override
+  String streakDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count days in a row',
+      one: '1 day in a row',
+      zero: 'Reach your goal to start a streak',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get last7Days => 'Last 7 days';
+
+  @override
+  String get goalLabel => 'Daily goal';
+
+  @override
+  String get goalOff => 'No goal';
+
+  @override
+  String goalLine(int count) {
+    return 'Line: goal of $count a day';
+  }
+
+  @override
+  String get historyTitle => 'History';
+
+  @override
+  String get clearHistory => 'Clear';
+
+  @override
+  String get historyCleared => 'History cleared';
+
+  @override
+  String get historyEmptyTitle => 'Nothing completed yet';
+
+  @override
+  String get historyEmptyBody =>
+      'Completed tasks appear here, even after you delete them.';
+
+  @override
+  String get commentsTitle => 'Comments and files';
+
+  @override
+  String get commentLabel => 'Comment';
+
+  @override
+  String get addComment => 'Add comment';
+
+  @override
+  String get attachFile => 'Attach file';
+
+  @override
+  String get attachFailed => 'The file could not be attached.';
+
+  @override
+  String get fileMissing => 'This file is not on this phone.';
+
+  @override
+  String get deleteComment => 'Delete comment';
+
+  @override
+  String get commentDeleted => 'Comment deleted';
+
+  @override
+  String get templatesTitle => 'Templates';
+
+  @override
+  String get templatesSubtitle => 'Tap one to make a new list from it.';
+
+  @override
+  String get ownTemplates => 'Your templates';
+
+  @override
+  String get builtInTemplates => 'Ready to use';
+
+  @override
+  String get saveAsTemplate => 'Save as template';
+
+  @override
+  String templateSaved(String name) {
+    return 'Template “$name” saved';
+  }
+
+  @override
+  String deleteTemplate(String name) {
+    return 'Delete template “$name”';
+  }
+
+  @override
+  String get templateTrip => 'Trip';
+
+  @override
+  String get templateTripTasks =>
+      '# Before\n- Book the journey\n- Book a place to stay\n- Check passport and papers\n# Pack\n- Clothes\n- Chargers\n- Medicine\n# Last day\n- Empty the fridge\n- Turn off lights and heating';
+
+  @override
+  String get templateEvent => 'Event';
+
+  @override
+  String get templateEventTasks =>
+      '# Plan\n- Choose a date\n- Write the guest list\n- Send invitations\n# Place and food\n- Find a place\n- Order food and drinks\n# On the day\n- Set up the room\n- Welcome the guests';
+
+  @override
+  String get templateReview => 'Weekly review';
+
+  @override
+  String get templateReviewTasks =>
+      '- Empty the Inbox\n- Look at what is overdue\n- Check the next seven days\n- Choose three goals for the week';
+
+  @override
+  String get widgetEmpty => 'Nothing left for today';
 }

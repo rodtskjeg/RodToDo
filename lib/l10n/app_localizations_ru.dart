@@ -1043,4 +1043,164 @@ class AppLocalizationsRu extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get accentLabel => 'Цвет';
+
+  @override
+  String get accentDefault => 'Стандартный';
+
+  @override
+  String get colourTeal => 'Бирюзовый';
+
+  @override
+  String get swipesSection => 'Смахивания';
+
+  @override
+  String get swipeRightLabel => 'Вправо';
+
+  @override
+  String get swipeLeftLabel => 'Влево';
+
+  @override
+  String get swipeNothing => 'Ничего';
+
+  @override
+  String get backupsLabel => 'Резервные копии';
+
+  @override
+  String get backupsDaily => 'Ежедневно, на этом телефоне';
+
+  @override
+  String get noBackups => 'Резервных копий пока нет.';
+
+  @override
+  String get backupFailed =>
+      'Ничего не заменено: не удалось сначала сохранить текущие задачи.';
+
+  @override
+  String get progressTitle => 'Прогресс';
+
+  @override
+  String doneToday(int count) {
+    return 'Сегодня выполнено: $count';
+  }
+
+  @override
+  String streakDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count дня подряд',
+      many: '$count дней подряд',
+      few: '$count дня подряд',
+      one: '$count день подряд',
+      zero: 'Достигните цели, чтобы начать серию',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get last7Days => 'Последние 7 дней';
+
+  @override
+  String get goalLabel => 'Цель на день';
+
+  @override
+  String get goalOff => 'Без цели';
+
+  @override
+  String goalLine(int count) {
+    return 'Линия: цель $count в день';
+  }
+
+  @override
+  String get historyTitle => 'История';
+
+  @override
+  String get clearHistory => 'Очистить';
+
+  @override
+  String get historyCleared => 'История очищена';
+
+  @override
+  String get historyEmptyTitle => 'Пока ничего не выполнено';
+
+  @override
+  String get historyEmptyBody =>
+      'Выполненные задачи появятся здесь и останутся после удаления.';
+
+  @override
+  String get commentsTitle => 'Комментарии и файлы';
+
+  @override
+  String get commentLabel => 'Комментарий';
+
+  @override
+  String get addComment => 'Добавить комментарий';
+
+  @override
+  String get attachFile => 'Прикрепить файл';
+
+  @override
+  String get attachFailed => 'Не удалось прикрепить файл.';
+
+  @override
+  String get fileMissing => 'Этого файла нет на телефоне.';
+
+  @override
+  String get deleteComment => 'Удалить комментарий';
+
+  @override
+  String get commentDeleted => 'Комментарий удалён';
+
+  @override
+  String get templatesTitle => 'Шаблоны';
+
+  @override
+  String get templatesSubtitle =>
+      'Нажмите, чтобы создать из шаблона новый список.';
+
+  @override
+  String get ownTemplates => 'Ваши шаблоны';
+
+  @override
+  String get builtInTemplates => 'Готовые шаблоны';
+
+  @override
+  String get saveAsTemplate => 'Сохранить как шаблон';
+
+  @override
+  String templateSaved(String name) {
+    return 'Шаблон «$name» сохранён';
+  }
+
+  @override
+  String deleteTemplate(String name) {
+    return 'Удалить шаблон «$name»';
+  }
+
+  @override
+  String get templateTrip => 'Поездка';
+
+  @override
+  String get templateTripTasks =>
+      '# Заранее\n- Купить билеты\n- Забронировать жильё\n- Проверить паспорт и документы\n# Собрать\n- Одежда\n- Зарядные устройства\n- Лекарства\n# Последний день\n- Освободить холодильник\n- Выключить свет и отопление';
+
+  @override
+  String get templateEvent => 'Праздник';
+
+  @override
+  String get templateEventTasks =>
+      '# План\n- Выбрать дату\n- Составить список гостей\n- Разослать приглашения\n# Место и еда\n- Найти место\n- Заказать еду и напитки\n# В день праздника\n- Подготовить помещение\n- Встретить гостей';
+
+  @override
+  String get templateReview => 'Обзор недели';
+
+  @override
+  String get templateReviewTasks =>
+      '- Разобрать входящие\n- Посмотреть просроченное\n- Проверить ближайшие семь дней\n- Выбрать три цели на неделю';
+
+  @override
+  String get widgetEmpty => 'На сегодня всё готово';
 }

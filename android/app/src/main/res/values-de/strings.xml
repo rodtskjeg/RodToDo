@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_name">Heute</string>
+    <string name="widget_description">Deine Aufgaben für heute</string>
+    <string name="widget_overdue">Überfällig</string>
+</resources>

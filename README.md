@@ -11,13 +11,19 @@ A small offline to-do app for iPhone and Android, built with Flutter. Free to us
 ![Platforms](https://img.shields.io/badge/platforms-iOS%20%7C%20Android-555)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 
-[Features](#features) · [Screenshots](#screenshots) · [Getting started](#getting-started) · [Make it your own](docs/CUSTOMISE.md) · [How it's built](#how-its-built) · [Tests](#tests)
+[Download](#download) · [Features](#features) · [Screenshots](#screenshots) · [Getting started](#getting-started) · [Make it your own](docs/CUSTOMISE.md) · [How it's built](#how-its-built) · [Tests](#tests)
 
 <img src="docs/images/cover.jpg" alt="RodToDo in light and dark mode" width="100%">
 
 </div>
 
 RodToDo shows what is due today, what is coming up, and everything else. Tasks live in a SQLite database on your phone; RodToDo has no account and sends nothing to a server. The matte-glass design puts soft colour behind frosted cards, in a light and a dark theme. You can use it in English, German or Russian.
+
+## Download
+
+**Android 7 or newer:** open the [latest release](https://github.com/rodtskjeg/RodToDo/releases/latest) on your phone, download the APK and tap it. Android asks once whether your browser may install apps.
+
+**iPhone:** Apple only allows installs through the App Store or TestFlight, and RodToDo is not there yet. You can [build it yourself](#getting-started) with Xcode.
 
 ## Features
 
@@ -30,18 +36,23 @@ RodToDo shows what is due today, what is coming up, and everything else. Tasks l
 - **Find and filter.** Search titles and notes, narrow down by date, priority, list and label, and save the search as a filter.
 - **Your view.** Sort and group every list, show it as a board with columns to drag between, or open the calendar.
 - **Change many at once.** Press and hold a task, choose Select, then complete, move, date, label or delete them together.
-- **Swipe and undo.** Swipe right to complete, swipe left to delete. Completing, deleting and clearing finished tasks all offer Undo.
+- **Goals and history.** Set a daily goal, see the last seven days, and look up what you finished and when.
+- **Comments and files.** Add remarks, photos and documents to a task.
+- **Templates.** Start a list from a trip, an event or a weekly review, or save your own list as a template.
+- **Home-screen widget.** Today's tasks at a glance on Android and iPhone.
+- **Five more colours.** Choose the accent colour in the settings.
+- **Swipe and undo.** Swipe right to complete and left to delete, or choose other actions. Completing, deleting and clearing finished tasks all offer Undo.
 - **Edit in place.** Changes save as you make them, so the screen needs no Save button.
 - **Your own order.** Press and hold to drag tasks in All tasks, or use Move up and Move down from the menu.
-- **Export and import.** Share everything as a JSON file and restore them on another phone.
+- **Backups, export and import.** The app keeps seven daily backups on the phone. To move to another phone, share everything as a JSON file; attached files are not part of it.
 - **Accessible.** 48 px tap targets, screen reader actions for every row, WCAG contrast in both themes, and layouts that hold at 200% text size.
 
 ## Screenshots
 
-<img src="docs/images/screens-light.jpg" alt="Today, Upcoming, Edit task and Settings in light mode" width="100%">
-<img src="docs/images/screens-dark.jpg" alt="Today, Upcoming, Edit task and Settings in dark mode" width="100%">
+<img src="docs/images/screens-light.jpg" alt="Today, a list as a board, the calendar and progress in light mode" width="100%">
+<img src="docs/images/screens-dark.jpg" alt="Lists, search, a task and settings in dark mode" width="100%">
 
-We designed the app in Figma first: foundations, components, 24 screens in light and dark, and the app icon.
+The first screens, the components and the icon were designed in Figma. Later screens reuse those components.
 
 ## Getting started
 
@@ -62,7 +73,7 @@ fvm flutter run --dart-define=DEMO=true
 ```
 
 > [!TIP]
-> With `DEMO=true` you can also pass `--dart-define=SCREEN=upcoming` (or `lists`, `list`, `all`, `search`, `calendar`, `board`, `edit`, `settings`, `menu`) to open that screen at start. We took the screenshots above this way on the iOS simulator.
+> With `DEMO=true` you can also pass `--dart-define=SCREEN=upcoming` (or `lists`, `list`, `all`, `search`, `calendar`, `board`, `edit`, `settings`, `menu`, `progress`, `templates`) to open that screen at start. We took the screenshots above this way on the iOS simulator.
 
 ## How it's built
 
@@ -87,6 +98,7 @@ flowchart LR
 | Storage | `drift` (SQLite) |
 | Settings | `shared_preferences` |
 | Reminders | `flutter_local_notifications` |
+| Home-screen widget | `home_widget`, with Kotlin and SwiftUI views |
 | Translations | ARB files and `gen-l10n` (`lib/l10n`) |
 | Font | Inter, bundled under the SIL Open Font License |
 
@@ -113,9 +125,3 @@ CI runs format, analyze and tests on every pull request.
 
 > [!NOTE]
 > RodToDo targets iOS 15+ and Android 7+ (API 24). There is no web or desktop build.
-
-## Roadmap
-
-- Times, recurring tasks and reminders
-- Search, saved filters, board and calendar
-- Goals, templates and home-screen widgets

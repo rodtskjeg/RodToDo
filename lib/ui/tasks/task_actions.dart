@@ -5,11 +5,13 @@ import 'package:provider/provider.dart';
 
 import '../../app_config.dart';
 import '../../data/repositories/task_repository.dart' show Changes;
+import '../../data/settings_store.dart' show SwipeAction;
 import '../../domain/task.dart';
 import '../../domain/view_options.dart';
 import '../../l10n/app_localizations.dart';
 import '../core/dates.dart';
 import '../labels/label_picker_sheet.dart';
+import '../settings/settings_controller.dart';
 import '../theme/rod_colors.dart';
 import '../widgets/menu_item.dart';
 import '../widgets/options_sheet.dart';
@@ -370,6 +372,36 @@ mixin TaskActions<T extends StatefulWidget> on State<T> {
     );
   }
 
+  Swipe? _swipe(SwipeAction action, Task t) => switch (action) {
+    SwipeAction.none => null,
+    SwipeAction.complete => Swipe(
+      icon: t.done ? Icons.undo_rounded : Icons.check_rounded,
+      label: swipeName(l10n, action, done: t.done),
+      onAct: () => toggleTask(t),
+    ),
+    SwipeAction.date => Swipe(
+      icon: Icons.event_outlined,
+      label: swipeName(l10n, action),
+      onAct: () => setDue(t),
+    ),
+    SwipeAction.priority => Swipe(
+      icon: Icons.flag_outlined,
+      label: swipeName(l10n, action),
+      onAct: () => setPriority(t),
+    ),
+    SwipeAction.move => Swipe(
+      icon: Icons.arrow_forward_rounded,
+      label: swipeName(l10n, action),
+      onAct: () => moveToList(t),
+    ),
+    SwipeAction.delete => Swipe(
+      icon: Icons.delete_outline_rounded,
+      label: swipeName(l10n, action),
+      onAct: () => deleteTask(t),
+      deletes: true,
+    ),
+  };
+
   /// A task without gestures of its own, for example under the finger.
   Widget plainRow(Task t, {Key? key, VoidCallback? onTap}) => TaskRow(
     key: key,
@@ -433,9 +465,11 @@ mixin TaskActions<T extends StatefulWidget> on State<T> {
         child: swipe
             ? SwipeToAct(
                 itemKey: ValueKey('swipe-${t.id}'),
-                done: t.done,
-                onToggle: () => toggleTask(t),
-                onDelete: () => deleteTask(t),
+                right: _swipe(
+                  context.watch<SettingsController>().swipeRight,
+                  t,
+                ),
+                left: _swipe(context.watch<SettingsController>().swipeLeft, t),
                 child: row,
               )
             : row,
@@ -465,3 +499,13 @@ mixin TaskActions<T extends StatefulWidget> on State<T> {
       ),
   ];
 }
+
+String swipeName(AppLocalizations l, SwipeAction action, {bool done = false}) =>
+    switch (action) {
+      SwipeAction.complete => done ? l.swipeReopen : l.swipeComplete,
+      SwipeAction.date => l.menuSetDue,
+      SwipeAction.priority => l.menuSetPriority,
+      SwipeAction.move => l.menuMoveToList,
+      SwipeAction.delete => l.swipeDelete,
+      SwipeAction.none => l.swipeNothing,
+    };

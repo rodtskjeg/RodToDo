@@ -25,7 +25,7 @@ Task task(
   title: title,
   done: done,
   dueDate: dueIn == null ? null : DateTime(2026, 12, 22 + dueIn),
-  highPriority: high,
+  priority: high ? Priority.high : Priority.none,
   createdAt: DateTime(2026, 12, 1),
   sortOrder: id,
 );
@@ -70,13 +70,15 @@ void main() {
       expect(find.widgetWithText(RodChip, 'Tomorrow'), findsOneWidget);
       await tester.tap(find.widgetWithText(RodChip, 'Priority'));
       await tester.pumpAndSettle();
+      await tester.tap(find.text('High'));
+      await tester.pumpAndSettle();
       await tester.enterText(find.byType(TextField), 'Plan the trip');
       await tester.tap(find.widgetWithText(FilledButton, 'Add task'));
       await tester.pumpAndSettle();
 
       final t = repo.tasks.single;
       expect(t.dueDate, DateTime(2026, 12, 23));
-      expect(t.highPriority, isTrue);
+      expect(t.priority, Priority.high);
       expect(find.text('Plan the trip'), findsOneWidget);
     });
 
@@ -106,10 +108,14 @@ void main() {
       await tester.pump(const Duration(milliseconds: 500));
       expect(repo.tasks.single.title, 'Call the dentist at 9');
 
-      await tester.tap(find.byType(Switch));
+      await tester.tap(find.text('Priority'));
       await tester.pumpAndSettle();
-      expect(repo.tasks.single.highPriority, isTrue);
+      await tester.tap(find.text('High'));
+      await tester.pumpAndSettle();
+      expect(repo.tasks.single.priority, Priority.high);
 
+      await tester.ensureVisible(find.text('Mark as done'));
+      await tester.pumpAndSettle();
       await tester.tap(find.text('Mark as done'));
       await tester.pumpAndSettle();
       expect(repo.tasks.single.done, isTrue);
@@ -156,7 +162,8 @@ void main() {
     testWidgets('in All, press and hold without moving opens the menu; '
         'Move down reorders', (tester) async {
       await start(tester, [task(1, 'a'), task(2, 'b'), task(3, 'c')]);
-      await openView(tester, 'All');
+      await openView(tester, 'Lists');
+      await openView(tester, 'All tasks');
       final gesture = await tester.startGesture(
         tester.getCenter(find.text('a')),
       );
@@ -172,7 +179,8 @@ void main() {
 
     testWidgets('in All, drag reorders', (tester) async {
       await start(tester, [task(1, 'a'), task(2, 'b'), task(3, 'c')]);
-      await openView(tester, 'All');
+      await openView(tester, 'Lists');
+      await openView(tester, 'All tasks');
       final gesture = await tester.startGesture(
         tester.getCenter(find.text('a')),
       );
@@ -195,7 +203,8 @@ void main() {
         task(2, 'b', done: true),
         task(3, 'c', done: true),
       ]);
-      await openView(tester, 'All');
+      await openView(tester, 'Lists');
+      await openView(tester, 'All tasks');
       await tester.tap(find.text('Clear'));
       await tester.pumpAndSettle();
       expect(repo.tasks.map((t) => t.title), ['a']);
@@ -246,7 +255,9 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('Replace your tasks?'), findsOneWidget);
       expect(
-        find.text('This replaces your 1 tasks with 2 tasks from the file.'),
+        find.text(
+          'This replaces your 1 tasks and all lists with 2 tasks from the file.',
+        ),
         findsOneWidget,
       );
       await tester.tap(find.text('Replace'));
@@ -289,11 +300,14 @@ void main() {
 
         await openView(tester, 'Upcoming');
         await check();
-        await openView(tester, 'All');
+        await openView(tester, 'Lists');
+        await openView(tester, 'All tasks');
         await check();
-        await tester.tap(find.text('Call the dentist'));
+        await tester.tap(find.text('Call the dentist').last);
         await tester.pumpAndSettle();
         await check();
+        await tester.pageBack();
+        await tester.pumpAndSettle();
         await tester.pageBack();
         await tester.pumpAndSettle();
         await tester.tap(find.byTooltip('Settings'));

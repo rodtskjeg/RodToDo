@@ -6,9 +6,12 @@ import 'glass.dart';
 
 /// Bottom entry point for new tasks. Tapping anywhere opens the sheet.
 class QuickAddBar extends StatelessWidget {
-  const QuickAddBar({super.key, required this.onTap});
+  const QuickAddBar({super.key, required this.onTap, this.hint});
 
   final VoidCallback onTap;
+
+  /// Replaces "Add a task…", for example inside a list.
+  final String? hint;
 
   @override
   Widget build(BuildContext context) {
@@ -33,7 +36,7 @@ class QuickAddBar extends StatelessWidget {
                 children: [
                   Expanded(
                     child: Text(
-                      l.addTaskPlaceholder,
+                      hint ?? l.addTaskPlaceholder,
                       style: context.text.bodyLarge!.copyWith(
                         color: c.textSecondary,
                       ),

@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../domain/task.dart';
 import '../../l10n/app_localizations.dart';
 import '../core/dates.dart';
+import '../tasks/pickers.dart' show priorityName;
 import '../theme/rod_colors.dart';
 import 'glass.dart';
 import 'rod_checkbox.dart';
@@ -15,6 +16,8 @@ class TaskRow extends StatelessWidget {
     required this.task,
     required this.today,
     required this.onToggle,
+    this.subtasks = (0, 0),
+    this.labels = const [],
     this.onTap,
     this.onLongPress,
   });
@@ -22,6 +25,10 @@ class TaskRow extends StatelessWidget {
   final Task task;
   final DateTime today;
   final VoidCallback onToggle;
+
+  /// Done and total number of sub-tasks.
+  final (int, int) subtasks;
+  final List<String> labels;
   final VoidCallback? onTap;
 
   /// Receives the row's position on screen, to place the menu.
@@ -122,13 +129,35 @@ class TaskRow extends StatelessWidget {
         );
       }
     }
-    if (task.highPriority) {
+    if (task.priority != Priority.none) {
       out.add(
         _MetaItem(
           icon: Icons.flag_outlined,
           color: c.icon,
-          text: l.highPriority,
+          text: priorityName(l, task.priority),
           style: context.text.labelMedium,
+        ),
+      );
+    }
+    final (done, total) = subtasks;
+    final quiet = context.text.bodySmall!.copyWith(color: c.textSecondary);
+    if (total > 0) {
+      out.add(
+        _MetaItem(
+          icon: Icons.account_tree_outlined,
+          color: c.icon,
+          text: l.subtaskProgress(done, total),
+          style: quiet,
+        ),
+      );
+    }
+    for (final label in labels) {
+      out.add(
+        _MetaItem(
+          icon: Icons.sell_outlined,
+          color: c.icon,
+          text: label,
+          style: quiet,
         ),
       );
     }

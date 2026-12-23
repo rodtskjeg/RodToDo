@@ -9,9 +9,6 @@ class AppLocalizationsRu extends AppLocalizations {
   AppLocalizationsRu([String locale = 'ru']) : super(locale);
 
   @override
-  String get appTitle => 'RodToDo';
-
-  @override
   String get allTasksTitle => 'Все задачи';
 
   @override
@@ -51,9 +48,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get addTaskAction => 'Добавить задачу';
 
   @override
-  String get quickAddHint => 'Enter тоже сохраняет.';
-
-  @override
   String get emptyTitle => 'Пока пусто';
 
   @override
@@ -89,8 +83,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String get loadErrorTitle => 'Не удалось открыть задачи';
 
   @override
-  String get loadErrorBody =>
-      'RodToDo не может прочитать хранилище на этом устройстве. Ваши задачи не удалены.';
+  String loadErrorBody(String app) {
+    return '$app не может прочитать хранилище на этом устройстве. Ваши задачи не удалены.';
+  }
 
   @override
   String get tryAgain => 'Повторить';
@@ -133,9 +128,6 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get viewUpcoming => 'Скоро';
-
-  @override
-  String get viewAll => 'Все';
 
   @override
   String get todayTitle => 'Сегодня';
@@ -245,9 +237,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get priorityLabel => 'Важность';
 
   @override
-  String get priorityNormal => 'Обычная';
-
-  @override
   String get markAsDone => 'Отметить выполненной';
 
   @override
@@ -313,15 +302,16 @@ class AppLocalizationsRu extends AppLocalizations {
   String get licensesLabel => 'Лицензии';
 
   @override
-  String get privacyNote =>
-      'RodToDo хранит задачи только на этом устройстве. Без аккаунта и без слежки.';
+  String privacyNote(String app) {
+    return '$app хранит задачи только на этом устройстве. Без аккаунта и без слежки.';
+  }
 
   @override
   String get importConfirmTitle => 'Заменить задачи?';
 
   @override
   String importConfirmBody(int current, int count) {
-    return 'Ваши задачи ($current) будут заменены задачами из файла ($count).';
+    return 'Ваши задачи ($current) и все списки будут заменены задачами из файла ($count).';
   }
 
   @override
@@ -344,13 +334,387 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
-  String get importFailed => 'Этот файл не является экспортом RodToDo.';
+  String importFailed(String app) {
+    return 'Этот файл не является экспортом $app.';
+  }
 
   @override
-  String get exportSubject => 'Задачи RodToDo';
+  String exportSubject(String app) {
+    return 'Задачи $app';
+  }
 
   @override
   String taskMenuLabel(String title) {
     return 'Действия для «$title»';
+  }
+
+  @override
+  String get viewLists => 'Списки';
+
+  @override
+  String get listsTitle => 'Списки';
+
+  @override
+  String listsSubtitle(int open, int lists) {
+    String _temp0 = intl.Intl.pluralLogic(
+      lists,
+      locale: localeName,
+      other: '$lists списка',
+      many: '$lists списков',
+      few: '$lists списка',
+      one: '$lists список',
+      zero: 'списков пока нет',
+    );
+    return 'Открыто: $open · $_temp0';
+  }
+
+  @override
+  String get inbox => 'Входящие';
+
+  @override
+  String get myListsSection => 'Мои списки';
+
+  @override
+  String get moreSection => 'Ещё';
+
+  @override
+  String get labelsTitle => 'Метки';
+
+  @override
+  String get archiveTitle => 'Архив';
+
+  @override
+  String get newList => 'Новый список';
+
+  @override
+  String get editList => 'Изменить список';
+
+  @override
+  String get createList => 'Создать список';
+
+  @override
+  String get saveAction => 'Сохранить';
+
+  @override
+  String get nameLabel => 'Название';
+
+  @override
+  String get nameRequired => 'Введите название';
+
+  @override
+  String colourLabel(String name) {
+    return 'Цвет · $name';
+  }
+
+  @override
+  String get colourBlue => 'Синий';
+
+  @override
+  String get colourViolet => 'Фиолетовый';
+
+  @override
+  String get colourMint => 'Мятный';
+
+  @override
+  String get colourAmber => 'Янтарный';
+
+  @override
+  String get colourRose => 'Розовый';
+
+  @override
+  String get colourSlate => 'Серый';
+
+  @override
+  String get insideLabel => 'Внутри';
+
+  @override
+  String get insideNone => 'Не вложен';
+
+  @override
+  String get favouriteLabel => 'В избранном';
+
+  @override
+  String get favouriteOn => 'Избранное';
+
+  @override
+  String listInside(String name, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'открыто: $count',
+      zero: 'всё сделано',
+    );
+    return 'В «$name» · $_temp0';
+  }
+
+  @override
+  String get listActions => 'Действия со списком';
+
+  @override
+  String addToList(String name) {
+    return 'Добавить в «$name»…';
+  }
+
+  @override
+  String get emptyListTitle => 'Этот список пуст';
+
+  @override
+  String get emptyListBody => 'Добавьте задачу внизу или начните с раздела.';
+
+  @override
+  String get emptyInboxBody => 'Здесь появляются задачи без списка.';
+
+  @override
+  String get addFavourite => 'Добавить в избранное';
+
+  @override
+  String get removeFavourite => 'Убрать из избранного';
+
+  @override
+  String get duplicate => 'Дублировать';
+
+  @override
+  String copyName(String name) {
+    return '$name (копия)';
+  }
+
+  @override
+  String duplicated(String name) {
+    return '«$name»: копия создана';
+  }
+
+  @override
+  String get archiveAction => 'В архив';
+
+  @override
+  String archived(String name) {
+    return '«$name» в архиве';
+  }
+
+  @override
+  String get restoreAction => 'Восстановить';
+
+  @override
+  String restored(String name) {
+    return '«$name» восстановлен';
+  }
+
+  @override
+  String archiveSubtitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count списка, скрыты в других местах',
+      many: '$count списков, скрыты в других местах',
+      few: '$count списка, скрыты в других местах',
+      one: '$count список, скрыт в других местах',
+      zero: 'Архив пуст',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get emptyArchiveTitle => 'В архиве пусто';
+
+  @override
+  String get emptyArchiveBody =>
+      'Отправьте список в архив, чтобы скрыть его и сохранить задачи.';
+
+  @override
+  String taskCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count задачи',
+      many: '$count задач',
+      few: '$count задачи',
+      one: '$count задача',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String sectionCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count раздела',
+      many: '$count разделов',
+      few: '$count раздела',
+      one: '$count раздел',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get deleteList => 'Удалить список';
+
+  @override
+  String deleteNamedTitle(String name) {
+    return 'Удалить «$name»?';
+  }
+
+  @override
+  String deleteListBody(String sections, String tasks) {
+    return 'Содержимое тоже будет удалено: $sections, $tasks. Чтобы всё сохранить, отправьте список в архив.';
+  }
+
+  @override
+  String get archiveInstead => 'Лучше в архив';
+
+  @override
+  String get addSection => 'Добавить раздел';
+
+  @override
+  String get renameSection => 'Переименовать раздел';
+
+  @override
+  String get deleteSection => 'Удалить раздел';
+
+  @override
+  String deleteSectionBody(String tasks) {
+    return 'Задачи в нём тоже будут удалены: $tasks.';
+  }
+
+  @override
+  String sectionActions(String name) {
+    return 'Действия с «$name»';
+  }
+
+  @override
+  String foldSection(String name) {
+    return 'Свернуть «$name»';
+  }
+
+  @override
+  String unfoldSection(String name) {
+    return 'Развернуть «$name»';
+  }
+
+  @override
+  String deletedNamed(String name) {
+    return '«$name» удалено';
+  }
+
+  @override
+  String get deleteAction => 'Удалить';
+
+  @override
+  String get priorityNone => 'Нет';
+
+  @override
+  String get priorityLow => 'Низкий';
+
+  @override
+  String get priorityMedium => 'Средний';
+
+  @override
+  String get menuSetPriority => 'Задать приоритет';
+
+  @override
+  String get menuMoveToList => 'Переместить в список';
+
+  @override
+  String movedTo(String name) {
+    return 'Перемещено в «$name»';
+  }
+
+  @override
+  String get listLabel => 'Список';
+
+  @override
+  String get sectionLabel => 'Раздел';
+
+  @override
+  String get noSection => 'Без раздела';
+
+  @override
+  String get labelsNone => 'Нет';
+
+  @override
+  String subtasksSection(int done, int total) {
+    return 'Подзадачи · $done из $total';
+  }
+
+  @override
+  String get subtasksEmpty => 'Подзадачи';
+
+  @override
+  String subtaskProgress(int done, int total) {
+    return '$done из $total';
+  }
+
+  @override
+  String get addSubtask => 'Добавить подзадачу';
+
+  @override
+  String get newLabel => 'Новая метка';
+
+  @override
+  String get renameLabel => 'Переименовать метку';
+
+  @override
+  String get deleteLabel => 'Удалить метку';
+
+  @override
+  String get labelTaken => 'Такая метка уже есть';
+
+  @override
+  String get labelActions => 'Действия с меткой';
+
+  @override
+  String get findOrCreate => 'Найти или создать';
+
+  @override
+  String createNamed(String name) {
+    return 'Создать «$name»';
+  }
+
+  @override
+  String get doneAction => 'Готово';
+
+  @override
+  String labelsSubtitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count метки',
+      many: '$count меток',
+      few: '$count метки',
+      one: '$count метка',
+      zero: 'Меток пока нет',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get emptyLabelsTitle => 'Меток пока нет';
+
+  @override
+  String get emptyLabelsBody =>
+      'Метки объединяют задачи из разных списков, например «звонок» или «быстро».';
+
+  @override
+  String get emptyLabelTitle => 'Здесь всё сделано';
+
+  @override
+  String get emptyLabelBody => 'Здесь появятся открытые задачи с этой меткой.';
+
+  @override
+  String addWithLabel(String name) {
+    return 'Добавить с меткой $name…';
+  }
+
+  @override
+  String labelSubtitle(int count, int lists) {
+    String _temp0 = intl.Intl.pluralLogic(
+      lists,
+      locale: localeName,
+      other: '$lists списка',
+      many: '$lists списков',
+      few: '$lists списка',
+      one: '$lists список',
+    );
+    return 'Открыто: $count · $_temp0';
   }
 }

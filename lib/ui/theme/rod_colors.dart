@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../domain/organise.dart' show ListColor;
+
 /// Colour tokens from the Figma file "RodToDo v1" (collection "Color").
 /// Light = Frost, Dark = Graphite.
 @immutable
@@ -116,6 +118,21 @@ class RodColors extends ThemeExtension<RodColors> {
     shadow: c[21],
   );
 
+  /// The same theme with another accent; text on it turns white or dark,
+  /// whichever is easier to read.
+  RodColors withAccent(Color color) {
+    final l = color.computeLuminance();
+    final onWhite = 1.05 / (l + 0.05);
+    final onDark =
+        (l + 0.05) / (RodColors.dark.onAccent.computeLuminance() + 0.05);
+    final c = _all;
+    c[16] = onWhite >= onDark
+        ? RodColors.light.onAccent
+        : RodColors.dark.onAccent;
+    c[18] = color;
+    return _fromList(c);
+  }
+
   @override
   RodColors copyWith() => this;
 
@@ -140,7 +157,24 @@ abstract final class RodRadius {
   static const xxxl = 26.0, sheet = 28.0;
 }
 
+/// List colours (Figma variables "list/*"): at least 3:1 on every surface.
+const _listColors = {
+  ListColor.blue: (light: Color(0xFF2F5BEA), dark: Color(0xFF8FB0FF)),
+  ListColor.violet: (light: Color(0xFF7A4FD6), dark: Color(0xFFBFA2F5)),
+  ListColor.mint: (light: Color(0xFF1F8A6B), dark: Color(0xFF7FD6B5)),
+  ListColor.amber: (light: Color(0xFFA8690A), dark: Color(0xFFE9B765)),
+  ListColor.rose: (light: Color(0xFFC23B6B), dark: Color(0xFFF59BBA)),
+  ListColor.slate: (light: Color(0xFF5B6475), dark: Color(0xFFA5ADBA)),
+};
+
 extension RodThemeX on BuildContext {
+  Color listColor(ListColor color) {
+    final pair = _listColors[color]!;
+    return Theme.of(this).brightness == Brightness.dark
+        ? pair.dark
+        : pair.light;
+  }
+
   RodColors get rod => Theme.of(this).extension<RodColors>()!;
   TextTheme get text => Theme.of(this).textTheme;
 }

@@ -89,20 +89,46 @@ class $TasksTable extends Tasks with TableInfo<$TasksTable, TaskRow> {
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
-  static const VerificationMeta _highPriorityMeta = const VerificationMeta(
-    'highPriority',
+  @override
+  late final GeneratedColumnWithTypeConverter<Priority, int> priority =
+      GeneratedColumn<int>(
+        'priority',
+        aliasedName,
+        false,
+        type: DriftSqlType.int,
+        requiredDuringInsert: false,
+        defaultValue: const Constant(0),
+      ).withConverter<Priority>($TasksTable.$converterpriority);
+  static const VerificationMeta _listIdMeta = const VerificationMeta('listId');
+  @override
+  late final GeneratedColumn<int> listId = GeneratedColumn<int>(
+    'list_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _sectionIdMeta = const VerificationMeta(
+    'sectionId',
   );
   @override
-  late final GeneratedColumn<bool> highPriority = GeneratedColumn<bool>(
-    'high_priority',
+  late final GeneratedColumn<int> sectionId = GeneratedColumn<int>(
+    'section_id',
     aliasedName,
-    false,
-    type: DriftSqlType.bool,
+    true,
+    type: DriftSqlType.int,
     requiredDuringInsert: false,
-    defaultConstraints: GeneratedColumn.constraintIsAlways(
-      'CHECK ("high_priority" IN (0, 1))',
-    ),
-    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _parentIdMeta = const VerificationMeta(
+    'parentId',
+  );
+  @override
+  late final GeneratedColumn<int> parentId = GeneratedColumn<int>(
+    'parent_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
   );
   @override
   List<GeneratedColumn> get $columns => [
@@ -113,7 +139,10 @@ class $TasksTable extends Tasks with TableInfo<$TasksTable, TaskRow> {
     sortOrder,
     dueDate,
     note,
-    highPriority,
+    priority,
+    listId,
+    sectionId,
+    parentId,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -172,13 +201,22 @@ class $TasksTable extends Tasks with TableInfo<$TasksTable, TaskRow> {
         note.isAcceptableOrUnknown(data['note']!, _noteMeta),
       );
     }
-    if (data.containsKey('high_priority')) {
+    if (data.containsKey('list_id')) {
       context.handle(
-        _highPriorityMeta,
-        highPriority.isAcceptableOrUnknown(
-          data['high_priority']!,
-          _highPriorityMeta,
-        ),
+        _listIdMeta,
+        listId.isAcceptableOrUnknown(data['list_id']!, _listIdMeta),
+      );
+    }
+    if (data.containsKey('section_id')) {
+      context.handle(
+        _sectionIdMeta,
+        sectionId.isAcceptableOrUnknown(data['section_id']!, _sectionIdMeta),
+      );
+    }
+    if (data.containsKey('parent_id')) {
+      context.handle(
+        _parentIdMeta,
+        parentId.isAcceptableOrUnknown(data['parent_id']!, _parentIdMeta),
       );
     }
     return context;
@@ -218,10 +256,24 @@ class $TasksTable extends Tasks with TableInfo<$TasksTable, TaskRow> {
         DriftSqlType.string,
         data['${effectivePrefix}note'],
       ),
-      highPriority: attachedDatabase.typeMapping.read(
-        DriftSqlType.bool,
-        data['${effectivePrefix}high_priority'],
-      )!,
+      priority: $TasksTable.$converterpriority.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.int,
+          data['${effectivePrefix}priority'],
+        )!,
+      ),
+      listId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}list_id'],
+      ),
+      sectionId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}section_id'],
+      ),
+      parentId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}parent_id'],
+      ),
     );
   }
 
@@ -229,6 +281,9 @@ class $TasksTable extends Tasks with TableInfo<$TasksTable, TaskRow> {
   $TasksTable createAlias(String alias) {
     return $TasksTable(attachedDatabase, alias);
   }
+
+  static JsonTypeConverter2<Priority, int, int> $converterpriority =
+      const EnumIndexConverter<Priority>(Priority.values);
 }
 
 class TaskRow extends DataClass implements Insertable<TaskRow> {
@@ -239,7 +294,12 @@ class TaskRow extends DataClass implements Insertable<TaskRow> {
   final int sortOrder;
   final DateTime? dueDate;
   final String? note;
-  final bool highPriority;
+  final Priority priority;
+
+  /// Null means the Inbox.
+  final int? listId;
+  final int? sectionId;
+  final int? parentId;
   const TaskRow({
     required this.id,
     required this.title,
@@ -248,7 +308,10 @@ class TaskRow extends DataClass implements Insertable<TaskRow> {
     required this.sortOrder,
     this.dueDate,
     this.note,
-    required this.highPriority,
+    required this.priority,
+    this.listId,
+    this.sectionId,
+    this.parentId,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -264,7 +327,20 @@ class TaskRow extends DataClass implements Insertable<TaskRow> {
     if (!nullToAbsent || note != null) {
       map['note'] = Variable<String>(note);
     }
-    map['high_priority'] = Variable<bool>(highPriority);
+    {
+      map['priority'] = Variable<int>(
+        $TasksTable.$converterpriority.toSql(priority),
+      );
+    }
+    if (!nullToAbsent || listId != null) {
+      map['list_id'] = Variable<int>(listId);
+    }
+    if (!nullToAbsent || sectionId != null) {
+      map['section_id'] = Variable<int>(sectionId);
+    }
+    if (!nullToAbsent || parentId != null) {
+      map['parent_id'] = Variable<int>(parentId);
+    }
     return map;
   }
 
@@ -279,7 +355,16 @@ class TaskRow extends DataClass implements Insertable<TaskRow> {
           ? const Value.absent()
           : Value(dueDate),
       note: note == null && nullToAbsent ? const Value.absent() : Value(note),
-      highPriority: Value(highPriority),
+      priority: Value(priority),
+      listId: listId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(listId),
+      sectionId: sectionId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(sectionId),
+      parentId: parentId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(parentId),
     );
   }
 
@@ -296,7 +381,12 @@ class TaskRow extends DataClass implements Insertable<TaskRow> {
       sortOrder: serializer.fromJson<int>(json['sortOrder']),
       dueDate: serializer.fromJson<DateTime?>(json['dueDate']),
       note: serializer.fromJson<String?>(json['note']),
-      highPriority: serializer.fromJson<bool>(json['highPriority']),
+      priority: $TasksTable.$converterpriority.fromJson(
+        serializer.fromJson<int>(json['priority']),
+      ),
+      listId: serializer.fromJson<int?>(json['listId']),
+      sectionId: serializer.fromJson<int?>(json['sectionId']),
+      parentId: serializer.fromJson<int?>(json['parentId']),
     );
   }
   @override
@@ -310,7 +400,12 @@ class TaskRow extends DataClass implements Insertable<TaskRow> {
       'sortOrder': serializer.toJson<int>(sortOrder),
       'dueDate': serializer.toJson<DateTime?>(dueDate),
       'note': serializer.toJson<String?>(note),
-      'highPriority': serializer.toJson<bool>(highPriority),
+      'priority': serializer.toJson<int>(
+        $TasksTable.$converterpriority.toJson(priority),
+      ),
+      'listId': serializer.toJson<int?>(listId),
+      'sectionId': serializer.toJson<int?>(sectionId),
+      'parentId': serializer.toJson<int?>(parentId),
     };
   }
 
@@ -322,7 +417,10 @@ class TaskRow extends DataClass implements Insertable<TaskRow> {
     int? sortOrder,
     Value<DateTime?> dueDate = const Value.absent(),
     Value<String?> note = const Value.absent(),
-    bool? highPriority,
+    Priority? priority,
+    Value<int?> listId = const Value.absent(),
+    Value<int?> sectionId = const Value.absent(),
+    Value<int?> parentId = const Value.absent(),
   }) => TaskRow(
     id: id ?? this.id,
     title: title ?? this.title,
@@ -331,7 +429,10 @@ class TaskRow extends DataClass implements Insertable<TaskRow> {
     sortOrder: sortOrder ?? this.sortOrder,
     dueDate: dueDate.present ? dueDate.value : this.dueDate,
     note: note.present ? note.value : this.note,
-    highPriority: highPriority ?? this.highPriority,
+    priority: priority ?? this.priority,
+    listId: listId.present ? listId.value : this.listId,
+    sectionId: sectionId.present ? sectionId.value : this.sectionId,
+    parentId: parentId.present ? parentId.value : this.parentId,
   );
   TaskRow copyWithCompanion(TasksCompanion data) {
     return TaskRow(
@@ -342,9 +443,10 @@ class TaskRow extends DataClass implements Insertable<TaskRow> {
       sortOrder: data.sortOrder.present ? data.sortOrder.value : this.sortOrder,
       dueDate: data.dueDate.present ? data.dueDate.value : this.dueDate,
       note: data.note.present ? data.note.value : this.note,
-      highPriority: data.highPriority.present
-          ? data.highPriority.value
-          : this.highPriority,
+      priority: data.priority.present ? data.priority.value : this.priority,
+      listId: data.listId.present ? data.listId.value : this.listId,
+      sectionId: data.sectionId.present ? data.sectionId.value : this.sectionId,
+      parentId: data.parentId.present ? data.parentId.value : this.parentId,
     );
   }
 
@@ -358,7 +460,10 @@ class TaskRow extends DataClass implements Insertable<TaskRow> {
           ..write('sortOrder: $sortOrder, ')
           ..write('dueDate: $dueDate, ')
           ..write('note: $note, ')
-          ..write('highPriority: $highPriority')
+          ..write('priority: $priority, ')
+          ..write('listId: $listId, ')
+          ..write('sectionId: $sectionId, ')
+          ..write('parentId: $parentId')
           ..write(')'))
         .toString();
   }
@@ -372,7 +477,10 @@ class TaskRow extends DataClass implements Insertable<TaskRow> {
     sortOrder,
     dueDate,
     note,
-    highPriority,
+    priority,
+    listId,
+    sectionId,
+    parentId,
   );
   @override
   bool operator ==(Object other) =>
@@ -385,7 +493,10 @@ class TaskRow extends DataClass implements Insertable<TaskRow> {
           other.sortOrder == this.sortOrder &&
           other.dueDate == this.dueDate &&
           other.note == this.note &&
-          other.highPriority == this.highPriority);
+          other.priority == this.priority &&
+          other.listId == this.listId &&
+          other.sectionId == this.sectionId &&
+          other.parentId == this.parentId);
 }
 
 class TasksCompanion extends UpdateCompanion<TaskRow> {
@@ -396,7 +507,10 @@ class TasksCompanion extends UpdateCompanion<TaskRow> {
   final Value<int> sortOrder;
   final Value<DateTime?> dueDate;
   final Value<String?> note;
-  final Value<bool> highPriority;
+  final Value<Priority> priority;
+  final Value<int?> listId;
+  final Value<int?> sectionId;
+  final Value<int?> parentId;
   const TasksCompanion({
     this.id = const Value.absent(),
     this.title = const Value.absent(),
@@ -405,7 +519,10 @@ class TasksCompanion extends UpdateCompanion<TaskRow> {
     this.sortOrder = const Value.absent(),
     this.dueDate = const Value.absent(),
     this.note = const Value.absent(),
-    this.highPriority = const Value.absent(),
+    this.priority = const Value.absent(),
+    this.listId = const Value.absent(),
+    this.sectionId = const Value.absent(),
+    this.parentId = const Value.absent(),
   });
   TasksCompanion.insert({
     this.id = const Value.absent(),
@@ -415,7 +532,10 @@ class TasksCompanion extends UpdateCompanion<TaskRow> {
     required int sortOrder,
     this.dueDate = const Value.absent(),
     this.note = const Value.absent(),
-    this.highPriority = const Value.absent(),
+    this.priority = const Value.absent(),
+    this.listId = const Value.absent(),
+    this.sectionId = const Value.absent(),
+    this.parentId = const Value.absent(),
   }) : title = Value(title),
        createdAt = Value(createdAt),
        sortOrder = Value(sortOrder);
@@ -427,7 +547,10 @@ class TasksCompanion extends UpdateCompanion<TaskRow> {
     Expression<int>? sortOrder,
     Expression<DateTime>? dueDate,
     Expression<String>? note,
-    Expression<bool>? highPriority,
+    Expression<int>? priority,
+    Expression<int>? listId,
+    Expression<int>? sectionId,
+    Expression<int>? parentId,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
@@ -437,7 +560,10 @@ class TasksCompanion extends UpdateCompanion<TaskRow> {
       if (sortOrder != null) 'sort_order': sortOrder,
       if (dueDate != null) 'due_date': dueDate,
       if (note != null) 'note': note,
-      if (highPriority != null) 'high_priority': highPriority,
+      if (priority != null) 'priority': priority,
+      if (listId != null) 'list_id': listId,
+      if (sectionId != null) 'section_id': sectionId,
+      if (parentId != null) 'parent_id': parentId,
     });
   }
 
@@ -449,7 +575,10 @@ class TasksCompanion extends UpdateCompanion<TaskRow> {
     Value<int>? sortOrder,
     Value<DateTime?>? dueDate,
     Value<String?>? note,
-    Value<bool>? highPriority,
+    Value<Priority>? priority,
+    Value<int?>? listId,
+    Value<int?>? sectionId,
+    Value<int?>? parentId,
   }) {
     return TasksCompanion(
       id: id ?? this.id,
@@ -459,7 +588,10 @@ class TasksCompanion extends UpdateCompanion<TaskRow> {
       sortOrder: sortOrder ?? this.sortOrder,
       dueDate: dueDate ?? this.dueDate,
       note: note ?? this.note,
-      highPriority: highPriority ?? this.highPriority,
+      priority: priority ?? this.priority,
+      listId: listId ?? this.listId,
+      sectionId: sectionId ?? this.sectionId,
+      parentId: parentId ?? this.parentId,
     );
   }
 
@@ -487,8 +619,19 @@ class TasksCompanion extends UpdateCompanion<TaskRow> {
     if (note.present) {
       map['note'] = Variable<String>(note.value);
     }
-    if (highPriority.present) {
-      map['high_priority'] = Variable<bool>(highPriority.value);
+    if (priority.present) {
+      map['priority'] = Variable<int>(
+        $TasksTable.$converterpriority.toSql(priority.value),
+      );
+    }
+    if (listId.present) {
+      map['list_id'] = Variable<int>(listId.value);
+    }
+    if (sectionId.present) {
+      map['section_id'] = Variable<int>(sectionId.value);
+    }
+    if (parentId.present) {
+      map['parent_id'] = Variable<int>(parentId.value);
     }
     return map;
   }
@@ -503,7 +646,1209 @@ class TasksCompanion extends UpdateCompanion<TaskRow> {
           ..write('sortOrder: $sortOrder, ')
           ..write('dueDate: $dueDate, ')
           ..write('note: $note, ')
-          ..write('highPriority: $highPriority')
+          ..write('priority: $priority, ')
+          ..write('listId: $listId, ')
+          ..write('sectionId: $sectionId, ')
+          ..write('parentId: $parentId')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $ListsTable extends Lists with TableInfo<$ListsTable, ListRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $ListsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'PRIMARY KEY AUTOINCREMENT',
+    ),
+  );
+  static const VerificationMeta _nameMeta = const VerificationMeta('name');
+  @override
+  late final GeneratedColumn<String> name = GeneratedColumn<String>(
+    'name',
+    aliasedName,
+    false,
+    additionalChecks: GeneratedColumn.checkTextLength(
+      minTextLength: 1,
+      maxTextLength: 100,
+    ),
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  @override
+  late final GeneratedColumnWithTypeConverter<ListColor, String> color =
+      GeneratedColumn<String>(
+        'color',
+        aliasedName,
+        false,
+        type: DriftSqlType.string,
+        requiredDuringInsert: true,
+      ).withConverter<ListColor>($ListsTable.$convertercolor);
+  static const VerificationMeta _parentIdMeta = const VerificationMeta(
+    'parentId',
+  );
+  @override
+  late final GeneratedColumn<int> parentId = GeneratedColumn<int>(
+    'parent_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _favouriteMeta = const VerificationMeta(
+    'favourite',
+  );
+  @override
+  late final GeneratedColumn<bool> favourite = GeneratedColumn<bool>(
+    'favourite',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("favourite" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _archivedMeta = const VerificationMeta(
+    'archived',
+  );
+  @override
+  late final GeneratedColumn<bool> archived = GeneratedColumn<bool>(
+    'archived',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("archived" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _sortOrderMeta = const VerificationMeta(
+    'sortOrder',
+  );
+  @override
+  late final GeneratedColumn<int> sortOrder = GeneratedColumn<int>(
+    'sort_order',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    name,
+    color,
+    parentId,
+    favourite,
+    archived,
+    sortOrder,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'lists';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<ListRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('name')) {
+      context.handle(
+        _nameMeta,
+        name.isAcceptableOrUnknown(data['name']!, _nameMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_nameMeta);
+    }
+    if (data.containsKey('parent_id')) {
+      context.handle(
+        _parentIdMeta,
+        parentId.isAcceptableOrUnknown(data['parent_id']!, _parentIdMeta),
+      );
+    }
+    if (data.containsKey('favourite')) {
+      context.handle(
+        _favouriteMeta,
+        favourite.isAcceptableOrUnknown(data['favourite']!, _favouriteMeta),
+      );
+    }
+    if (data.containsKey('archived')) {
+      context.handle(
+        _archivedMeta,
+        archived.isAcceptableOrUnknown(data['archived']!, _archivedMeta),
+      );
+    }
+    if (data.containsKey('sort_order')) {
+      context.handle(
+        _sortOrderMeta,
+        sortOrder.isAcceptableOrUnknown(data['sort_order']!, _sortOrderMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_sortOrderMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  ListRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return ListRow(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      name: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}name'],
+      )!,
+      color: $ListsTable.$convertercolor.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}color'],
+        )!,
+      ),
+      parentId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}parent_id'],
+      ),
+      favourite: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}favourite'],
+      )!,
+      archived: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}archived'],
+      )!,
+      sortOrder: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}sort_order'],
+      )!,
+    );
+  }
+
+  @override
+  $ListsTable createAlias(String alias) {
+    return $ListsTable(attachedDatabase, alias);
+  }
+
+  static JsonTypeConverter2<ListColor, String, String> $convertercolor =
+      const EnumNameConverter<ListColor>(ListColor.values);
+}
+
+class ListRow extends DataClass implements Insertable<ListRow> {
+  final int id;
+  final String name;
+  final ListColor color;
+  final int? parentId;
+  final bool favourite;
+  final bool archived;
+  final int sortOrder;
+  const ListRow({
+    required this.id,
+    required this.name,
+    required this.color,
+    this.parentId,
+    required this.favourite,
+    required this.archived,
+    required this.sortOrder,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['name'] = Variable<String>(name);
+    {
+      map['color'] = Variable<String>($ListsTable.$convertercolor.toSql(color));
+    }
+    if (!nullToAbsent || parentId != null) {
+      map['parent_id'] = Variable<int>(parentId);
+    }
+    map['favourite'] = Variable<bool>(favourite);
+    map['archived'] = Variable<bool>(archived);
+    map['sort_order'] = Variable<int>(sortOrder);
+    return map;
+  }
+
+  ListsCompanion toCompanion(bool nullToAbsent) {
+    return ListsCompanion(
+      id: Value(id),
+      name: Value(name),
+      color: Value(color),
+      parentId: parentId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(parentId),
+      favourite: Value(favourite),
+      archived: Value(archived),
+      sortOrder: Value(sortOrder),
+    );
+  }
+
+  factory ListRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return ListRow(
+      id: serializer.fromJson<int>(json['id']),
+      name: serializer.fromJson<String>(json['name']),
+      color: $ListsTable.$convertercolor.fromJson(
+        serializer.fromJson<String>(json['color']),
+      ),
+      parentId: serializer.fromJson<int?>(json['parentId']),
+      favourite: serializer.fromJson<bool>(json['favourite']),
+      archived: serializer.fromJson<bool>(json['archived']),
+      sortOrder: serializer.fromJson<int>(json['sortOrder']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'name': serializer.toJson<String>(name),
+      'color': serializer.toJson<String>(
+        $ListsTable.$convertercolor.toJson(color),
+      ),
+      'parentId': serializer.toJson<int?>(parentId),
+      'favourite': serializer.toJson<bool>(favourite),
+      'archived': serializer.toJson<bool>(archived),
+      'sortOrder': serializer.toJson<int>(sortOrder),
+    };
+  }
+
+  ListRow copyWith({
+    int? id,
+    String? name,
+    ListColor? color,
+    Value<int?> parentId = const Value.absent(),
+    bool? favourite,
+    bool? archived,
+    int? sortOrder,
+  }) => ListRow(
+    id: id ?? this.id,
+    name: name ?? this.name,
+    color: color ?? this.color,
+    parentId: parentId.present ? parentId.value : this.parentId,
+    favourite: favourite ?? this.favourite,
+    archived: archived ?? this.archived,
+    sortOrder: sortOrder ?? this.sortOrder,
+  );
+  ListRow copyWithCompanion(ListsCompanion data) {
+    return ListRow(
+      id: data.id.present ? data.id.value : this.id,
+      name: data.name.present ? data.name.value : this.name,
+      color: data.color.present ? data.color.value : this.color,
+      parentId: data.parentId.present ? data.parentId.value : this.parentId,
+      favourite: data.favourite.present ? data.favourite.value : this.favourite,
+      archived: data.archived.present ? data.archived.value : this.archived,
+      sortOrder: data.sortOrder.present ? data.sortOrder.value : this.sortOrder,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ListRow(')
+          ..write('id: $id, ')
+          ..write('name: $name, ')
+          ..write('color: $color, ')
+          ..write('parentId: $parentId, ')
+          ..write('favourite: $favourite, ')
+          ..write('archived: $archived, ')
+          ..write('sortOrder: $sortOrder')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode =>
+      Object.hash(id, name, color, parentId, favourite, archived, sortOrder);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is ListRow &&
+          other.id == this.id &&
+          other.name == this.name &&
+          other.color == this.color &&
+          other.parentId == this.parentId &&
+          other.favourite == this.favourite &&
+          other.archived == this.archived &&
+          other.sortOrder == this.sortOrder);
+}
+
+class ListsCompanion extends UpdateCompanion<ListRow> {
+  final Value<int> id;
+  final Value<String> name;
+  final Value<ListColor> color;
+  final Value<int?> parentId;
+  final Value<bool> favourite;
+  final Value<bool> archived;
+  final Value<int> sortOrder;
+  const ListsCompanion({
+    this.id = const Value.absent(),
+    this.name = const Value.absent(),
+    this.color = const Value.absent(),
+    this.parentId = const Value.absent(),
+    this.favourite = const Value.absent(),
+    this.archived = const Value.absent(),
+    this.sortOrder = const Value.absent(),
+  });
+  ListsCompanion.insert({
+    this.id = const Value.absent(),
+    required String name,
+    required ListColor color,
+    this.parentId = const Value.absent(),
+    this.favourite = const Value.absent(),
+    this.archived = const Value.absent(),
+    required int sortOrder,
+  }) : name = Value(name),
+       color = Value(color),
+       sortOrder = Value(sortOrder);
+  static Insertable<ListRow> custom({
+    Expression<int>? id,
+    Expression<String>? name,
+    Expression<String>? color,
+    Expression<int>? parentId,
+    Expression<bool>? favourite,
+    Expression<bool>? archived,
+    Expression<int>? sortOrder,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (name != null) 'name': name,
+      if (color != null) 'color': color,
+      if (parentId != null) 'parent_id': parentId,
+      if (favourite != null) 'favourite': favourite,
+      if (archived != null) 'archived': archived,
+      if (sortOrder != null) 'sort_order': sortOrder,
+    });
+  }
+
+  ListsCompanion copyWith({
+    Value<int>? id,
+    Value<String>? name,
+    Value<ListColor>? color,
+    Value<int?>? parentId,
+    Value<bool>? favourite,
+    Value<bool>? archived,
+    Value<int>? sortOrder,
+  }) {
+    return ListsCompanion(
+      id: id ?? this.id,
+      name: name ?? this.name,
+      color: color ?? this.color,
+      parentId: parentId ?? this.parentId,
+      favourite: favourite ?? this.favourite,
+      archived: archived ?? this.archived,
+      sortOrder: sortOrder ?? this.sortOrder,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (name.present) {
+      map['name'] = Variable<String>(name.value);
+    }
+    if (color.present) {
+      map['color'] = Variable<String>(
+        $ListsTable.$convertercolor.toSql(color.value),
+      );
+    }
+    if (parentId.present) {
+      map['parent_id'] = Variable<int>(parentId.value);
+    }
+    if (favourite.present) {
+      map['favourite'] = Variable<bool>(favourite.value);
+    }
+    if (archived.present) {
+      map['archived'] = Variable<bool>(archived.value);
+    }
+    if (sortOrder.present) {
+      map['sort_order'] = Variable<int>(sortOrder.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ListsCompanion(')
+          ..write('id: $id, ')
+          ..write('name: $name, ')
+          ..write('color: $color, ')
+          ..write('parentId: $parentId, ')
+          ..write('favourite: $favourite, ')
+          ..write('archived: $archived, ')
+          ..write('sortOrder: $sortOrder')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $SectionsTable extends Sections
+    with TableInfo<$SectionsTable, SectionRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $SectionsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'PRIMARY KEY AUTOINCREMENT',
+    ),
+  );
+  static const VerificationMeta _listIdMeta = const VerificationMeta('listId');
+  @override
+  late final GeneratedColumn<int> listId = GeneratedColumn<int>(
+    'list_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _nameMeta = const VerificationMeta('name');
+  @override
+  late final GeneratedColumn<String> name = GeneratedColumn<String>(
+    'name',
+    aliasedName,
+    false,
+    additionalChecks: GeneratedColumn.checkTextLength(
+      minTextLength: 1,
+      maxTextLength: 100,
+    ),
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _foldedMeta = const VerificationMeta('folded');
+  @override
+  late final GeneratedColumn<bool> folded = GeneratedColumn<bool>(
+    'folded',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("folded" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _sortOrderMeta = const VerificationMeta(
+    'sortOrder',
+  );
+  @override
+  late final GeneratedColumn<int> sortOrder = GeneratedColumn<int>(
+    'sort_order',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [id, listId, name, folded, sortOrder];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'sections';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<SectionRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('list_id')) {
+      context.handle(
+        _listIdMeta,
+        listId.isAcceptableOrUnknown(data['list_id']!, _listIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_listIdMeta);
+    }
+    if (data.containsKey('name')) {
+      context.handle(
+        _nameMeta,
+        name.isAcceptableOrUnknown(data['name']!, _nameMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_nameMeta);
+    }
+    if (data.containsKey('folded')) {
+      context.handle(
+        _foldedMeta,
+        folded.isAcceptableOrUnknown(data['folded']!, _foldedMeta),
+      );
+    }
+    if (data.containsKey('sort_order')) {
+      context.handle(
+        _sortOrderMeta,
+        sortOrder.isAcceptableOrUnknown(data['sort_order']!, _sortOrderMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_sortOrderMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  SectionRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return SectionRow(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      listId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}list_id'],
+      )!,
+      name: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}name'],
+      )!,
+      folded: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}folded'],
+      )!,
+      sortOrder: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}sort_order'],
+      )!,
+    );
+  }
+
+  @override
+  $SectionsTable createAlias(String alias) {
+    return $SectionsTable(attachedDatabase, alias);
+  }
+}
+
+class SectionRow extends DataClass implements Insertable<SectionRow> {
+  final int id;
+  final int listId;
+  final String name;
+  final bool folded;
+  final int sortOrder;
+  const SectionRow({
+    required this.id,
+    required this.listId,
+    required this.name,
+    required this.folded,
+    required this.sortOrder,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['list_id'] = Variable<int>(listId);
+    map['name'] = Variable<String>(name);
+    map['folded'] = Variable<bool>(folded);
+    map['sort_order'] = Variable<int>(sortOrder);
+    return map;
+  }
+
+  SectionsCompanion toCompanion(bool nullToAbsent) {
+    return SectionsCompanion(
+      id: Value(id),
+      listId: Value(listId),
+      name: Value(name),
+      folded: Value(folded),
+      sortOrder: Value(sortOrder),
+    );
+  }
+
+  factory SectionRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return SectionRow(
+      id: serializer.fromJson<int>(json['id']),
+      listId: serializer.fromJson<int>(json['listId']),
+      name: serializer.fromJson<String>(json['name']),
+      folded: serializer.fromJson<bool>(json['folded']),
+      sortOrder: serializer.fromJson<int>(json['sortOrder']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'listId': serializer.toJson<int>(listId),
+      'name': serializer.toJson<String>(name),
+      'folded': serializer.toJson<bool>(folded),
+      'sortOrder': serializer.toJson<int>(sortOrder),
+    };
+  }
+
+  SectionRow copyWith({
+    int? id,
+    int? listId,
+    String? name,
+    bool? folded,
+    int? sortOrder,
+  }) => SectionRow(
+    id: id ?? this.id,
+    listId: listId ?? this.listId,
+    name: name ?? this.name,
+    folded: folded ?? this.folded,
+    sortOrder: sortOrder ?? this.sortOrder,
+  );
+  SectionRow copyWithCompanion(SectionsCompanion data) {
+    return SectionRow(
+      id: data.id.present ? data.id.value : this.id,
+      listId: data.listId.present ? data.listId.value : this.listId,
+      name: data.name.present ? data.name.value : this.name,
+      folded: data.folded.present ? data.folded.value : this.folded,
+      sortOrder: data.sortOrder.present ? data.sortOrder.value : this.sortOrder,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('SectionRow(')
+          ..write('id: $id, ')
+          ..write('listId: $listId, ')
+          ..write('name: $name, ')
+          ..write('folded: $folded, ')
+          ..write('sortOrder: $sortOrder')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(id, listId, name, folded, sortOrder);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is SectionRow &&
+          other.id == this.id &&
+          other.listId == this.listId &&
+          other.name == this.name &&
+          other.folded == this.folded &&
+          other.sortOrder == this.sortOrder);
+}
+
+class SectionsCompanion extends UpdateCompanion<SectionRow> {
+  final Value<int> id;
+  final Value<int> listId;
+  final Value<String> name;
+  final Value<bool> folded;
+  final Value<int> sortOrder;
+  const SectionsCompanion({
+    this.id = const Value.absent(),
+    this.listId = const Value.absent(),
+    this.name = const Value.absent(),
+    this.folded = const Value.absent(),
+    this.sortOrder = const Value.absent(),
+  });
+  SectionsCompanion.insert({
+    this.id = const Value.absent(),
+    required int listId,
+    required String name,
+    this.folded = const Value.absent(),
+    required int sortOrder,
+  }) : listId = Value(listId),
+       name = Value(name),
+       sortOrder = Value(sortOrder);
+  static Insertable<SectionRow> custom({
+    Expression<int>? id,
+    Expression<int>? listId,
+    Expression<String>? name,
+    Expression<bool>? folded,
+    Expression<int>? sortOrder,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (listId != null) 'list_id': listId,
+      if (name != null) 'name': name,
+      if (folded != null) 'folded': folded,
+      if (sortOrder != null) 'sort_order': sortOrder,
+    });
+  }
+
+  SectionsCompanion copyWith({
+    Value<int>? id,
+    Value<int>? listId,
+    Value<String>? name,
+    Value<bool>? folded,
+    Value<int>? sortOrder,
+  }) {
+    return SectionsCompanion(
+      id: id ?? this.id,
+      listId: listId ?? this.listId,
+      name: name ?? this.name,
+      folded: folded ?? this.folded,
+      sortOrder: sortOrder ?? this.sortOrder,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (listId.present) {
+      map['list_id'] = Variable<int>(listId.value);
+    }
+    if (name.present) {
+      map['name'] = Variable<String>(name.value);
+    }
+    if (folded.present) {
+      map['folded'] = Variable<bool>(folded.value);
+    }
+    if (sortOrder.present) {
+      map['sort_order'] = Variable<int>(sortOrder.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('SectionsCompanion(')
+          ..write('id: $id, ')
+          ..write('listId: $listId, ')
+          ..write('name: $name, ')
+          ..write('folded: $folded, ')
+          ..write('sortOrder: $sortOrder')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $LabelsTable extends Labels with TableInfo<$LabelsTable, LabelRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $LabelsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'PRIMARY KEY AUTOINCREMENT',
+    ),
+  );
+  static const VerificationMeta _nameMeta = const VerificationMeta('name');
+  @override
+  late final GeneratedColumn<String> name = GeneratedColumn<String>(
+    'name',
+    aliasedName,
+    false,
+    additionalChecks: GeneratedColumn.checkTextLength(
+      minTextLength: 1,
+      maxTextLength: 60,
+    ),
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [id, name];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'labels';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<LabelRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('name')) {
+      context.handle(
+        _nameMeta,
+        name.isAcceptableOrUnknown(data['name']!, _nameMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_nameMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  LabelRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return LabelRow(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      name: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}name'],
+      )!,
+    );
+  }
+
+  @override
+  $LabelsTable createAlias(String alias) {
+    return $LabelsTable(attachedDatabase, alias);
+  }
+}
+
+class LabelRow extends DataClass implements Insertable<LabelRow> {
+  final int id;
+  final String name;
+  const LabelRow({required this.id, required this.name});
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['name'] = Variable<String>(name);
+    return map;
+  }
+
+  LabelsCompanion toCompanion(bool nullToAbsent) {
+    return LabelsCompanion(id: Value(id), name: Value(name));
+  }
+
+  factory LabelRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return LabelRow(
+      id: serializer.fromJson<int>(json['id']),
+      name: serializer.fromJson<String>(json['name']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'name': serializer.toJson<String>(name),
+    };
+  }
+
+  LabelRow copyWith({int? id, String? name}) =>
+      LabelRow(id: id ?? this.id, name: name ?? this.name);
+  LabelRow copyWithCompanion(LabelsCompanion data) {
+    return LabelRow(
+      id: data.id.present ? data.id.value : this.id,
+      name: data.name.present ? data.name.value : this.name,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('LabelRow(')
+          ..write('id: $id, ')
+          ..write('name: $name')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(id, name);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is LabelRow && other.id == this.id && other.name == this.name);
+}
+
+class LabelsCompanion extends UpdateCompanion<LabelRow> {
+  final Value<int> id;
+  final Value<String> name;
+  const LabelsCompanion({
+    this.id = const Value.absent(),
+    this.name = const Value.absent(),
+  });
+  LabelsCompanion.insert({this.id = const Value.absent(), required String name})
+    : name = Value(name);
+  static Insertable<LabelRow> custom({
+    Expression<int>? id,
+    Expression<String>? name,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (name != null) 'name': name,
+    });
+  }
+
+  LabelsCompanion copyWith({Value<int>? id, Value<String>? name}) {
+    return LabelsCompanion(id: id ?? this.id, name: name ?? this.name);
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (name.present) {
+      map['name'] = Variable<String>(name.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('LabelsCompanion(')
+          ..write('id: $id, ')
+          ..write('name: $name')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $TaskLabelsTable extends TaskLabels
+    with TableInfo<$TaskLabelsTable, TaskLabel> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $TaskLabelsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _taskIdMeta = const VerificationMeta('taskId');
+  @override
+  late final GeneratedColumn<int> taskId = GeneratedColumn<int>(
+    'task_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _labelIdMeta = const VerificationMeta(
+    'labelId',
+  );
+  @override
+  late final GeneratedColumn<int> labelId = GeneratedColumn<int>(
+    'label_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [taskId, labelId];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'task_labels';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<TaskLabel> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('task_id')) {
+      context.handle(
+        _taskIdMeta,
+        taskId.isAcceptableOrUnknown(data['task_id']!, _taskIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_taskIdMeta);
+    }
+    if (data.containsKey('label_id')) {
+      context.handle(
+        _labelIdMeta,
+        labelId.isAcceptableOrUnknown(data['label_id']!, _labelIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_labelIdMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {taskId, labelId};
+  @override
+  TaskLabel map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return TaskLabel(
+      taskId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}task_id'],
+      )!,
+      labelId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}label_id'],
+      )!,
+    );
+  }
+
+  @override
+  $TaskLabelsTable createAlias(String alias) {
+    return $TaskLabelsTable(attachedDatabase, alias);
+  }
+}
+
+class TaskLabel extends DataClass implements Insertable<TaskLabel> {
+  final int taskId;
+  final int labelId;
+  const TaskLabel({required this.taskId, required this.labelId});
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['task_id'] = Variable<int>(taskId);
+    map['label_id'] = Variable<int>(labelId);
+    return map;
+  }
+
+  TaskLabelsCompanion toCompanion(bool nullToAbsent) {
+    return TaskLabelsCompanion(taskId: Value(taskId), labelId: Value(labelId));
+  }
+
+  factory TaskLabel.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return TaskLabel(
+      taskId: serializer.fromJson<int>(json['taskId']),
+      labelId: serializer.fromJson<int>(json['labelId']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'taskId': serializer.toJson<int>(taskId),
+      'labelId': serializer.toJson<int>(labelId),
+    };
+  }
+
+  TaskLabel copyWith({int? taskId, int? labelId}) => TaskLabel(
+    taskId: taskId ?? this.taskId,
+    labelId: labelId ?? this.labelId,
+  );
+  TaskLabel copyWithCompanion(TaskLabelsCompanion data) {
+    return TaskLabel(
+      taskId: data.taskId.present ? data.taskId.value : this.taskId,
+      labelId: data.labelId.present ? data.labelId.value : this.labelId,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('TaskLabel(')
+          ..write('taskId: $taskId, ')
+          ..write('labelId: $labelId')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(taskId, labelId);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is TaskLabel &&
+          other.taskId == this.taskId &&
+          other.labelId == this.labelId);
+}
+
+class TaskLabelsCompanion extends UpdateCompanion<TaskLabel> {
+  final Value<int> taskId;
+  final Value<int> labelId;
+  final Value<int> rowid;
+  const TaskLabelsCompanion({
+    this.taskId = const Value.absent(),
+    this.labelId = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  TaskLabelsCompanion.insert({
+    required int taskId,
+    required int labelId,
+    this.rowid = const Value.absent(),
+  }) : taskId = Value(taskId),
+       labelId = Value(labelId);
+  static Insertable<TaskLabel> custom({
+    Expression<int>? taskId,
+    Expression<int>? labelId,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (taskId != null) 'task_id': taskId,
+      if (labelId != null) 'label_id': labelId,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  TaskLabelsCompanion copyWith({
+    Value<int>? taskId,
+    Value<int>? labelId,
+    Value<int>? rowid,
+  }) {
+    return TaskLabelsCompanion(
+      taskId: taskId ?? this.taskId,
+      labelId: labelId ?? this.labelId,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (taskId.present) {
+      map['task_id'] = Variable<int>(taskId.value);
+    }
+    if (labelId.present) {
+      map['label_id'] = Variable<int>(labelId.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('TaskLabelsCompanion(')
+          ..write('taskId: $taskId, ')
+          ..write('labelId: $labelId, ')
+          ..write('rowid: $rowid')
           ..write(')'))
         .toString();
   }
@@ -513,11 +1858,21 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
   late final $TasksTable tasks = $TasksTable(this);
+  late final $ListsTable lists = $ListsTable(this);
+  late final $SectionsTable sections = $SectionsTable(this);
+  late final $LabelsTable labels = $LabelsTable(this);
+  late final $TaskLabelsTable taskLabels = $TaskLabelsTable(this);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
   @override
-  List<DatabaseSchemaEntity> get allSchemaEntities => [tasks];
+  List<DatabaseSchemaEntity> get allSchemaEntities => [
+    tasks,
+    lists,
+    sections,
+    labels,
+    taskLabels,
+  ];
 }
 
 typedef $$TasksTableCreateCompanionBuilder =
@@ -529,7 +1884,10 @@ typedef $$TasksTableCreateCompanionBuilder =
       required int sortOrder,
       Value<DateTime?> dueDate,
       Value<String?> note,
-      Value<bool> highPriority,
+      Value<Priority> priority,
+      Value<int?> listId,
+      Value<int?> sectionId,
+      Value<int?> parentId,
     });
 typedef $$TasksTableUpdateCompanionBuilder =
     TasksCompanion Function({
@@ -540,7 +1898,10 @@ typedef $$TasksTableUpdateCompanionBuilder =
       Value<int> sortOrder,
       Value<DateTime?> dueDate,
       Value<String?> note,
-      Value<bool> highPriority,
+      Value<Priority> priority,
+      Value<int?> listId,
+      Value<int?> sectionId,
+      Value<int?> parentId,
     });
 
 class $$TasksTableFilterComposer extends Composer<_$AppDatabase, $TasksTable> {
@@ -586,8 +1947,24 @@ class $$TasksTableFilterComposer extends Composer<_$AppDatabase, $TasksTable> {
     builder: (column) => ColumnFilters(column),
   );
 
-  ColumnFilters<bool> get highPriority => $composableBuilder(
-    column: $table.highPriority,
+  ColumnWithTypeConverterFilters<Priority, Priority, int> get priority =>
+      $composableBuilder(
+        column: $table.priority,
+        builder: (column) => ColumnWithTypeConverterFilters(column),
+      );
+
+  ColumnFilters<int> get listId => $composableBuilder(
+    column: $table.listId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get sectionId => $composableBuilder(
+    column: $table.sectionId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get parentId => $composableBuilder(
+    column: $table.parentId,
     builder: (column) => ColumnFilters(column),
   );
 }
@@ -636,8 +2013,23 @@ class $$TasksTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
-  ColumnOrderings<bool> get highPriority => $composableBuilder(
-    column: $table.highPriority,
+  ColumnOrderings<int> get priority => $composableBuilder(
+    column: $table.priority,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get listId => $composableBuilder(
+    column: $table.listId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get sectionId => $composableBuilder(
+    column: $table.sectionId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get parentId => $composableBuilder(
+    column: $table.parentId,
     builder: (column) => ColumnOrderings(column),
   );
 }
@@ -672,10 +2064,17 @@ class $$TasksTableAnnotationComposer
   GeneratedColumn<String> get note =>
       $composableBuilder(column: $table.note, builder: (column) => column);
 
-  GeneratedColumn<bool> get highPriority => $composableBuilder(
-    column: $table.highPriority,
-    builder: (column) => column,
-  );
+  GeneratedColumnWithTypeConverter<Priority, int> get priority =>
+      $composableBuilder(column: $table.priority, builder: (column) => column);
+
+  GeneratedColumn<int> get listId =>
+      $composableBuilder(column: $table.listId, builder: (column) => column);
+
+  GeneratedColumn<int> get sectionId =>
+      $composableBuilder(column: $table.sectionId, builder: (column) => column);
+
+  GeneratedColumn<int> get parentId =>
+      $composableBuilder(column: $table.parentId, builder: (column) => column);
 }
 
 class $$TasksTableTableManager
@@ -713,7 +2112,10 @@ class $$TasksTableTableManager
                 Value<int> sortOrder = const Value.absent(),
                 Value<DateTime?> dueDate = const Value.absent(),
                 Value<String?> note = const Value.absent(),
-                Value<bool> highPriority = const Value.absent(),
+                Value<Priority> priority = const Value.absent(),
+                Value<int?> listId = const Value.absent(),
+                Value<int?> sectionId = const Value.absent(),
+                Value<int?> parentId = const Value.absent(),
               }) => TasksCompanion(
                 id: id,
                 title: title,
@@ -722,7 +2124,10 @@ class $$TasksTableTableManager
                 sortOrder: sortOrder,
                 dueDate: dueDate,
                 note: note,
-                highPriority: highPriority,
+                priority: priority,
+                listId: listId,
+                sectionId: sectionId,
+                parentId: parentId,
               ),
           createCompanionCallback:
               ({
@@ -733,7 +2138,10 @@ class $$TasksTableTableManager
                 required int sortOrder,
                 Value<DateTime?> dueDate = const Value.absent(),
                 Value<String?> note = const Value.absent(),
-                Value<bool> highPriority = const Value.absent(),
+                Value<Priority> priority = const Value.absent(),
+                Value<int?> listId = const Value.absent(),
+                Value<int?> sectionId = const Value.absent(),
+                Value<int?> parentId = const Value.absent(),
               }) => TasksCompanion.insert(
                 id: id,
                 title: title,
@@ -742,7 +2150,10 @@ class $$TasksTableTableManager
                 sortOrder: sortOrder,
                 dueDate: dueDate,
                 note: note,
-                highPriority: highPriority,
+                priority: priority,
+                listId: listId,
+                sectionId: sectionId,
+                parentId: parentId,
               ),
           withReferenceMapper: (p0) => p0
               .map(
@@ -775,10 +2186,728 @@ typedef $$TasksTableProcessedTableManager =
       TaskRow,
       PrefetchHooks Function()
     >;
+typedef $$ListsTableCreateCompanionBuilder =
+    ListsCompanion Function({
+      Value<int> id,
+      required String name,
+      required ListColor color,
+      Value<int?> parentId,
+      Value<bool> favourite,
+      Value<bool> archived,
+      required int sortOrder,
+    });
+typedef $$ListsTableUpdateCompanionBuilder =
+    ListsCompanion Function({
+      Value<int> id,
+      Value<String> name,
+      Value<ListColor> color,
+      Value<int?> parentId,
+      Value<bool> favourite,
+      Value<bool> archived,
+      Value<int> sortOrder,
+    });
+
+class $$ListsTableFilterComposer extends Composer<_$AppDatabase, $ListsTable> {
+  $$ListsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnWithTypeConverterFilters<ListColor, ListColor, String> get color =>
+      $composableBuilder(
+        column: $table.color,
+        builder: (column) => ColumnWithTypeConverterFilters(column),
+      );
+
+  ColumnFilters<int> get parentId => $composableBuilder(
+    column: $table.parentId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get favourite => $composableBuilder(
+    column: $table.favourite,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get archived => $composableBuilder(
+    column: $table.archived,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get sortOrder => $composableBuilder(
+    column: $table.sortOrder,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$ListsTableOrderingComposer
+    extends Composer<_$AppDatabase, $ListsTable> {
+  $$ListsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get color => $composableBuilder(
+    column: $table.color,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get parentId => $composableBuilder(
+    column: $table.parentId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get favourite => $composableBuilder(
+    column: $table.favourite,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get archived => $composableBuilder(
+    column: $table.archived,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get sortOrder => $composableBuilder(
+    column: $table.sortOrder,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$ListsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $ListsTable> {
+  $$ListsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get name =>
+      $composableBuilder(column: $table.name, builder: (column) => column);
+
+  GeneratedColumnWithTypeConverter<ListColor, String> get color =>
+      $composableBuilder(column: $table.color, builder: (column) => column);
+
+  GeneratedColumn<int> get parentId =>
+      $composableBuilder(column: $table.parentId, builder: (column) => column);
+
+  GeneratedColumn<bool> get favourite =>
+      $composableBuilder(column: $table.favourite, builder: (column) => column);
+
+  GeneratedColumn<bool> get archived =>
+      $composableBuilder(column: $table.archived, builder: (column) => column);
+
+  GeneratedColumn<int> get sortOrder =>
+      $composableBuilder(column: $table.sortOrder, builder: (column) => column);
+}
+
+class $$ListsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $ListsTable,
+          ListRow,
+          $$ListsTableFilterComposer,
+          $$ListsTableOrderingComposer,
+          $$ListsTableAnnotationComposer,
+          $$ListsTableCreateCompanionBuilder,
+          $$ListsTableUpdateCompanionBuilder,
+          (ListRow, BaseReferences<_$AppDatabase, $ListsTable, ListRow>),
+          ListRow,
+          PrefetchHooks Function()
+        > {
+  $$ListsTableTableManager(_$AppDatabase db, $ListsTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$ListsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$ListsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$ListsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<String> name = const Value.absent(),
+                Value<ListColor> color = const Value.absent(),
+                Value<int?> parentId = const Value.absent(),
+                Value<bool> favourite = const Value.absent(),
+                Value<bool> archived = const Value.absent(),
+                Value<int> sortOrder = const Value.absent(),
+              }) => ListsCompanion(
+                id: id,
+                name: name,
+                color: color,
+                parentId: parentId,
+                favourite: favourite,
+                archived: archived,
+                sortOrder: sortOrder,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required String name,
+                required ListColor color,
+                Value<int?> parentId = const Value.absent(),
+                Value<bool> favourite = const Value.absent(),
+                Value<bool> archived = const Value.absent(),
+                required int sortOrder,
+              }) => ListsCompanion.insert(
+                id: id,
+                name: name,
+                color: color,
+                parentId: parentId,
+                favourite: favourite,
+                archived: archived,
+                sortOrder: sortOrder,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$ListsTable, ListRow>(table),
+                  BaseReferences<_$AppDatabase, $ListsTable, ListRow>(
+                    db,
+                    table,
+                    e,
+                  ),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$ListsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $ListsTable,
+      ListRow,
+      $$ListsTableFilterComposer,
+      $$ListsTableOrderingComposer,
+      $$ListsTableAnnotationComposer,
+      $$ListsTableCreateCompanionBuilder,
+      $$ListsTableUpdateCompanionBuilder,
+      (ListRow, BaseReferences<_$AppDatabase, $ListsTable, ListRow>),
+      ListRow,
+      PrefetchHooks Function()
+    >;
+typedef $$SectionsTableCreateCompanionBuilder =
+    SectionsCompanion Function({
+      Value<int> id,
+      required int listId,
+      required String name,
+      Value<bool> folded,
+      required int sortOrder,
+    });
+typedef $$SectionsTableUpdateCompanionBuilder =
+    SectionsCompanion Function({
+      Value<int> id,
+      Value<int> listId,
+      Value<String> name,
+      Value<bool> folded,
+      Value<int> sortOrder,
+    });
+
+class $$SectionsTableFilterComposer
+    extends Composer<_$AppDatabase, $SectionsTable> {
+  $$SectionsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get listId => $composableBuilder(
+    column: $table.listId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get folded => $composableBuilder(
+    column: $table.folded,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get sortOrder => $composableBuilder(
+    column: $table.sortOrder,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$SectionsTableOrderingComposer
+    extends Composer<_$AppDatabase, $SectionsTable> {
+  $$SectionsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get listId => $composableBuilder(
+    column: $table.listId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get folded => $composableBuilder(
+    column: $table.folded,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get sortOrder => $composableBuilder(
+    column: $table.sortOrder,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$SectionsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $SectionsTable> {
+  $$SectionsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<int> get listId =>
+      $composableBuilder(column: $table.listId, builder: (column) => column);
+
+  GeneratedColumn<String> get name =>
+      $composableBuilder(column: $table.name, builder: (column) => column);
+
+  GeneratedColumn<bool> get folded =>
+      $composableBuilder(column: $table.folded, builder: (column) => column);
+
+  GeneratedColumn<int> get sortOrder =>
+      $composableBuilder(column: $table.sortOrder, builder: (column) => column);
+}
+
+class $$SectionsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $SectionsTable,
+          SectionRow,
+          $$SectionsTableFilterComposer,
+          $$SectionsTableOrderingComposer,
+          $$SectionsTableAnnotationComposer,
+          $$SectionsTableCreateCompanionBuilder,
+          $$SectionsTableUpdateCompanionBuilder,
+          (
+            SectionRow,
+            BaseReferences<_$AppDatabase, $SectionsTable, SectionRow>,
+          ),
+          SectionRow,
+          PrefetchHooks Function()
+        > {
+  $$SectionsTableTableManager(_$AppDatabase db, $SectionsTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$SectionsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$SectionsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$SectionsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<int> listId = const Value.absent(),
+                Value<String> name = const Value.absent(),
+                Value<bool> folded = const Value.absent(),
+                Value<int> sortOrder = const Value.absent(),
+              }) => SectionsCompanion(
+                id: id,
+                listId: listId,
+                name: name,
+                folded: folded,
+                sortOrder: sortOrder,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required int listId,
+                required String name,
+                Value<bool> folded = const Value.absent(),
+                required int sortOrder,
+              }) => SectionsCompanion.insert(
+                id: id,
+                listId: listId,
+                name: name,
+                folded: folded,
+                sortOrder: sortOrder,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$SectionsTable, SectionRow>(table),
+                  BaseReferences<_$AppDatabase, $SectionsTable, SectionRow>(
+                    db,
+                    table,
+                    e,
+                  ),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$SectionsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $SectionsTable,
+      SectionRow,
+      $$SectionsTableFilterComposer,
+      $$SectionsTableOrderingComposer,
+      $$SectionsTableAnnotationComposer,
+      $$SectionsTableCreateCompanionBuilder,
+      $$SectionsTableUpdateCompanionBuilder,
+      (SectionRow, BaseReferences<_$AppDatabase, $SectionsTable, SectionRow>),
+      SectionRow,
+      PrefetchHooks Function()
+    >;
+typedef $$LabelsTableCreateCompanionBuilder =
+    LabelsCompanion Function({Value<int> id, required String name});
+typedef $$LabelsTableUpdateCompanionBuilder =
+    LabelsCompanion Function({Value<int> id, Value<String> name});
+
+class $$LabelsTableFilterComposer
+    extends Composer<_$AppDatabase, $LabelsTable> {
+  $$LabelsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$LabelsTableOrderingComposer
+    extends Composer<_$AppDatabase, $LabelsTable> {
+  $$LabelsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$LabelsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $LabelsTable> {
+  $$LabelsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get name =>
+      $composableBuilder(column: $table.name, builder: (column) => column);
+}
+
+class $$LabelsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $LabelsTable,
+          LabelRow,
+          $$LabelsTableFilterComposer,
+          $$LabelsTableOrderingComposer,
+          $$LabelsTableAnnotationComposer,
+          $$LabelsTableCreateCompanionBuilder,
+          $$LabelsTableUpdateCompanionBuilder,
+          (LabelRow, BaseReferences<_$AppDatabase, $LabelsTable, LabelRow>),
+          LabelRow,
+          PrefetchHooks Function()
+        > {
+  $$LabelsTableTableManager(_$AppDatabase db, $LabelsTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$LabelsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$LabelsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$LabelsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<String> name = const Value.absent(),
+              }) => LabelsCompanion(id: id, name: name),
+          createCompanionCallback:
+              ({Value<int> id = const Value.absent(), required String name}) =>
+                  LabelsCompanion.insert(id: id, name: name),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$LabelsTable, LabelRow>(table),
+                  BaseReferences<_$AppDatabase, $LabelsTable, LabelRow>(
+                    db,
+                    table,
+                    e,
+                  ),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$LabelsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $LabelsTable,
+      LabelRow,
+      $$LabelsTableFilterComposer,
+      $$LabelsTableOrderingComposer,
+      $$LabelsTableAnnotationComposer,
+      $$LabelsTableCreateCompanionBuilder,
+      $$LabelsTableUpdateCompanionBuilder,
+      (LabelRow, BaseReferences<_$AppDatabase, $LabelsTable, LabelRow>),
+      LabelRow,
+      PrefetchHooks Function()
+    >;
+typedef $$TaskLabelsTableCreateCompanionBuilder =
+    TaskLabelsCompanion Function({
+      required int taskId,
+      required int labelId,
+      Value<int> rowid,
+    });
+typedef $$TaskLabelsTableUpdateCompanionBuilder =
+    TaskLabelsCompanion Function({
+      Value<int> taskId,
+      Value<int> labelId,
+      Value<int> rowid,
+    });
+
+class $$TaskLabelsTableFilterComposer
+    extends Composer<_$AppDatabase, $TaskLabelsTable> {
+  $$TaskLabelsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get taskId => $composableBuilder(
+    column: $table.taskId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get labelId => $composableBuilder(
+    column: $table.labelId,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$TaskLabelsTableOrderingComposer
+    extends Composer<_$AppDatabase, $TaskLabelsTable> {
+  $$TaskLabelsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get taskId => $composableBuilder(
+    column: $table.taskId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get labelId => $composableBuilder(
+    column: $table.labelId,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$TaskLabelsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $TaskLabelsTable> {
+  $$TaskLabelsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get taskId =>
+      $composableBuilder(column: $table.taskId, builder: (column) => column);
+
+  GeneratedColumn<int> get labelId =>
+      $composableBuilder(column: $table.labelId, builder: (column) => column);
+}
+
+class $$TaskLabelsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $TaskLabelsTable,
+          TaskLabel,
+          $$TaskLabelsTableFilterComposer,
+          $$TaskLabelsTableOrderingComposer,
+          $$TaskLabelsTableAnnotationComposer,
+          $$TaskLabelsTableCreateCompanionBuilder,
+          $$TaskLabelsTableUpdateCompanionBuilder,
+          (
+            TaskLabel,
+            BaseReferences<_$AppDatabase, $TaskLabelsTable, TaskLabel>,
+          ),
+          TaskLabel,
+          PrefetchHooks Function()
+        > {
+  $$TaskLabelsTableTableManager(_$AppDatabase db, $TaskLabelsTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$TaskLabelsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$TaskLabelsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$TaskLabelsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> taskId = const Value.absent(),
+                Value<int> labelId = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => TaskLabelsCompanion(
+                taskId: taskId,
+                labelId: labelId,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required int taskId,
+                required int labelId,
+                Value<int> rowid = const Value.absent(),
+              }) => TaskLabelsCompanion.insert(
+                taskId: taskId,
+                labelId: labelId,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$TaskLabelsTable, TaskLabel>(table),
+                  BaseReferences<_$AppDatabase, $TaskLabelsTable, TaskLabel>(
+                    db,
+                    table,
+                    e,
+                  ),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$TaskLabelsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $TaskLabelsTable,
+      TaskLabel,
+      $$TaskLabelsTableFilterComposer,
+      $$TaskLabelsTableOrderingComposer,
+      $$TaskLabelsTableAnnotationComposer,
+      $$TaskLabelsTableCreateCompanionBuilder,
+      $$TaskLabelsTableUpdateCompanionBuilder,
+      (TaskLabel, BaseReferences<_$AppDatabase, $TaskLabelsTable, TaskLabel>),
+      TaskLabel,
+      PrefetchHooks Function()
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
   $AppDatabaseManager(this._db);
   $$TasksTableTableManager get tasks =>
       $$TasksTableTableManager(_db, _db.tasks);
+  $$ListsTableTableManager get lists =>
+      $$ListsTableTableManager(_db, _db.lists);
+  $$SectionsTableTableManager get sections =>
+      $$SectionsTableTableManager(_db, _db.sections);
+  $$LabelsTableTableManager get labels =>
+      $$LabelsTableTableManager(_db, _db.labels);
+  $$TaskLabelsTableTableManager get taskLabels =>
+      $$TaskLabelsTableTableManager(_db, _db.taskLabels);
 }

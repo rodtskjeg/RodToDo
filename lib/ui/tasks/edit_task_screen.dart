@@ -4,19 +4,26 @@ import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
+import '../../app_config.dart';
+import '../../data/repositories/task_repository.dart' show Changes;
 import '../../domain/task.dart';
-import '../../l10n/app_localizations.dart';
 import '../core/dates.dart';
+import '../labels/label_picker_sheet.dart';
 import '../theme/rod_colors.dart';
 import '../widgets/detail_bar.dart';
-import '../widgets/glow_backdrop.dart';
-import '../widgets/options_sheet.dart';
+import '../widgets/detail_scaffold.dart';
+import '../widgets/page_header.dart';
+import '../widgets/rod_checkbox.dart';
+import '../widgets/rod_sheet.dart';
+import 'pickers.dart';
+import 'task_actions.dart';
 import 'task_list_view_model.dart';
 
 /// Result of the edit screen; tells the list to offer Undo.
 class TaskDeleted {
-  const TaskDeleted(this.task);
+  const TaskDeleted(this.task, this.undo);
   final Task task;
+  final Changes undo;
 }
 
 /// Edit one task. Every change saves on its own; there is no Save button.
@@ -29,30 +36,22 @@ class EditTaskScreen extends StatefulWidget {
   State<EditTaskScreen> createState() => _EditTaskScreenState();
 }
 
-class _EditTaskScreenState extends State<EditTaskScreen> {
-  late Task _task = widget.task;
+class _EditTaskScreenState extends State<EditTaskScreen>
+    with TaskActions<EditTaskScreen> {
   late final _title = TextEditingController(text: widget.task.title);
   late final _note = TextEditingController(text: widget.task.note ?? '');
   Timer? _debounce;
   bool _titleError = false;
 
-  TaskListViewModel get _vm => context.read<TaskListViewModel>();
+  /// The stored task: sub-tasks and Undo can change it from outside.
+  Task get _task => vm.taskById(widget.task.id) ?? widget.task;
 
   @override
   void dispose() {
-    if (_debounce?.isActive ?? false) {
-      _debounce!.cancel();
-      _flushText();
-    }
+    _debounce?.cancel();
     _title.dispose();
     _note.dispose();
     super.dispose();
-  }
-
-  void _save(Task next) {
-    _task = next;
-    _vm.save(next);
-    setState(() {});
   }
 
   void _onTextChanged() {
@@ -62,151 +61,233 @@ class _EditTaskScreenState extends State<EditTaskScreen> {
     _debounce = Timer(const Duration(milliseconds: 400), _flushText);
   }
 
+  /// Saves typed text now instead of after the short pause.
   void _flushText() {
+    _debounce?.cancel();
     final title = _title.text.trim();
     final note = _note.text.trim();
-    if (title.isEmpty) return; // Keep the last valid title.
+    // Keep the last valid title, and never bring back a deleted task.
+    if (title.isEmpty || vm.taskById(widget.task.id) == null) return;
     final next = _task.copyWith(
       title: title,
       note: () => note.isEmpty ? null : note,
     );
-    if (next != _task) {
-      _task = next;
-      _vm.save(next);
+    if (next != _task) vm.save(next);
+  }
+
+  Future<void> _pickList() async {
+    final (:changed, :id) = await pickList(context, _task.listId);
+    if (changed) await vm.moveTask(_task, listId: id);
+  }
+
+  Future<void> _pickSection() async {
+    final (:changed, :id) = await pickSection(
+      context,
+      _task.listId!,
+      _task.sectionId,
+    );
+    if (changed) {
+      await vm.moveTask(_task, listId: _task.listId, sectionId: id);
     }
   }
 
-  Future<void> _pickDate() async {
-    final (changed, date) = await pickDueDate(
-      context,
-      today: _vm.today,
-      current: _task.dueDate,
-    );
-    if (changed && mounted) _save(_task.copyWith(dueDate: () => date));
+  Future<void> _delete() async {
+    _flushText();
+    final task = _task;
+    final undo = await vm.delete(task);
+    if (undo != null && mounted) {
+      Navigator.of(context).pop(TaskDeleted(task, undo));
+    }
   }
 
-  Future<void> _delete() async {
-    _debounce?.cancel();
-    await _vm.delete(_task);
-    if (mounted) Navigator.of(context).pop(TaskDeleted(_task));
+  Widget _subtaskRow(Task t) => Material(
+    type: MaterialType.transparency,
+    child: InkWell(
+      onTap: () => editTask(t),
+      borderRadius: BorderRadius.circular(RodRadius.xl),
+      child: Padding(
+        padding: const EdgeInsets.only(left: 4, right: 14),
+        child: Row(
+          children: [
+            RodCheckbox(
+              value: t.done,
+              onChanged: () => toggleTask(t),
+              semanticLabel: t.done
+                  ? l10n.markOpen(t.title)
+                  : l10n.markDone(t.title),
+            ),
+            const SizedBox(width: RodSpace.xs),
+            Expanded(
+              child: Text(
+                t.title,
+                style: context.text.bodyMedium!.copyWith(
+                  color: t.done ? context.rod.textMuted : null,
+                  decoration: t.done ? TextDecoration.lineThrough : null,
+                  decorationColor: context.rod.textMuted,
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    ),
+  );
+
+  List<Widget> _subtasks(Task task) {
+    final subs = vm.subtasksOf(task.id);
+    final canAdd = context.config.subtasks && vm.canAddSubtask(task);
+    if (subs.isEmpty && !canAdd) return const [];
+    final (done, total) = vm.subtaskProgress(task);
+    return [
+      const SizedBox(height: RodSpace.sm),
+      Overline(
+        subs.isEmpty ? l10n.subtasksEmpty : l10n.subtasksSection(done, total),
+      ),
+      RowGroup(
+        children: [
+          for (final t in subs)
+            KeyedSubtree(key: ValueKey(t.id), child: _subtaskRow(t)),
+          if (canAdd)
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: Padding(
+                padding: const EdgeInsets.only(left: 8),
+                child: TextButton(
+                  onPressed: () => addSubtask(task),
+                  child: Text(l10n.addSubtask),
+                ),
+              ),
+            ),
+        ],
+      ),
+    ];
   }
 
   @override
   Widget build(BuildContext context) {
+    context.watch<TaskListViewModel>();
     final c = context.rod;
-    final l = AppLocalizations.of(context);
-    final padding = MediaQuery.paddingOf(context);
-    final today = _vm.today;
-    final due = _task.dueDate;
-    final overdue = due != null && daysBetween(today, due) < 0 && !_task.done;
+    final task = _task;
+    final today = vm.today;
+    final due = task.dueDate;
+    final overdue = due != null && daysBetween(today, due) < 0 && !task.done;
     final dueText = due == null
-        ? l.dateNone
+        ? l10n.dateNone
         : overdue
-        ? l.overdueLabel(dayLabel(context, due, today))
+        ? l10n.overdueLabel(dayLabel(context, due, today))
         : dayLabel(context, due, today);
     final created = DateFormat.MMMMd(
       Localizations.localeOf(context).toLanguageTag(),
-    ).format(_task.createdAt.toLocal());
+    ).format(task.createdAt.toLocal());
+    final sections = task.listId == null
+        ? const <Object>[]
+        : vm.sectionsOf(task.listId);
+    final labels = vm.labelNames(task.labelIds);
 
-    // Aligned so the label's box hugs the text (keeps contrast checks exact).
-    Widget label(String text) => Align(
-      alignment: AlignmentDirectional.centerStart,
-      child: Padding(
-        padding: const EdgeInsets.only(bottom: RodSpace.xs, left: 2),
-        child: Text(
-          text,
-          style: context.text.labelMedium!.copyWith(color: c.textSecondary),
+    return PopScope(
+      onPopInvokedWithResult: (didPop, _) {
+        if (didPop) _flushText();
+      },
+      child: DetailScaffold(
+        title: l10n.editTaskTitle,
+        action: IconButton(
+          tooltip: l10n.deleteTask,
+          onPressed: _delete,
+          icon: Icon(Icons.delete_outline_rounded, color: c.danger),
         ),
-      ),
-    );
-
-    return Scaffold(
-      body: Stack(
-        children: [
-          const Positioned.fill(child: GlowBackdrop()),
-          ListView(
-            padding: EdgeInsets.fromLTRB(
-              18,
-              padding.top + 8 + 60 + 16,
-              18,
-              padding.bottom + 24,
-            ),
-            children: [
-              label(l.titleLabel),
-              TextField(
-                controller: _title,
-                textCapitalization: TextCapitalization.sentences,
-                onChanged: (_) => _onTextChanged(),
-                decoration: InputDecoration(
-                  errorText: _titleError ? l.titleRequired : null,
-                ),
-              ),
-              const SizedBox(height: RodSpace.lg),
-              label(l.noteLabel),
-              TextField(
-                controller: _note,
-                minLines: 1,
-                maxLines: 6,
-                textCapitalization: TextCapitalization.sentences,
-                onChanged: (_) => _onTextChanged(),
-                decoration: InputDecoration(hintText: l.notePlaceholder),
-              ),
-              const SizedBox(height: RodSpace.lg),
-              RowGroup(
-                children: [
-                  ValueRow(
-                    icon: Icons.event_outlined,
-                    label: l.dueDateLabel,
-                    value: dueText,
-                    valueColor: overdue ? c.danger : null,
-                    onTap: _pickDate,
+        slivers: [
+          SliverToBoxAdapter(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                FieldLabel(l10n.titleLabel),
+                TextField(
+                  controller: _title,
+                  textCapitalization: TextCapitalization.sentences,
+                  onChanged: (_) => _onTextChanged(),
+                  decoration: InputDecoration(
+                    errorText: _titleError ? l10n.titleRequired : null,
                   ),
-                  MergeSemantics(
-                    child: ValueRow(
-                      icon: Icons.flag_outlined,
-                      label: l.priorityLabel,
-                      value: _task.highPriority
-                          ? l.highPriority
-                          : l.priorityNormal,
-                      onTap: () => _save(
-                        _task.copyWith(highPriority: !_task.highPriority),
-                      ),
-                      trailing: Switch(
-                        value: _task.highPriority,
-                        onChanged: (v) =>
-                            _save(_task.copyWith(highPriority: v)),
-                      ),
+                ),
+                const SizedBox(height: RodSpace.lg),
+                FieldLabel(l10n.noteLabel),
+                TextField(
+                  controller: _note,
+                  minLines: 1,
+                  maxLines: 6,
+                  textCapitalization: TextCapitalization.sentences,
+                  onChanged: (_) => _onTextChanged(),
+                  decoration: InputDecoration(hintText: l10n.notePlaceholder),
+                ),
+                const SizedBox(height: RodSpace.lg),
+                RowGroup(
+                  children: [
+                    ValueRow(
+                      icon: Icons.format_list_bulleted_rounded,
+                      label: l10n.listLabel,
+                      value: vm.listById(task.listId)?.name ?? l10n.inbox,
+                      onTap: _pickList,
                     ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: RodSpace.lg),
-              OutlinedButton.icon(
-                onPressed: () => _save(_task.copyWith(done: !_task.done)),
-                icon: Icon(
-                  _task.done ? Icons.undo_rounded : Icons.check_rounded,
+                    // Sub-tasks always follow their parent's section.
+                    if (sections.isNotEmpty && task.parentId == null)
+                      ValueRow(
+                        icon: Icons.segment_rounded,
+                        label: l10n.sectionLabel,
+                        value:
+                            vm.sectionById(task.sectionId)?.name ??
+                            l10n.noSection,
+                        onTap: _pickSection,
+                      ),
+                    ValueRow(
+                      icon: Icons.event_outlined,
+                      label: l10n.dueDateLabel,
+                      value: dueText,
+                      valueColor: overdue ? c.danger : null,
+                      onTap: () => setDue(_task),
+                    ),
+                    ValueRow(
+                      icon: Icons.flag_outlined,
+                      label: l10n.priorityLabel,
+                      value: priorityName(l10n, task.priority),
+                      onTap: () => setPriority(_task),
+                    ),
+                    if (context.config.labels || labels.isNotEmpty)
+                      ValueRow(
+                        icon: Icons.sell_outlined,
+                        label: l10n.labelsTitle,
+                        value: labels.isEmpty
+                            ? l10n.labelsNone
+                            : labels.join(', '),
+                        onTap: () => showLabelPicker(
+                          context,
+                          selected: task.labelIds,
+                          onChanged: (ids) =>
+                              vm.save(_task.copyWith(labelIds: ids)),
+                        ),
+                      ),
+                  ],
                 ),
-                label: Text(_task.done ? l.markAsOpen : l.markAsDone),
-              ),
-              const SizedBox(height: RodSpace.lg),
-              Text(
-                l.createdNote(created),
-                textAlign: TextAlign.center,
-                style: context.text.bodySmall!.copyWith(color: c.textSecondary),
-              ),
-            ],
-          ),
-          Positioned(
-            left: 18,
-            right: 18,
-            top: padding.top + 8,
-            child: DetailBar(
-              title: l.editTaskTitle,
-              action: IconButton(
-                tooltip: l.deleteTask,
-                onPressed: _delete,
-                icon: Icon(Icons.delete_outline_rounded, color: c.danger),
-              ),
+                ..._subtasks(task),
+                const SizedBox(height: RodSpace.lg),
+                OutlinedButton.icon(
+                  onPressed: () {
+                    _flushText();
+                    toggleTask(_task);
+                  },
+                  icon: Icon(
+                    task.done ? Icons.undo_rounded : Icons.check_rounded,
+                  ),
+                  label: Text(task.done ? l10n.markAsOpen : l10n.markAsDone),
+                ),
+                const SizedBox(height: RodSpace.lg),
+                Text(
+                  l10n.createdNote(created),
+                  textAlign: TextAlign.center,
+                  style: context.text.bodySmall!.copyWith(
+                    color: c.textSecondary,
+                  ),
+                ),
+              ],
             ),
           ),
         ],

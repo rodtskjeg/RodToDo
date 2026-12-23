@@ -1,6 +1,5 @@
 {
   "@@locale": "en",
-  "appTitle": "RodToDo",
   "allTasksTitle": "All tasks",
   "headerSubtitle": "{date} · {count, plural, =0{nothing open} =1{1 open} other{{count} open}}",
   "@headerSubtitle": {
@@ -36,7 +35,6 @@
   "newTaskTitle": "New task",
   "taskFieldLabel": "Task",
   "addTaskAction": "Add task",
-  "quickAddHint": "Enter also saves.",
   "emptyTitle": "Nothing here yet",
   "emptyBody": "Add a task below. It stays on this device.",
   "swipeComplete": "Complete",
@@ -61,7 +59,14 @@
   "undo": "Undo",
   "saveFailed": "Couldn’t save. Please try again.",
   "loadErrorTitle": "Couldn’t open your tasks",
-  "loadErrorBody": "RodToDo couldn’t read its storage on this device. Your tasks have not been deleted.",
+  "loadErrorBody": "{app} couldn’t read its storage on this device. Your tasks have not been deleted.",
+  "@loadErrorBody": {
+    "placeholders": {
+      "app": {
+        "type": "String"
+      }
+    }
+  },
   "tryAgain": "Try again",
   "copyErrorDetails": "Copy error details",
   "errorCopied": "Error details copied",
@@ -95,7 +100,6 @@
   },
   "viewToday": "Today",
   "viewUpcoming": "Upcoming",
-  "viewAll": "All",
   "todayTitle": "Today",
   "upcomingTitle": "Upcoming",
   "upcomingSubtitle": "{count, plural, =0{Nothing planned} =1{1 task planned} other{{count} tasks planned}}",
@@ -142,7 +146,6 @@
   "notePlaceholder": "Add a note",
   "dueDateLabel": "Due date",
   "priorityLabel": "Priority",
-  "priorityNormal": "Normal",
   "markAsDone": "Mark as done",
   "markAsOpen": "Mark as not done",
   "createdNote": "Created {date} · changes save automatically",
@@ -171,9 +174,16 @@
   "aboutSection": "About",
   "versionLabel": "Version",
   "licensesLabel": "Licenses",
-  "privacyNote": "RodToDo keeps your tasks on this device only. No account, no tracking.",
+  "privacyNote": "{app} keeps your tasks on this device only. No account, no tracking.",
+  "@privacyNote": {
+    "placeholders": {
+      "app": {
+        "type": "String"
+      }
+    }
+  },
   "importConfirmTitle": "Replace your tasks?",
-  "importConfirmBody": "This replaces your {current} tasks with {count} tasks from the file.",
+  "importConfirmBody": "This replaces your {current} tasks and all lists with {count} tasks from the file.",
   "@importConfirmBody": {
     "placeholders": {
       "current": {
@@ -194,13 +204,307 @@
       }
     }
   },
-  "importFailed": "This file is not a RodToDo export.",
-  "exportSubject": "RodToDo tasks",
+  "importFailed": "This file is not a {app} export.",
+  "@importFailed": {
+    "placeholders": {
+      "app": {
+        "type": "String"
+      }
+    }
+  },
+  "exportSubject": "{app} tasks",
+  "@exportSubject": {
+    "placeholders": {
+      "app": {
+        "type": "String"
+      }
+    }
+  },
   "taskMenuLabel": "Actions for “{title}”",
   "@taskMenuLabel": {
     "placeholders": {
       "title": {
         "type": "String"
+      }
+    }
+  },
+  "viewLists": "Lists",
+  "listsTitle": "Lists",
+  "listsSubtitle": "{open} open · {lists, plural, =0{no lists yet} =1{1 list} other{{lists} lists}}",
+  "@listsSubtitle": {
+    "placeholders": {
+      "open": {
+        "type": "int"
+      },
+      "lists": {
+        "type": "int"
+      }
+    }
+  },
+  "inbox": "Inbox",
+  "myListsSection": "My lists",
+  "moreSection": "More",
+  "labelsTitle": "Labels",
+  "archiveTitle": "Archive",
+  "newList": "New list",
+  "editList": "Edit list",
+  "createList": "Create list",
+  "saveAction": "Save",
+  "nameLabel": "Name",
+  "nameRequired": "Give it a name",
+  "colourLabel": "Colour · {name}",
+  "@colourLabel": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "colourBlue": "Blue",
+  "colourViolet": "Violet",
+  "colourMint": "Mint",
+  "colourAmber": "Amber",
+  "colourRose": "Rose",
+  "colourSlate": "Slate",
+  "insideLabel": "Inside",
+  "insideNone": "No other list",
+  "favouriteLabel": "Show in favourites",
+  "favouriteOn": "Favourite",
+  "listInside": "In {name} · {count, plural, =0{nothing open} other{{count} open}}",
+  "@listInside": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "listActions": "List actions",
+  "addToList": "Add to {name}…",
+  "@addToList": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "emptyListTitle": "This list is empty",
+  "emptyListBody": "Add a task below, or start with a section.",
+  "emptyInboxBody": "Tasks without a list land here.",
+  "addFavourite": "Add to favourites",
+  "removeFavourite": "Remove from favourites",
+  "duplicate": "Duplicate",
+  "copyName": "{name} (copy)",
+  "@copyName": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "duplicated": "“{name}” duplicated",
+  "@duplicated": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "archiveAction": "Archive",
+  "archived": "“{name}” archived",
+  "@archived": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "restoreAction": "Restore",
+  "restored": "“{name}” restored",
+  "@restored": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "archiveSubtitle": "{count, plural, =0{Nothing archived} =1{1 list, hidden everywhere else} other{{count} lists, hidden everywhere else}}",
+  "@archiveSubtitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "emptyArchiveTitle": "The archive is empty",
+  "emptyArchiveBody": "Archive a list to hide it without losing its tasks.",
+  "taskCount": "{count, plural, =1{1 task} other{{count} tasks}}",
+  "@taskCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "sectionCount": "{count, plural, =1{1 section} other{{count} sections}}",
+  "@sectionCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "deleteList": "Delete list",
+  "deleteNamedTitle": "Delete “{name}”?",
+  "@deleteNamedTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "deleteListBody": "This also deletes what is in it: {sections}, {tasks}. To keep them, archive the list instead.",
+  "@deleteListBody": {
+    "placeholders": {
+      "sections": {
+        "type": "String"
+      },
+      "tasks": {
+        "type": "String"
+      }
+    }
+  },
+  "archiveInstead": "Archive instead",
+  "addSection": "Add section",
+  "renameSection": "Rename section",
+  "deleteSection": "Delete section",
+  "deleteSectionBody": "This also deletes its tasks: {tasks}.",
+  "@deleteSectionBody": {
+    "placeholders": {
+      "tasks": {
+        "type": "String"
+      }
+    }
+  },
+  "sectionActions": "Actions for “{name}”",
+  "@sectionActions": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "foldSection": "Fold “{name}”",
+  "@foldSection": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "unfoldSection": "Unfold “{name}”",
+  "@unfoldSection": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "deletedNamed": "“{name}” deleted",
+  "@deletedNamed": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "deleteAction": "Delete",
+  "priorityNone": "None",
+  "priorityLow": "Low",
+  "priorityMedium": "Medium",
+  "menuSetPriority": "Set priority",
+  "menuMoveToList": "Move to list",
+  "movedTo": "Moved to {name}",
+  "@movedTo": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "listLabel": "List",
+  "sectionLabel": "Section",
+  "noSection": "No section",
+  "labelsNone": "None",
+  "subtasksSection": "Sub-tasks · {done} of {total}",
+  "@subtasksSection": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "subtasksEmpty": "Sub-tasks",
+  "subtaskProgress": "{done} of {total}",
+  "@subtaskProgress": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "addSubtask": "Add sub-task",
+  "newLabel": "New label",
+  "renameLabel": "Rename label",
+  "deleteLabel": "Delete label",
+  "labelTaken": "This label already exists",
+  "labelActions": "Label actions",
+  "findOrCreate": "Find or create",
+  "createNamed": "Create “{name}”",
+  "@createNamed": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "doneAction": "Done",
+  "labelsSubtitle": "{count, plural, =0{No labels yet} =1{1 label} other{{count} labels}}",
+  "@labelsSubtitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "emptyLabelsTitle": "No labels yet",
+  "emptyLabelsBody": "Labels group tasks across lists, like “phone” or “quick”.",
+  "emptyLabelTitle": "Nothing open here",
+  "emptyLabelBody": "Open tasks with this label show up here.",
+  "addWithLabel": "Add with label {name}…",
+  "@addWithLabel": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "labelSubtitle": "{count} open in {lists, plural, =1{1 list} other{{lists} lists}}",
+  "@labelSubtitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "lists": {
+        "type": "int"
       }
     }
   }

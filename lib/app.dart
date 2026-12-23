@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
+import 'app_config.dart';
 import 'data/repositories/task_repository.dart';
 import 'data/settings_store.dart';
 import 'l10n/app_localizations.dart';
@@ -14,12 +15,15 @@ class RodToDoApp extends StatelessWidget {
     super.key,
     required this.repository,
     SettingsController? settings,
+    this.config = const AppConfig(),
     this.clock,
     this.locale,
   }) : settings = settings ?? SettingsController(MemorySettingsStore());
 
   final TaskRepository repository;
   final SettingsController settings;
+
+  final AppConfig config;
 
   /// Overrides "now" in tests.
   final DateTime Function()? clock;
@@ -31,6 +35,7 @@ class RodToDoApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return MultiProvider(
       providers: [
+        Provider.value(value: config),
         ChangeNotifierProvider.value(value: settings),
         ChangeNotifierProvider(
           create: (_) => TaskListViewModel(repository, clock: clock)..load(),
@@ -38,10 +43,10 @@ class RodToDoApp extends StatelessWidget {
       ],
       child: Consumer<SettingsController>(
         builder: (context, s, _) => MaterialApp(
-          onGenerateTitle: (context) => AppLocalizations.of(context).appTitle,
+          title: config.name,
           debugShowCheckedModeBanner: false,
-          theme: AppTheme.light,
-          darkTheme: AppTheme.dark,
+          theme: AppTheme.light(config.lightAccent),
+          darkTheme: AppTheme.dark(config.darkAccent),
           themeMode: s.themeMode,
           locale: locale ?? s.locale,
           localizationsDelegates: AppLocalizations.localizationsDelegates,

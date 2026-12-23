@@ -1,3 +1,4 @@
+import '../../domain/organise.dart';
 import '../../domain/task.dart';
 
 /// Thrown when the task storage cannot be read or written.
@@ -9,11 +10,51 @@ class StorageException implements Exception {
   String toString() => 'StorageException: $cause';
 }
 
+/// A set of saves and deletes that belong together. [TaskRepository.apply]
+/// runs it completely or not at all.
+class Changes {
+  const Changes({
+    this.saveLists = const [],
+    this.saveSections = const [],
+    this.saveLabels = const [],
+    this.saveTasks = const [],
+    this.deleteLists = const {},
+    this.deleteSections = const {},
+    this.deleteLabels = const {},
+    this.deleteTasks = const {},
+  });
+
+  final List<TaskList> saveLists;
+  final List<Section> saveSections;
+  final List<Label> saveLabels;
+  final List<Task> saveTasks;
+  final Set<int> deleteLists, deleteSections, deleteLabels, deleteTasks;
+}
+
 /// Source of truth for tasks. Every method throws [StorageException] on
 /// failure.
 abstract interface class TaskRepository {
   /// All tasks, ordered by [Task.sortOrder].
   Future<List<Task>> fetchAll();
+
+  /// Everything stored, each part in its manual order.
+  Future<Snapshot> fetchSnapshot();
+
+  /// Stores a new list after all others.
+  Future<TaskList> addList({
+    required String name,
+    required ListColor color,
+    int? parentId,
+    bool favourite = false,
+  });
+
+  /// Stores a new section after all others.
+  Future<Section> addSection({required int listId, required String name});
+
+  Future<Label> addLabel(String name);
+
+  /// Runs all [changes] in one transaction. Saving an unknown id inserts it.
+  Future<void> apply(Changes changes);
 
   /// Stores a new task at the end of the list.
   Future<Task> add(TaskDraft draft);
@@ -25,12 +66,6 @@ abstract interface class TaskRepository {
   /// Puts back a deleted task with its old id and position (used by Undo).
   Future<void> restore(Task task);
 
-  /// Saves a new order; [ids] lists every task id in the wanted order.
-  Future<void> reorder(List<int> ids);
-
-  /// Deletes all done tasks and returns them, so they can be restored.
-  Future<List<Task>> deleteCompleted();
-
-  /// Replaces all tasks with [tasks] (JSON import).
-  Future<void> replaceAll(List<Task> tasks);
+  /// Replaces everything with [data] (JSON import).
+  Future<void> replaceAll(Snapshot data);
 }

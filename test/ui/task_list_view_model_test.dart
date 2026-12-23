@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:to_do_app/domain/organise.dart';
 import 'package:to_do_app/domain/task.dart';
 import 'package:to_do_app/ui/tasks/task_list_view_model.dart';
 
@@ -59,12 +60,12 @@ void main() {
     expect(vm.takeError(), isNull, reason: 'errors are reported once');
   });
 
-  test('delete removes the task and undoDelete brings it back', () async {
+  test('delete removes the task and undo brings it back', () async {
     await vm.load();
     final a = vm.tasks.first;
-    await vm.delete(a);
+    final undo = await vm.delete(a);
     expect(vm.tasks.map((t) => t.title), ['b']);
-    await vm.undoDelete(a);
+    await vm.undo(undo!);
     expect(vm.tasks.map((t) => t.title), ['a', 'b']);
     expect(repo.tasks.length, 2);
   });
@@ -151,13 +152,14 @@ void main() {
     test('clearCompleted removes done tasks and can be undone', () async {
       final removed = await vm.clearCompleted();
       expect(vm.completedTasks, isEmpty);
-      await vm.undoClear(removed);
+      expect(removed!.count, 1);
+      await vm.undo(removed.undo);
       expect(vm.completedTasks.single.title, 'd');
     });
 
     test('import replaces everything; export reads it back', () async {
       final json = vm.exportJson();
-      await vm.importTasks([task(9, 'imported')]);
+      await vm.importData(Snapshot(tasks: [task(9, 'imported')]));
       expect(vm.tasks.single.title, 'imported');
       await vm.importJson(json);
       expect(vm.tasks.length, 4);

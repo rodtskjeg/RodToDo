@@ -1,6 +1,7 @@
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../app_config.dart';
 import '../../l10n/app_localizations.dart';
 import '../theme/rod_colors.dart';
 import 'glass.dart';
@@ -85,7 +86,7 @@ class StorageErrorView extends StatelessWidget {
             ),
             const SizedBox(height: 14),
             Text(
-              l.loadErrorBody,
+              l.loadErrorBody(context.config.name),
               style: context.text.bodyMedium!.copyWith(color: c.textSecondary),
               textAlign: TextAlign.center,
             ),
